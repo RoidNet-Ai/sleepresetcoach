@@ -100,7 +100,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       today: dayKey(DateTime.now()),
     );
     await notifier.setOnboarded();
-    if (context.mounted) context.go('/disclaimer');
+    if (!mounted) return;
+    context.go('/disclaimer');
   }
 
   List<Widget> _welcome(ThemeData theme) => [

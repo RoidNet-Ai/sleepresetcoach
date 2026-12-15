@@ -84,12 +84,13 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
               onPressed: _busy
                   ? null
                   : () async {
+                      final navigator = Navigator.of(context);
                       setState(() => _busy = true);
                       final ok =
                           await ref.read(billingProvider.notifier).buy(package);
                       if (!mounted) return;
                       setState(() => _busy = false);
-                      if (ok) Navigator.pop(context);
+                      if (ok) navigator.pop();
                     },
               child: Text(
                 '${context.tr('paywallCta')} · '

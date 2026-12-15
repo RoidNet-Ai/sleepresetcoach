@@ -1,5 +1,5 @@
-/// Sleep maths for a CBT-I programme. Every number the app shows a user
-/// comes from here, so the arithmetic lives in one place and can be tested.
+// Sleep maths for a CBT-I programme. Every number the app shows a user comes
+// from here, so the arithmetic lives in one place and can be tested.
 
 /// Minutes since midnight for a "HH:mm" clock string. Returns null on junk.
 int? clockToMinutes(String hhmm) {
