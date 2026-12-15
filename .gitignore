@@ -1,0 +1,12 @@
+# Flutter build output
+/build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+# Local secrets
+android/key.properties
+*.jks
+*.keystore
+play-sa.json

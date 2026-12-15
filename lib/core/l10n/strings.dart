@@ -1,0 +1,454 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'digits.dart';
+
+/// String table. All user-facing text goes through here so a locale can be
+/// added later by adding one more map. Arabic is written as Arabic, not as a
+/// translation of English word order.
+class Strings {
+  Strings(this.code);
+  final String code;
+
+  static Strings of(BuildContext context) =>
+      Strings(Localizations.localeOf(context).languageCode);
+
+  String t(String key, [Map<String, String> args = const {}]) {
+    var value = (_table[code] ?? _table['en']!)[key] ?? _table['en']![key] ?? key;
+    args.forEach((k, v) => value = value.replaceAll('{$k}', v));
+    return d(value);
+  }
+
+  /// A numeral the user will read: Latin digits 0-9 in every language,
+  /// Arabic included (owner rule 2026-12-15).
+  String d(String value) => latinDigits(value);
+
+  /// Arabic counts take six shapes, English two. Rows are looked up as
+  /// `<key>_<form>`; a key with no row for a form falls back to the plain key.
+  static String _arabicForm(int n) {
+    if (n == 0) return 'zero';
+    if (n == 1) return 'one';
+    if (n == 2) return 'two';
+    final rest = n % 100;
+    if (rest >= 3 && rest <= 10) return 'few';
+    if (rest >= 11 && rest <= 99) return 'many';
+    return 'other';
+  }
+
+  String plural(String key, int n, [Map<String, String> args = const {}]) {
+    final form = code == 'ar' ? _arabicForm(n) : (n == 1 ? 'one' : 'other');
+    final table = _table[code] ?? _table['en']!;
+    final candidate = '${key}_$form';
+    return t(table.containsKey(candidate) ? candidate : key,
+        {...args, 'n': '$n'});
+  }
+
+  /// "6 h 30 m" from a minute count, in either language.
+  String duration(int minutes) {
+    final h = minutes ~/ 60;
+    final m = minutes % 60;
+    if (code == 'ar') {
+      if (h == 0) return d('$m د');
+      if (m == 0) return d('$h س');
+      return d('$h س $m د');
+    }
+    if (h == 0) return d('${m}m');
+    if (m == 0) return d('${h}h');
+    return d('${h}h ${m}m');
+  }
+
+  /// The Arabic table, for the guard test that keeps Arabic-Indic digits out.
+  static Map<String, String> get arabicTable => _table['ar']!;
+
+  /// Every key any locale table carries, for the font-coverage test.
+  static Iterable<String> get debugKeys =>
+      _table.values.expand((m) => m.keys).toSet();
+
+  static const Map<String, Map<String, String>> _table = {
+    'en': {
+      'appName': 'Sleep Reset',
+      'tabTonight': 'Tonight',
+      'tabDiary': 'Diary',
+      'tabProgram': 'Program',
+      'tabSettings': 'Settings',
+      'pressBackAgain': 'Press back again to exit',
+      'back': 'Back',
+      'next': 'Next',
+      'cancel': 'Cancel',
+      'ok': 'OK',
+      'close': 'Close',
+      'save': 'Save',
+      'continue': 'Continue',
+      'done': 'Done',
+      'delete': 'Delete',
+      'add': 'Add',
+      // onboarding
+      'welcomeTitle': 'Sleep can be rebuilt',
+      'welcomeSub':
+          'A 21-lesson programme built on CBT-I, the treatment clinical guidelines put first for chronic insomnia. No pills, no subscription required to start.',
+      'welcomeB1': 'A sleep window built from the sleep you actually get',
+      'welcomeB2': 'A two-minute diary that decides the next change',
+      'welcomeB3': 'Lessons for the 3 a.m. mind, not just for bedtime',
+      'onboardingDone': 'Set up my window',
+      // intake
+      'intakeTitle': 'Four questions',
+      'intakeSub':
+          'These build your first sleep window. Rough answers are fine, and you can change them later.',
+      'intakeWake': 'What time do you need to get up?',
+      'intakeBed': 'When do you usually go to bed?',
+      'intakeLatency': 'Minutes until you fall asleep',
+      'intakeAwake': 'Minutes awake during the night',
+      'intakeResultTitle': 'Your first sleep window',
+      'intakeResultBody':
+          'You are in bed {tib}, and asleep for about {tst}. Your window starts at {win}, from {bed} to {wake}.\n\nIt is shorter than the time you spend in bed now, on purpose: a bed that is used for sleeping is what this programme rebuilds first.',
+      'intakeStart': 'Start the programme',
+      'intakeHours': '{n} hours',
+      // tonight
+      'adLabel': 'Ad',
+      'tonightKicker': 'Tonight',
+      'windowTitle': 'Your sleep window',
+      'bedAt': 'Lights out',
+      'wakeAt': 'Wake',
+      'windowLength': 'in bed',
+      'tonightLesson': 'Tonight\'s lesson',
+      'startLesson': 'Read it',
+      'openLesson': 'Open',
+      'diaryCta': 'Log last night',
+      'diaryDone': 'Last night is logged',
+      'efficiency': 'Sleep efficiency',
+      'effSub': 'From your last {n} nights',
+      'programProgress': '{a} of {b} lessons done',
+      'tonightTip': 'Tip',
+      'tonightTipBody':
+          'Go to bed at the window time, not before. If you are awake and frustrated for about 20 minutes, get up and sit somewhere dim until you are sleepy.',
+      'windTitle': 'Wind-down',
+      'windSub': 'A fixed 45 minutes before the window opens',
+      'windPick': 'Pick three to five steps',
+      'windSaved': 'Your wind-down is saved',
+      'toolsTitle': 'Tools',
+      'thoughtTitle': 'Thought record',
+      'thoughtSub': 'For the sentence that arrives at 3 a.m.',
+      'thoughtSituation': 'What happened, or what was I doing?',
+      'thoughtFeeling': 'The thought, in one sentence',
+      'thoughtFor': 'Evidence for it',
+      'thoughtAgainst': 'Evidence against it',
+      'thoughtAlt': 'A fairer sentence',
+      'thoughtSave': 'Save this record',
+      'thoughtSaved': 'Saved. You can read it back in daylight.',
+      'thoughtEmpty': 'No records yet',
+      // diary
+      'diaryTitle': 'Sleep diary',
+      'diarySub':
+          'Two minutes in the morning. Five nights is enough for a review.',
+      'diaryBed': 'Bedtime',
+      'diaryWake': 'Got up',
+      'diaryLatency': 'Minutes to fall asleep',
+      'diaryAwake': 'Minutes awake in the night',
+      'diaryQuality': 'How did it feel?',
+      'diaryNap': 'Nap minutes (yesterday)',
+      'diarySave': 'Save last night',
+      'diarySaved': 'Saved',
+      'diaryEmpty': 'Nothing logged yet. The first night is tonight.',
+      'diaryTimeInBed': 'Time in bed',
+      'diaryTimeAsleep': 'Time asleep',
+      'diaryDelete': 'Delete this night',
+      'diaryLast7': 'Last seven nights',
+      'diaryReplace': 'You already logged this night. Saving replaces it.',
+      'qualityAwful': 'Awful',
+      'qualityPoor': 'Poor',
+      'qualityOk': 'Okay',
+      'qualityGood': 'Good',
+      'qualityGreat': 'Slept well',
+      // review
+      'reviewTitle': 'Weekly review',
+      'reviewSub': 'One change a week, from your own numbers.',
+      'reviewNeed':
+          'Log {n} more nights and the review can move your window.',
+      'reviewEfficiency': 'Average efficiency',
+      'reviewAsleep': 'Average time asleep',
+      'reviewLatency': 'Average minutes to fall asleep',
+      'reviewTib': 'Average time in bed',
+      'reviewExtend': 'Add 15 minutes to the window',
+      'reviewShrink': 'Take 15 minutes away',
+      'reviewHold': 'Hold this window another week',
+      'reviewApply': 'Apply',
+      'reviewApplied': 'Window updated',
+      'reviewWhyExtend':
+          'At 90% or better, the bed is being used for sleep. The window has earned 15 more minutes.',
+      'reviewWhyShrink':
+          'Under 85%, too much of the bed is time awake. A shorter window concentrates sleep.',
+      'reviewWhyHold':
+          'Between 85% and 90%: hold, and let another week of numbers decide.',
+      'reviewNeedMore':
+          'Fewer than five nights logged. The programme will not move a window on two nights.',
+      'reviewNow': 'Your window now',
+      'reviewHistory': 'Window changes',
+      // program
+      'programTitle': 'The programme',
+      'programSub': '21 lessons in five stages. One lesson a night is enough.',
+      'programFree': '{a} of {b} lessons free',
+      'lessonLocked': 'Locked',
+      'lessonLockedBody':
+          'This lesson is part of the paid programme. Watch a short ad to open it, or unlock everything once.',
+      'lessonUnlockAd': 'Watch an ad to open this lesson',
+      'lessonUnlockPro': 'See the one-time unlock',
+      'lessonAction': 'Tonight',
+      'lessonDone': 'Mark as read',
+      'lessonRead': 'Read',
+      'lessonNumber': 'Lesson {n}',
+      'stageNumber': 'Stage {n}',
+      // settings
+      'settingsTitle': 'Settings',
+      'settingsTheme': 'Appearance',
+      'themeSystem': 'System',
+      'themeLight': 'Light',
+      'themeDark': 'Dark',
+      'settingsLanguage': 'Language',
+      'langSystem': 'Device language',
+      'settingsAbout': 'About & health note',
+      'settingsPrivacy': 'Privacy',
+      'settingsPrivacyBody':
+          'Your diary, window and progress stay on this device. No account, no server copy. Ads (Google AdMob) and the optional one-time unlock (RevenueCat and your store) are the only network services. Unlocking removes all ads.',
+      'settingsReset': 'Reset everything',
+      'settingsResetConfirm':
+          'This clears your diary, your window and your settings on this device. Continue?',
+      'settingsResetYes': 'Reset',
+      'developedBy': 'Developed by RoidNet',
+      'website': 'Website',
+      'contactWhatsapp': 'Contact us on WhatsApp',
+      'share': 'Share the app',
+      'rate': 'Rate the app',
+      'privacyPolicy': 'Privacy policy',
+      'termsOfUse': 'Terms of use',
+      'changeWindow': 'Change my sleep window',
+      'changeWindowBody':
+          'Set the window yourself. The weekly review will still suggest the change its numbers point to.',
+      'windowSaved': 'Window saved',
+      'nightsLogged': 'Nights logged',
+      'lessonsDone': 'Lessons read',
+      // paywall
+      'paywallTitle': 'Unlock the whole programme',
+      'paywallSub':
+          'One payment, no subscription, no renewal. It removes every ad too.',
+      'paywallBullet1': 'All 21 lessons, including the cognitive work',
+      'paywallBullet2': 'The weekly review and window changes, for good',
+      'paywallBullet3': 'No ads, ever',
+      'paywallCta': 'Unlock once',
+      'paywallRestore': 'Restore a purchase',
+      'paywallLater': 'Not now',
+      'paywallLoading': 'Loading the store...',
+      'paywallError': 'The store is not reachable right now. Your free lessons still work.',
+      // disclaimer
+      'disclaimerTitle': 'Before you start',
+      'disclaimerBody':
+          'This app is an educational CBT-I programme, not medical advice, and it does not diagnose or treat any condition. It is not a substitute for care from a doctor or a sleep specialist.\n\nDo not drive or operate machinery when you are drowsy. If you are pregnant, take medication, have a heart condition, a seizure disorder, bipolar disorder or sleep apnoea, or if your mood has been low for weeks, talk to a doctor before you restrict your sleep.\n\nSeek medical help for loud snoring with pauses in breathing, waking gasping, or falling asleep without warning during the day.',
+      'disclaimerAccept': 'I understand',
+      // plural rows
+      'nights_one': '{n} night',
+      'nights_other': '{n} nights',
+      'nights_zero': 'No nights',
+      'nights_two': 'Two nights',
+      'nights_few': '{n} nights',
+      'nights_many': '{n} nights',
+      'lessons_one': '{n} lesson',
+      'lessons_other': '{n} lessons',
+      'lessons_zero': 'No lessons',
+      'lessons_two': 'Two lessons',
+      'lessons_few': '{n} lessons',
+      'lessons_many': '{n} lessons',
+    },
+    'ar': {
+      'appName': 'إعادة النوم',
+      'tabTonight': 'الليلة',
+      'tabDiary': 'المفكرة',
+      'tabProgram': 'البرنامج',
+      'tabSettings': 'الإعدادات',
+      'pressBackAgain': 'اضغط رجوع مرة أخرى للخروج',
+      'back': 'رجوع',
+      'next': 'التالي',
+      'cancel': 'إلغاء',
+      'ok': 'حسنًا',
+      'close': 'إغلاق',
+      'save': 'حفظ',
+      'continue': 'متابعة',
+      'done': 'تم',
+      'delete': 'حذف',
+      'add': 'إضافة',
+      'welcomeTitle': 'النوم يمكن أن يُعاد بناؤه',
+      'welcomeSub':
+          'برنامج من 21 درسًا مبني على العلاج المعرفي السلوكي للأرق، وهو العلاج الذي تضعه الأدلة الإكلينيكية أولًا للأرق المزمن. بلا حبوب، ولا يشترط الاشتراك للبدء.',
+      'welcomeB1': 'نافذة نوم مبنية على النوم الذي تحصل عليه فعلًا',
+      'welcomeB2': 'مفكرة بدقيقتين هي التي تقرر التغيير القادم',
+      'welcomeB3': 'دروس لعقل الثالثة فجرًا، لا لوقت النوم فقط',
+      'onboardingDone': 'جهّز نافذتي',
+      'intakeTitle': 'أربعة أسئلة',
+      'intakeSub':
+          'هذه تبني نافذة نومك الأولى. الإجابات التقريبية كافية، ويمكنك تغييرها لاحقًا.',
+      'intakeWake': 'في أي ساعة تحتاج أن تستيقظ؟',
+      'intakeBed': 'متى تذهب إلى السرير عادةً؟',
+      'intakeLatency': 'كم دقيقة حتى تنام؟',
+      'intakeAwake': 'كم دقيقة تبقى مستيقظًا في الليل؟',
+      'intakeResultTitle': 'نافذة نومك الأولى',
+      'intakeResultBody':
+          'أنت في السرير {tib}، وتنام نحو {tst}. تبدأ نافذتك بطول {win}، من {bed} إلى {wake}.\n\nإنها أقصر من وقتك الحالي في السرير، وهذا مقصود: السرير الذي يُستخدم للنوم هو أول ما يعيده هذا البرنامج.',
+      'intakeStart': 'ابدأ البرنامج',
+      'intakeHours': '{n} ساعات',
+      'adLabel': 'إعلان',
+      'tonightKicker': 'الليلة',
+      'windowTitle': 'نافذة نومك',
+      'bedAt': 'إطفاء الضوء',
+      'wakeAt': 'الاستيقاظ',
+      'windowLength': 'في السرير',
+      'tonightLesson': 'درس الليلة',
+      'startLesson': 'اقرأه',
+      'openLesson': 'افتح',
+      'diaryCta': 'سجّل ليلة أمس',
+      'diaryDone': 'ليلة أمس مسجّلة',
+      'efficiency': 'كفاءة النوم',
+      'effSub': 'من آخر {n} ليالٍ',
+      'programProgress': '{a} من {b} درسًا مكتمل',
+      'tonightTip': 'نصيحة',
+      'tonightTipBody':
+          'ادخل السرير في وقت النافذة، لا قبله. وإن بقيت مستيقظًا ومحبَطًا نحو 20 دقيقة، فانهض واجلس في مكان خفيف الضوء حتى تصير نعسانًا.',
+      'windTitle': 'التهيئة للنوم',
+      'windSub': 'خمس وأربعون دقيقة ثابتة قبل فتح النافذة',
+      'windPick': 'اختر من ثلاث إلى خمس خطوات',
+      'windSaved': 'تم حفظ تهيئتك',
+      'toolsTitle': 'أدوات',
+      'thoughtTitle': 'سجل الأفكار',
+      'thoughtSub': 'للجملة التي تأتي في الثالثة فجرًا',
+      'thoughtSituation': 'ماذا حدث، أو ماذا كنت أفعل؟',
+      'thoughtFeeling': 'الفكرة، في جملة واحدة',
+      'thoughtFor': 'ما يدعمها',
+      'thoughtAgainst': 'ما يعارضها',
+      'thoughtAlt': 'جملة أعدل',
+      'thoughtSave': 'احفظ السجل',
+      'thoughtSaved': 'حُفظ. يمكنك قراءته في النهار.',
+      'thoughtEmpty': 'لا سجلات بعد',
+      'diaryTitle': 'مفكرة النوم',
+      'diarySub': 'دقيقتان في الصباح. خمس ليالٍ تكفي لمراجعة.',
+      'diaryBed': 'وقت النوم',
+      'diaryWake': 'وقت النهوض',
+      'diaryLatency': 'دقائق حتى النوم',
+      'diaryAwake': 'دقائق مستيقظًا في الليل',
+      'diaryQuality': 'كيف كانت الليلة؟',
+      'diaryNap': 'دقائق القيلولة (أمس)',
+      'diarySave': 'احفظ ليلة أمس',
+      'diarySaved': 'حُفظت',
+      'diaryEmpty': 'لا شيء مسجّل بعد. أول ليلة هي الليلة.',
+      'diaryTimeInBed': 'الوقت في السرير',
+      'diaryTimeAsleep': 'وقت النوم',
+      'diaryDelete': 'احذف هذه الليلة',
+      'diaryLast7': 'آخر سبع ليالٍ',
+      'diaryReplace': 'سجّلت هذه الليلة سابقًا. الحفظ يستبدلها.',
+      'qualityAwful': 'سيئة جدًا',
+      'qualityPoor': 'ضعيفة',
+      'qualityOk': 'مقبولة',
+      'qualityGood': 'جيدة',
+      'qualityGreat': 'نمت جيدًا',
+      'reviewTitle': 'المراجعة الأسبوعية',
+      'reviewSub': 'تغيير واحد في الأسبوع، من أرقامك أنت.',
+      'reviewNeed': 'سجّل {n} ليالٍ أخرى حتى تستطيع المراجعة تحريك نافذتك.',
+      'reviewEfficiency': 'متوسط الكفاءة',
+      'reviewAsleep': 'متوسط وقت النوم',
+      'reviewLatency': 'متوسط دقائق الدخول في النوم',
+      'reviewTib': 'متوسط الوقت في السرير',
+      'reviewExtend': 'أضف 15 دقيقة إلى النافذة',
+      'reviewShrink': 'اطرح 15 دقيقة',
+      'reviewHold': 'أبقِ النافذة أسبوعًا آخر',
+      'reviewApply': 'نفّذ',
+      'reviewApplied': 'تم تحديث النافذة',
+      'reviewWhyExtend':
+          'عند 90 بالمئة أو أكثر، السرير يُستخدم للنوم. استحقّت النافذة 15 دقيقة إضافية.',
+      'reviewWhyShrink':
+          'أقل من 85 بالمئة: جزء كبير من السرير يقظة. النافذة الأقصر تركّز النوم.',
+      'reviewWhyHold':
+          'بين 85 و90 بالمئة: انتظر، ودع أسبوعًا آخر من الأرقام يقرر.',
+      'reviewNeedMore':
+          'أقل من خمس ليالٍ مسجّلة. البرنامج لا يحرّك نافذة بناءً على ليلتين.',
+      'reviewNow': 'نافذتك الآن',
+      'reviewHistory': 'تغييرات النافذة',
+      'programTitle': 'البرنامج',
+      'programSub': '21 درسًا في خمس مراحل. درس واحد في الليلة يكفي.',
+      'programFree': '{a} من {b} درسًا مجانًا',
+      'lessonLocked': 'مقفل',
+      'lessonLockedBody':
+          'هذا الدرس جزء من البرنامج المدفوع. شاهد إعلانًا قصيرًا لتفتحه، أو افتح كل شيء مرة واحدة.',
+      'lessonUnlockAd': 'شاهد إعلانًا لفتح هذا الدرس',
+      'lessonUnlockPro': 'اطّلع على الفتح مرة واحدة',
+      'lessonAction': 'الليلة',
+      'lessonDone': 'ضع علامة مقروء',
+      'lessonRead': 'مقروء',
+      'lessonNumber': 'الدرس {n}',
+      'stageNumber': 'المرحلة {n}',
+      'settingsTitle': 'الإعدادات',
+      'settingsTheme': 'المظهر',
+      'themeSystem': 'النظام',
+      'themeLight': 'فاتح',
+      'themeDark': 'داكن',
+      'settingsLanguage': 'اللغة',
+      'langSystem': 'لغة الجهاز',
+      'settingsAbout': 'عن التطبيق وملاحظة صحية',
+      'settingsPrivacy': 'الخصوصية',
+      'settingsPrivacyBody':
+          'مفكرتك ونافذتك وتقدمك تبقى على هذا الجهاز. لا حساب ولا نسخة على خادم. الإعلانات (Google AdMob) والفتح الاختياري مرة واحدة (RevenueCat ومتجرك) هما الخدمتان الوحيدتان عبر الشبكة. الفتح يزيل كل الإعلانات.',
+      'settingsReset': 'إعادة ضبط كل شيء',
+      'settingsResetConfirm':
+          'هذا يمسح مفكرتك ونافذتك وإعداداتك على هذا الجهاز. هل تريد المتابعة؟',
+      'settingsResetYes': 'إعادة الضبط',
+      'developedBy': 'تطوير RoidNet',
+      'website': 'الموقع',
+      'contactWhatsapp': 'تواصل معنا على واتساب',
+      'share': 'شارك التطبيق',
+      'rate': 'قيّم التطبيق',
+      'privacyPolicy': 'سياسة الخصوصية',
+      'termsOfUse': 'شروط الاستخدام',
+      'changeWindow': 'غيّر نافذة نومي',
+      'changeWindowBody':
+          'اضبط النافذة بنفسك. وستبقى المراجعة الأسبوعية تقترح التغيير الذي تشير إليه أرقامك.',
+      'windowSaved': 'حُفظت النافذة',
+      'nightsLogged': 'الليالي المسجّلة',
+      'lessonsDone': 'الدروس المقروءة',
+      'paywallTitle': 'افتح البرنامج كاملًا',
+      'paywallSub': 'دفعة واحدة، بلا اشتراك ولا تجديد. وتزيل كل الإعلانات أيضًا.',
+      'paywallBullet1': 'كل الدروس الـ21، بما فيها العمل المعرفي',
+      'paywallBullet2': 'المراجعة الأسبوعية وتغييرات النافذة، إلى الأبد',
+      'paywallBullet3': 'بلا إعلانات إطلاقًا',
+      'paywallCta': 'افتح مرة واحدة',
+      'paywallRestore': 'استعادة عملية شراء',
+      'paywallLater': 'ليس الآن',
+      'paywallLoading': 'جارٍ تحميل المتجر...',
+      'paywallError': 'المتجر غير متاح الآن. دروسك المجانية تعمل كما هي.',
+      'disclaimerTitle': 'قبل أن تبدأ',
+      'disclaimerBody':
+          'هذا التطبيق برنامج تعليمي قائم على العلاج المعرفي السلوكي للأرق، وليس نصيحة طبية، ولا يشخّص أي حالة ولا يعالجها. وهو ليس بديلًا عن رعاية طبيب أو مختص نوم.\n\nلا تقُد السيارة ولا تشغّل آلات وأنت نعسان. وإن كنت حاملًا، أو تتناول دواءً، أو لديك حالة قلبية أو اضطراب صرع أو اضطراب ثنائي القطب أو انقطاع نفس نومي، أو كان مزاجك منخفضًا منذ أسابيع، فاستشر طبيبًا قبل أن تضيّق نومك.\n\nاطلب مساعدة طبية عند الشخير العالي مع توقفات في التنفس، أو الاستيقاظ بلهاث، أو النوم نهارًا دون سابق إنذار.',
+      'disclaimerAccept': 'أفهم ذلك',
+      'nights_one': 'ليلة واحدة',
+      'nights_other': '{n} ليلة',
+      'nights_zero': 'لا ليالٍ',
+      'nights_two': 'ليلتان',
+      'nights_few': '{n} ليالٍ',
+      'nights_many': '{n} ليلة',
+      'lessons_one': 'درس واحد',
+      'lessons_other': '{n} درسًا',
+      'lessons_zero': 'لا دروس',
+      'lessons_two': 'درسان',
+      'lessons_few': '{n} دروس',
+      'lessons_many': '{n} درسًا',
+    },
+  };
+}
+
+extension Tr on BuildContext {
+  String tr(String key, [Map<String, String> args = const {}]) =>
+      Strings.of(this).t(key, args);
+
+  /// A numeral the user will read: Latin digits in every language.
+  String d(String value) => latinDigits(value);
+
+  /// "6 h 30 m" from a minute count.
+  String duration(int minutes) => Strings.of(this).duration(minutes);
+
+  /// A count with its noun. See [Strings.plural].
+  String plural(String key, int n, [Map<String, String> args = const {}]) =>
+      Strings.of(this).plural(key, n, args);
+}

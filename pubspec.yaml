@@ -1,0 +1,49 @@
+name: sleepresetcoach
+description: "A CBT-I programme for chronic insomnia: a sleep window, a two-minute diary, and 21 lessons for the 3 a.m. mind."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.1.4
+  purchases_flutter: ^11.0.0
+  shared_preferences: ^2.5.6
+  url_launcher: ^6.3.3
+  share_plus: ^13.3.1
+  package_info_plus: ^10.2.2
+  in_app_review: ^2.0.12
+  google_mobile_ads: ^9.2.0
+  app_tracking_transparency: ^2.0.7
+  flutter_localizations:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Almarai
+      fonts:
+        - asset: assets/fonts/almarai/Almarai-Regular.ttf
+        - asset: assets/fonts/almarai/Almarai-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/almarai/Almarai-ExtraBold.ttf
+          weight: 800
+    # The Latin face. English draws in this, and it is the fallback for any
+    # glyph the Arabic face does not carry. Both are SIL OFL 1.1; the notice
+    # beside them says so.
+    - family: Noto Sans
+      fonts:
+        - asset: assets/fonts/noto/NotoSans-Regular.ttf
+        - asset: assets/fonts/noto/NotoSans-Bold.ttf
+          weight: 700

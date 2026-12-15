@@ -1,0 +1,240 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'core/ads/ads_init.dart';
+import 'core/ads/banner_ad_bar.dart';
+import 'core/ads/fullscreen_ads.dart';
+import 'core/billing/billing.dart';
+import 'core/l10n/strings.dart';
+import 'core/state/app_state.dart';
+import 'core/theme/app_theme.dart';
+import 'features/about/disclaimer_page.dart';
+import 'features/diary/diary_page.dart';
+import 'features/home/home_page.dart';
+import 'features/lesson/lesson_page.dart';
+import 'features/onboarding/onboarding_page.dart';
+import 'features/paywall/paywall_page.dart';
+import 'features/program/program_page.dart';
+import 'features/review/review_page.dart';
+import 'features/settings/settings_page.dart';
+
+final _router = GoRouter(
+  initialLocation: '/home',
+  routes: [
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, shell) => _Shell(shell: shell),
+      branches: [
+        StatefulShellBranch(
+          routes: [GoRoute(path: '/home', builder: (_, _) => const HomePage())],
+        ),
+        StatefulShellBranch(
+          routes: [GoRoute(path: '/diary', builder: (_, _) => const DiaryPage())],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/program', builder: (_, _) => const ProgramPage()),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/settings', builder: (_, _) => const SettingsPage()),
+          ],
+        ),
+      ],
+    ),
+    GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingPage()),
+    GoRoute(path: '/disclaimer', builder: (_, _) => const DisclaimerPage()),
+    GoRoute(path: '/paywall', builder: (_, _) => const PaywallPage()),
+    GoRoute(path: '/review', builder: (_, _) => const ReviewPage()),
+    GoRoute(
+      path: '/lesson',
+      builder: (_, state) => LessonPage(index: state.extra as int? ?? 1),
+    ),
+  ],
+);
+
+class SleepResetApp extends ConsumerWidget {
+  const SleepResetApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(sleepProvider);
+    final billing = ref.watch(billingProvider); // starts billing
+    AdsInit.pro = billing.pro; // pro removes every ad
+    final systemLang =
+        WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+    final lang = state.localeCode == 'system' ? systemLang : state.localeCode;
+    final arabic = lang == 'ar';
+    final mode = switch (state.themeCode) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
+    return MaterialApp.router(
+      routerConfig: _router,
+      onGenerateTitle: (ctx) => ctx.tr('appName'),
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.build(Brightness.light, arabic: arabic),
+      darkTheme: AppTheme.build(Brightness.dark, arabic: arabic),
+      themeMode: mode,
+      locale: state.localeCode == 'system' ? null : Locale(state.localeCode),
+      supportedLocales: const [Locale('en'), Locale('ar')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      builder: (context, child) {
+        final dark = Theme.of(context).brightness == Brightness.dark;
+        final surface = Theme.of(context).scaffoldBackgroundColor;
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle(
+            statusBarColor: surface,
+            statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+            statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+            systemNavigationBarColor: surface,
+            systemNavigationBarIconBrightness:
+                dark ? Brightness.light : Brightness.dark,
+          ),
+          child: _FirstRunGate(child: child!),
+        );
+      },
+    );
+  }
+}
+
+/// Routes a first-time user through onboarding and the health note once.
+class _FirstRunGate extends ConsumerStatefulWidget {
+  const _FirstRunGate({required this.child});
+  final Widget child;
+
+  @override
+  ConsumerState<_FirstRunGate> createState() => _FirstRunGateState();
+}
+
+class _FirstRunGateState extends ConsumerState<_FirstRunGate>
+    with WidgetsBindingObserver {
+  DateTime? _backgroundAt;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    AdsInit.whenReady().then((_) => FullscreenAds.preload());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      _backgroundAt = DateTime.now();
+    } else if (state == AppLifecycleState.resumed) {
+      final since = _backgroundAt;
+      _backgroundAt = null;
+      final progress = ref.read(sleepProvider);
+      final pastFirstRun =
+          progress.onboarded && progress.disclaimerAccepted;
+      final loc = _router.routeInformationProvider.value.uri.path;
+      final blocked =
+          const {'/onboarding', '/disclaimer', '/paywall', '/lesson'}
+              .contains(loc);
+      if (since != null && pastFirstRun && !blocked) {
+        FullscreenAds.maybeShowAppOpen(DateTime.now().difference(since));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = ref.watch(sleepProvider);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final loc = _router.routeInformationProvider.value.uri.path;
+      if (!progress.onboarded) {
+        if (loc != '/onboarding') _router.go('/onboarding');
+      } else if (!progress.disclaimerAccepted) {
+        if (loc != '/disclaimer') _router.go('/disclaimer');
+      }
+    });
+    return widget.child;
+  }
+}
+
+class _Shell extends ConsumerStatefulWidget {
+  const _Shell({required this.shell});
+  final StatefulNavigationShell shell;
+
+  @override
+  ConsumerState<_Shell> createState() => _ShellState();
+}
+
+class _ShellState extends ConsumerState<_Shell> {
+  DateTime? _lastBack;
+  StatefulNavigationShell get shell => widget.shell;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (shell.currentIndex != 0) {
+          shell.goBranch(0);
+          return;
+        }
+        final now = DateTime.now();
+        if (_lastBack != null &&
+            now.difference(_lastBack!) < const Duration(seconds: 2)) {
+          SystemNavigator.pop();
+          return;
+        }
+        _lastBack = now;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            duration: const Duration(seconds: 2),
+            content: Text(context.tr('pressBackAgain')),
+          ),
+        );
+      },
+      child: Scaffold(
+        body: shell,
+        // Banner ABOVE the bottom navigation bar (owner rule 2026-12-15).
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!ref.watch(billingProvider).pro) const BannerAdBar(),
+            NavigationBar(
+              selectedIndex: shell.currentIndex,
+              onDestinationSelected: (i) =>
+                  shell.goBranch(i, initialLocation: i == shell.currentIndex),
+              destinations: [
+                NavigationDestination(
+                  icon: const Icon(Icons.bedtime_outlined),
+                  selectedIcon: const Icon(Icons.bedtime),
+                  label: context.tr('tabTonight'),
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.event_note_outlined),
+                  selectedIcon: const Icon(Icons.event_note),
+                  label: context.tr('tabDiary'),
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.menu_book_outlined),
+                  selectedIcon: const Icon(Icons.menu_book),
+                  label: context.tr('tabProgram'),
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.settings_outlined),
+                  selectedIcon: const Icon(Icons.settings),
+                  label: context.tr('tabSettings'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
