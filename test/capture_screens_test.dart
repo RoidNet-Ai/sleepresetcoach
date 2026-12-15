@@ -28,7 +28,23 @@ const double _width = 1080;
 const double _height = 2290;
 
 /// A used app, so the screens show real content instead of empty states.
-String _seed() => jsonEncode({"themeCode": "system", "localeCode": "system", "onboarded": true, "disclaimerAccepted": true, "paywallShown": true, "nights": [], "readLessons": [1, 2, 3], "rewardedExtra": 0, "windSteps": [], "thoughts": [], "windowHistory": []});
+String _seed() => jsonEncode({
+      'themeCode': 'system',
+      'localeCode': 'system',
+      'onboarded': true,
+      'disclaimerAccepted': true,
+      'paywallShown': true,
+      // A believable week on the programme: lights out just after 23:00, up
+      // just after 07:00, latency and waking falling night by night.
+      'wakeAnchor': '07:05',
+      'windowMinutes': 480,
+      'nights': [{"date": "2026-12-09", "bed": "23:40", "wake": "06:55", "latency": 34, "awakeMinutes": 40, "quality": 2, "napMinutes": 0}, {"date": "2026-12-10", "bed": "23:30", "wake": "06:50", "latency": 28, "awakeMinutes": 35, "quality": 3, "napMinutes": 0}, {"date": "2026-12-11", "bed": "23:20", "wake": "07:00", "latency": 22, "awakeMinutes": 30, "quality": 3, "napMinutes": 0}, {"date": "2026-12-12", "bed": "23:15", "wake": "07:05", "latency": 19, "awakeMinutes": 25, "quality": 4, "napMinutes": 0}, {"date": "2026-12-13", "bed": "23:10", "wake": "07:05", "latency": 16, "awakeMinutes": 20, "quality": 4, "napMinutes": 0}, {"date": "2026-12-14", "bed": "23:10", "wake": "07:10", "latency": 14, "awakeMinutes": 18, "quality": 4, "napMinutes": 0}, {"date": "2026-12-15", "bed": "23:05", "wake": "07:05", "latency": 12, "awakeMinutes": 15, "quality": 5, "napMinutes": 0}],
+      'readLessons': [1, 2, 3, 4],
+      'rewardedExtra': 0,
+      'windSteps': [1, 3],
+      'thoughts': [],
+      'windowHistory': [],
+    });
 
 /// Material icons are not in the test bundle, so a capture without this draws
 /// empty squares where every icon should be. The font ships with the SDK.
@@ -128,9 +144,9 @@ void main() {
       ('03', () => const ReviewPage()),
       ('04', () => const ProgramPage()),
       ('05', () => const LessonPage(index: 1)),
-      ('06', () => const LessonPage(index: 6)),
-      ('07', () => const LessonPage(index: 12)),
-      ('08', () => const OnboardingPage()),
+      ('06', () => const OnboardingPage()),
+      ('07', () => const LessonPage(index: 6)),
+      ('08', () => const LessonPage(index: 12)),
       ('09', () => const SettingsPage()),
       ('10', () => const DisclaimerPage()),
     ];
