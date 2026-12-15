@@ -142,10 +142,12 @@ def compose(screen: Image.Image, W: int, H: int, palette, pill: str,
     d = ImageDraw.Draw(img)
 
     # keyword pill, uppercase, centred at the top
-    pf = font(lang, int(34 * u), "black")
+    # The keyword pill is the family mark: ExtraBold, roughly 44 at 1080 wide,
+    # with air under it before the headline.
+    pf = font(lang, int(54 * u), "black")
     label = pill.upper() if lang == "en" else pill
-    pw = tw(d, label, pf, lang) + int(64 * u)
-    ph = int(66 * u)
+    pw = tw(d, label, pf, lang) + int(76 * u)
+    ph = int(88 * u)
     px, py = (W - pw) / 2, 96 * u
     d.rounded_rectangle([px, py, px + pw, py + ph], radius=ph / 2,
                         fill=accent + (255,))
