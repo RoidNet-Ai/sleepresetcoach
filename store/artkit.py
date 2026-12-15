@@ -196,12 +196,18 @@ def compose(screen: Image.Image, W: int, H: int, palette, pill: str,
     aspect = screen.height / screen.width
     pw_phone = int(needed_h / (aspect + 0.034))
     ph_phone = phone(screen, pw_phone)
-    guard = 0
-    while ph_phone.height < needed_h and guard < 60:
-        pw_phone += 3
-        ph_phone = phone(screen, pw_phone)
-        guard += 1
-    paste_shadow(img, ph_phone, int((W - pw_phone) / 2), int(y),
+    max_w = int(W * 0.94)
+    if ph_phone.width > max_w:
+        # A short screen would otherwise blow the phone past the canvas edges.
+        scale = max_w / ph_phone.width
+        ph_phone = ph_phone.resize((max_w, int(ph_phone.height * scale)),
+                                   Image.LANCZOS)
+    if ph_phone.height < needed_h:
+        scale = needed_h / ph_phone.height
+        new_w = int(ph_phone.width * scale)
+        if new_w <= max_w:
+            ph_phone = ph_phone.resize((new_w, needed_h), Image.LANCZOS)
+    paste_shadow(img, ph_phone, int((W - ph_phone.width) / 2), int(y),
                  blur=int(40 * u), dy=int(26 * u))
     return img.convert("RGB")
 

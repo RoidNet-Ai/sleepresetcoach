@@ -74,304 +74,9 @@ def _bars(d, x, y, w, heights, colour):
                             radius=int(bw / 2), fill=colour)
 
 
-# ---------------------------------------------------------------- screens
-def scr_tonight(lang):
-    img = Image.new("RGB", (W, H), SCREEN_BG)
-    d = ImageDraw.Draw(img)
-    _header(d, lang, T[lang]["kicker"], T[lang]["windowTitle"])
-    _c(d, [48, 250, W - 48, 610], CARD)
-    f_lab = K.font(lang, 32, "bold")
-    f_big = K.font(lang, 78, "black")
-    _t(d, (108, 300), T[lang]["bedAt"], f_lab, MUTED, lang)
-    _t(d, (108, 350), "23:15", f_big, INK, lang)
-    _t(d, (W - 108, 300), T[lang]["wakeAt"], f_lab, MUTED, lang, anchor="ra")
-    _t(d, (W - 108, 350), "07:00", f_big, ACCENT, lang, anchor="ra")
-    d.rounded_rectangle([104, 480, W - 104, 486], radius=3, fill=CARD_SOFT)
-    _t(d, (108, 520), T[lang]["inBed"], K.font(lang, 38, "bold"), MUTED, lang)
-    _t(d, (W - 108, 520), T[lang]["d745"], K.font(lang, 38, "bold"), INK, lang,
-       anchor="ra")
-
-    _c(d, [48, 640, W - 48, 930], CARD)
-    _ring(d, 190, 785, 86, 0.88, ACCENT, 22, CARD_SOFT)
-    _t(d, (190, 785), "88", K.font(lang, 52, "black"), INK, lang, anchor="mm")
-    _t(d, (320, 720), T[lang]["eff"], K.font(lang, 42, "bold"), INK, lang)
-    _t(d, (320, 782), T[lang]["effSub"], K.font(lang, 32), MUTED, lang)
-    _bars(d, 320, 828, 520, [70, 96, 84, 120, 104, 132, 118], ACCENT)
-
-    _c(d, [48, 960, W - 48, 1330], CARD)
-    _t(d, (108, 1010), T[lang]["lesson"], K.font(lang, 32, "bold"), ACCENT, lang)
-    _t(d, (108, 1060), T[lang]["lessonNo"], K.font(lang, 30), MUTED, lang)
-    _t(d, (108, 1104), T[lang]["lessonTitle"], K.font(lang, 52, "black"), INK,
-       lang)
-    _button(d, 108, 1196, W - 216, 92, T[lang]["read"], K.font(lang, 40, "black"),
-            lang)
-
-    _c(d, [48, 1360, W - 48, 1660], CARD_SOFT)
-    _t(d, (108, 1408), T[lang]["tip"], K.font(lang, 34, "bold"), ACCENT, lang)
-    yy = 1462
-    for line in K.wrap(d, T[lang]["tipBody"], K.font(lang, 34), lang, W - 216):
-        _t(d, (108, yy), line, K.font(lang, 34), INK, lang)
-        yy += 50
-
-    _c(d, [48, 1690, W - 48, 1830], CARD)
-    _t(d, (108, 1740), T[lang]["diaryCta"], K.font(lang, 40, "bold"), INK, lang)
-    _t(d, (W - 108, 1740), "2 min", K.font(lang, 34), ACCENT, lang, anchor="ra")
-
-    # bottom navigation
-    d.rounded_rectangle([48, 2000, W - 48, 2180], radius=70, fill=CARD)
-    for i, key in enumerate(["tabTonight", "tabDiary", "tabProgram", "tabSettings"]):
-        x = 48 + (W - 96) * (i + 0.5) / 4
-        col = ACCENT if i == 0 else MUTED
-        d.ellipse([x - 16, 2046, x + 16, 2078], fill=col)
-        _t(d, (x, 2110), T[lang][key], K.font(lang, 26, "bold"), col, lang,
-           anchor="mm")
-    return img
-
-
-def scr_diary(lang):
-    img = Image.new("RGB", (W, H), SCREEN_BG)
-    d = ImageDraw.Draw(img)
-    _header(d, lang, T[lang]["diaryKicker"], T[lang]["diaryTitle"])
-    _c(d, [48, 250, W - 48, 470], CARD)
-    f = K.font(lang, 38, "bold")
-    _t(d, (108, 292), T[lang]["diaryBed"], f, MUTED, lang)
-    _t(d, (W - 108, 292), "23:40", K.font(lang, 46, "black"), INK, lang,
-       anchor="ra")
-    d.rounded_rectangle([104, 358, W - 104, 362], radius=2, fill=CARD_SOFT)
-    _t(d, (108, 392), T[lang]["diaryWake"], f, MUTED, lang)
-    _t(d, (W - 108, 392), "07:00", K.font(lang, 46, "black"), ACCENT, lang,
-       anchor="ra")
-
-    y = 520
-    for label, value, frac in [
-        (T[lang]["latency"], "35", 0.20),
-        (T[lang]["awake"], "50", 0.21),
-        (T[lang]["nap"], "0", 0.0),
-    ]:
-        _c(d, [48, y, W - 48, y + 220], CARD)
-        _t(d, (108, y + 44), f"{label}: {value}", f, INK, lang)
-        _slider(d, 108, y + 130, W - 216, frac, ACCENT, CARD_SOFT)
-        y += 250
-
-    _c(d, [48, y, W - 48, y + 130], CARD_SOFT)
-    for i, (k, v) in enumerate([
-        (T[lang]["quality"], T[lang]["q4"]),
-    ]):
-        _t(d, (108, y + 46), k, K.font(lang, 34), MUTED, lang)
-        _t(d, (W - 108, y + 40), v, K.font(lang, 40, "bold"), INK, lang,
-           anchor="ra")
-    y += 160
-
-    _c(d, [48, y, W - 48, y + 300], CARD)
-    rows = [(T[lang]["inBed"], T[lang]["d720"]), (T[lang]["asleep"], T[lang]["d625"]),
-            (T[lang]["eff"], "87%")]
-    yy = y + 46
-    for k, v in rows:
-        _t(d, (108, yy), k, K.font(lang, 34), MUTED, lang)
-        _t(d, (W - 108, yy), v, K.font(lang, 38, "bold"), INK, lang, anchor="ra")
-        yy += 82
-    y += 330
-    _button(d, 48, y, W - 96, 108, T[lang]["save"], K.font(lang, 42, "black"), lang)
-    return img
-
-
-def scr_review(lang):
-    img = Image.new("RGB", (W, H), SCREEN_BG)
-    d = ImageDraw.Draw(img)
-    _header(d, lang, T[lang]["reviewKicker"], T[lang]["reviewTitle"])
-    _c(d, [48, 250, W - 48, 560], CARD)
-    _t(d, (108, 300), T[lang]["avgEff"], K.font(lang, 34, "bold"), MUTED, lang)
-    _t(d, (108, 352), "89%", K.font(lang, 132, "black"), ACCENT, lang)
-    _t(d, (108, 500), T[lang]["fromNights"], K.font(lang, 32), MUTED, lang)
-    _bars(d, 470, 330, 480, [70, 96, 84, 120, 104, 132, 118], ACCENT)
-
-    _c(d, [48, 590, W - 48, 880], CARD)
-    rows = [(T[lang]["asleep"], T[lang]["d640"]),
-            (T[lang]["latency"], T[lang]["d28"]),
-            (T[lang]["inBed"], T[lang]["d730"])]
-    yy = 640
-    for k, v in rows:
-        _t(d, (108, yy), k, K.font(lang, 34), MUTED, lang)
-        _t(d, (W - 108, yy), v, K.font(lang, 38, "bold"), INK, lang, anchor="ra")
-        yy += 78
-
-    _c(d, [48, 910, W - 48, 1400], CARD_SOFT)
-    _t(d, (108, 960), T[lang]["extend"], K.font(lang, 52, "black"), INK, lang)
-    yy = 1046
-    for line in K.wrap(d, T[lang]["extendWhy"], K.font(lang, 34), lang, W - 216):
-        _t(d, (108, yy), line, K.font(lang, 34), INK, lang)
-        yy += 50
-    _button(d, 108, 1260, W - 216, 96, T[lang]["apply"], K.font(lang, 40, "black"),
-            lang)
-
-    _c(d, [48, 1430, W - 48, 1700], CARD)
-    _t(d, (108, 1478), T[lang]["history"], K.font(lang, 40, "bold"), INK, lang)
-    yy = 1540
-    for row in T[lang]["hist"]:
-        _t(d, (108, yy), row, K.font(lang, 32), MUTED, lang)
-        yy += 52
-    return img
-
-
-def scr_program(lang):
-    img = Image.new("RGB", (W, H), SCREEN_BG)
-    d = ImageDraw.Draw(img)
-    _header(d, lang, T[lang]["programKicker"], T[lang]["programTitle"])
-    _t(d, (64, 232), T[lang]["programSub"], K.font(lang, 32), MUTED, lang)
-    y = 300
-    for stage, items in T[lang]["stages"]:
-        _t(d, (64, y), stage, K.font(lang, 38, "black"), INK, lang)
-        y += 62
-        for idx, name, done in items:
-            _c(d, [48, y, W - 48, y + 116], CARD, r=34)
-            d.ellipse([92, y + 30, 148, y + 86],
-                      fill=ACCENT if done else CARD_SOFT)
-            _t(d, (120, y + 58), str(idx), K.font(lang, 32, "black"),
-               SCREEN_BG if done else INK, lang, anchor="mm")
-            _t(d, (176, y + 32), name, K.font(lang, 34, "bold"), INK, lang)
-            y += 132
-        y += 18
-    return img
-
-
-def scr_lesson(lang):
-    img = Image.new("RGB", (W, H), SCREEN_BG)
-    d = ImageDraw.Draw(img)
-    _t(d, (64, 92), T[lang]["stage"], K.font(lang, 32, "bold"), ACCENT, lang)
-    _t(d, (64, 140), T[lang]["lessonTitle"], K.font(lang, 64, "black"), INK, lang)
-    y = 260
-    for para in T[lang]["lessonBody"]:
-        for line in K.wrap(d, para, K.font(lang, 34), lang, W - 128):
-            _t(d, (64, y), line, K.font(lang, 34), INK, lang)
-            y += 50
-        y += 26
-    _c(d, [48, y + 10, W - 48, y + 400], CARD_SOFT)
-    _t(d, (108, y + 60), T[lang]["tonight"], K.font(lang, 34, "bold"), ACCENT,
-       lang)
-    yy = y + 120
-    for line in K.wrap(d, T[lang]["lessonAction"], K.font(lang, 36), lang,
-                       W - 216):
-        _t(d, (108, yy), line, K.font(lang, 36), INK, lang)
-        yy += 54
-    _button(d, 48, y + 440, W - 96, 104, T[lang]["markRead"],
-            K.font(lang, 40, "black"), lang)
-    return img
-
-
-def scr_wind(lang):
-    img = Image.new("RGB", (W, H), SCREEN_BG)
-    d = ImageDraw.Draw(img)
-    _header(d, lang, T[lang]["windKicker"], T[lang]["windTitle"])
-    _t(d, (64, 236), T[lang]["windSub"], K.font(lang, 32), MUTED, lang)
-    y = 320
-    for i, (step, mins, on) in enumerate(T[lang]["windSteps"]):
-        _c(d, [48, y, W - 48, y + 128], CARD, r=34)
-        box = [92, y + 36, 148, y + 92]
-        d.rounded_rectangle(box, radius=16, outline=ACCENT, width=4,
-                            fill=ACCENT if on else CARD)
-        if on:
-            d.line([108, y + 64, 122, y + 78], fill=SCREEN_BG, width=6)
-            d.line([122, y + 78, 138, y + 50], fill=SCREEN_BG, width=6)
-        _t(d, (176, y + 34), step, K.font(lang, 34, "bold"), INK, lang)
-        _t(d, (176, y + 80), mins, K.font(lang, 28), MUTED, lang)
-        y += 144
-    _button(d, 48, 1990, W - 96, 104, T[lang]["done"], K.font(lang, 40, "black"),
-            lang)
-    return img
-
-
-def scr_thought(lang):
-    img = Image.new("RGB", (W, H), SCREEN_BG)
-    d = ImageDraw.Draw(img)
-    _header(d, lang, T[lang]["thoughtKicker"], T[lang]["thoughtTitle"])
-    _t(d, (64, 236), T[lang]["thoughtSub"], K.font(lang, 32), MUTED, lang)
-    y = 320
-    for label, value in T[lang]["thoughtFields"]:
-        _t(d, (64, y), label, K.font(lang, 30, "bold"), ACCENT, lang)
-        _c(d, [48, y + 44, W - 48, y + 224], CARD, r=30)
-        yy = y + 76
-        for line in K.wrap(d, value, K.font(lang, 32), lang, W - 168)[:3]:
-            _t(d, (88, yy), line, K.font(lang, 32), INK, lang)
-            yy += 46
-        y += 258
-    _button(d, 48, 1990, W - 96, 104, T[lang]["save"], K.font(lang, 40, "black"),
-            lang)
-    return img
-
-
-def scr_intake(lang):
-    img = Image.new("RGB", (W, H), SCREEN_BG)
-    d = ImageDraw.Draw(img)
-    _header(d, lang, T[lang]["intakeKicker"], T[lang]["intakeTitle"])
-    _c(d, [48, 260, W - 48, 900], CARD)
-    _t(d, (108, 320), T[lang]["windowFirst"], K.font(lang, 36, "bold"), MUTED,
-       lang)
-    _t(d, (108, 380), T[lang]["d630"], K.font(lang, 116, "black"), ACCENT, lang)
-    yy = 540
-    for line in K.wrap(d, T[lang]["intakeBody"], K.font(lang, 34), lang,
-                       W - 216):
-        _t(d, (108, yy), line, K.font(lang, 34), INK, lang)
-        yy += 50
-    _c(d, [48, 940, W - 48, 1400], CARD)
-    rows = [(T[lang]["bedAt"], "00:30"), (T[lang]["wakeAt"], "07:00")]
-    yy = 1000
-    for k, v in rows:
-        _t(d, (108, yy), k, K.font(lang, 34), MUTED, lang)
-        _t(d, (W - 108, yy - 6), v, K.font(lang, 52, "black"), INK, lang,
-           anchor="ra")
-        yy += 110
-    d.rounded_rectangle([104, 1230, W - 104, 1236], radius=3, fill=CARD_SOFT)
-    yy = 1276
-    for line in K.wrap(d, T[lang]["intakeNote"], K.font(lang, 32), lang,
-                       W - 216):
-        _t(d, (108, yy), line, K.font(lang, 32), MUTED, lang)
-        yy += 46
-    _c(d, [48, 1470, W - 48, 1860], CARD)
-    _t(d, (108, 1518), T[lang]["nextTitle"], K.font(lang, 38, "bold"), ACCENT,
-       lang)
-    yy = 1580
-    for line in T[lang]["nextBody"]:
-        _t(d, (108, yy), line, K.font(lang, 32), INK, lang)
-        yy += 52
-    _button(d, 48, 1900, W - 96, 108, T[lang]["start"], K.font(lang, 42, "black"),
-            lang)
-    return img
-
-
-def scr_facts(lang):
-    img = Image.new("RGB", (W, H), SCREEN_BG)
-    d = ImageDraw.Draw(img)
-    _header(d, lang, T[lang]["factsKicker"], T[lang]["factsTitle"])
-    y = 280
-    for fact in T[lang]["facts"]:
-        lines = K.wrap(d, fact, K.font(lang, 32), lang, W - 216)
-        h = 120 + len(lines) * 46
-        _c(d, [48, y, W - 48, y + h], CARD, r=36)
-        d.ellipse([100, y + 40, 132, y + 72], fill=ACCENT)
-        yy = y + 40
-        for line in lines:
-            _t(d, (168, yy), line, K.font(lang, 32), INK, lang)
-            yy += 46
-        y += h + 22
-    return img
-
-
-def scr_settings(lang):
-    img = Image.new("RGB", (W, H), SCREEN_BG)
-    d = ImageDraw.Draw(img)
-    _header(d, lang, T[lang]["settingsKicker"], T[lang]["settingsTitle"])
-    y = 260
-    for row, value in T[lang]["settingsRows"]:
-        _c(d, [48, y, W - 48, y + 128], CARD, r=34)
-        _t(d, (104, y + 44), row, K.font(lang, 34, "bold"), INK, lang)
-        _t(d, (W - 104, y + 44), value, K.font(lang, 32), MUTED, lang,
-           anchor="ra")
-        y += 144
-    return img
-
-
-SCREENS = [scr_tonight, scr_diary, scr_review, scr_program, scr_lesson,
-           scr_wind, scr_thought, scr_intake, scr_facts, scr_settings]
+# The captured screens, in frame order, written by
+# test/capture_screens_test.dart from the real widget tree.
+CAPTURES = [f"{i:02d}" for i in range(1, 11)]
 
 # ---------------------------------------------------------------- copy
 T = {
@@ -612,47 +317,47 @@ T = {
 FRAMES = {
     "en": [
         ("SLEEP WINDOW", [[("Your whole night,", False)], [("planned.", True)]],
-         "Built from the sleep you actually get"),
+         "Lights out and wake, set once"),
         ("SLEEP DIARY", [[("Two minutes", False)], [("every morning.", True)]],
-         "Six numbers decide the next change"),
+         "Five questions, then done"),
         ("WEEKLY REVIEW", [[("One change", False)], [("a week.", True)]],
-         "From your own numbers, not a guess"),
+         "The numbers, not a feeling"),
         ("21 LESSONS", [[("The 3 a.m. mind,", False)], [("handled.", True)]],
-         "CBT-I, the first-line treatment"),
+         "CBT-I, in order"),
         ("CBT-I", [[("Lessons that", False)], [("do the work.", True)]],
-         "One idea, one action, every night"),
-        ("WIND-DOWN", [[("Forty-five minutes", False)], [("before bed.", True)]],
-         "Pick three to five steps"),
-        ("THOUGHT RECORD", [[("Take the sentence", False)], [("apart.", True)]],
+         "Four stages, one a day"),
+        ("LESSON 6", [[("The night you", False)], [("wake at 3.", True)]],
+         "What to do, and what not to"),
+        ("LESSON 12", [[("Take the sentence", False)], [("apart.", True)]],
          "Evidence for, evidence against"),
         ("FIRST WINDOW", [[("Your first night", False)], [("starts here.", True)]],
-         "Four answers, one window"),
-        ("EVIDENCE", [[("What actually", False)], [("works.", True)]],
-         "Facts, not folklore, about sleep"),
-        ("YOUR WINDOW", [[("Set it, then", False)], [("keep it.", True)]],
-         "Change it any time you need to"),
+         "Two questions, then the plan"),
+        ("SETTINGS", [[("Quiet by", False)], [("default.", True)]],
+         "On the phone, nothing synced"),
+        ("IN PLAIN WORDS", [[("Says what", False)], [("it is.", True)]],
+         "Not a substitute for care"),
     ],
     "ar": [
         ("نافذة النوم", [[("ليلتك كلها،", False)], [("مخطّطة.", True)]],
-         "مبنية على النوم الذي تحصل عليه فعلًا"),
+         "وقت النوم والاستيقاظ، مرة واحدة"),
         ("مفكرة النوم", [[("دقيقتان", False)], [("كل صباح.", True)]],
-         "ستة أرقام تقرر التغيير القادم"),
+         "خمسة أسئلة ثم انتهيت"),
         ("المراجعة", [[("تغيير واحد", False)], [("كل أسبوع.", True)]],
-         "من أرقامك أنت، لا من التخمين"),
+         "الأرقام لا الشعور"),
         ("21 درسًا", [[("عقل الثالثة", False)], [("فجرًا.", True)]],
-         "العلاج المعرفي السلوكي للأرق"),
+         "برنامج CBT-I بالترتيب"),
         ("برنامج علاجي", [[("دروس", False)], [("تعمل فعليًا.", True)]],
-         "فكرة واحدة وخطوة واحدة كل ليلة"),
-        ("التهيئة", [[("45 دقيقة", False)], [("قبل النوم.", True)]],
-         "اختر من ثلاث إلى خمس خطوات"),
-        ("سجل الأفكار", [[("فكّك", False)], [("الجملة.", True)]],
+         "أربع مراحل، درس في اليوم"),
+        ("الدرس 6", [[("الليلة التي", False)], [("تصحو فيها 3.", True)]],
+         "ما تفعله وما لا تفعله"),
+        ("الدرس 12", [[("فكّك", False)], [("الجملة.", True)]],
          "ما يدعمها وما يعارضها"),
         ("النافذة الأولى", [[("ليلتك الأولى", False)], [("تبدأ هنا.", True)]],
-         "أربعة أسئلة ونافذة واحدة"),
-        ("حقائق", [[("ما ينفع", False)], [("حقًا.", True)]],
-         "حقائق عن النوم، لا خرافات"),
-        ("نافذتك", [[("اضبطها،", False)], [("ثم حافظ عليها.", True)]],
-         "غيّرها وقتما تحتاج"),
+         "سؤالان ثم الخطة"),
+        ("الإعدادات", [[("هادئ", False)], [("بطبعه.", True)]],
+         "على الهاتف، بلا مزامنة"),
+        ("بكلام واضح", [[("يقول ما", False)], [("هو.", True)]],
+         "ليس بديلًا عن العلاج"),
     ],
 }
 
@@ -691,7 +396,19 @@ def save(img, path):
 def main():
     raw = {}
     for lang in ("en", "ar"):
-        shots = [fn(lang) for fn in SCREENS]
+        loc = "en-US" if lang == "en" else "ar-SA"
+        play = "en-US" if lang == "en" else "ar"
+        shots = []
+        for name in CAPTURES:
+            path = f"{ROOT}/fastlane/screenshots/{loc}/raw/{name}.png"
+            if not os.path.exists(path):
+                raise SystemExit(
+                    f"missing capture {path}: run flutter test "
+                    f"test/capture_screens_test.dart first")
+            shot = Image.open(path).convert("RGB")
+            if shot.width != 1080 or shot.height < 1200:
+                raise SystemExit(f"{path} is {shot.size}, expected 1080 wide")
+            shots.append(shot)
         raw[lang] = shots
         loc = "en-US" if lang == "en" else "ar-SA"
         play = "en-US" if lang == "en" else "ar"

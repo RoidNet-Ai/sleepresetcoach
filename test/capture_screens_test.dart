@@ -1,0 +1,152 @@
+// Capture test: renders the app's own screens with the real widget tree and
+// writes them to fastlane/screenshots/<locale>/raw/. The store frames in
+// store/make_art.py paste these PNGs, so the art can never drift from the UI.
+//
+//   flutter test test/capture_screens_test.dart
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sleepresetcoach/core/state/app_state.dart';
+import 'package:sleepresetcoach/core/theme/app_theme.dart';
+import 'package:sleepresetcoach/features/about/disclaimer_page.dart';
+import 'package:sleepresetcoach/features/diary/diary_page.dart';
+import 'package:sleepresetcoach/features/home/home_page.dart';
+import 'package:sleepresetcoach/features/lesson/lesson_page.dart';
+import 'package:sleepresetcoach/features/onboarding/onboarding_page.dart';
+import 'package:sleepresetcoach/features/program/program_page.dart';
+import 'package:sleepresetcoach/features/review/review_page.dart';
+import 'package:sleepresetcoach/features/settings/settings_page.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const double _width = 1080;
+const double _height = 2290;
+
+/// A used app, so the screens show real content instead of empty states.
+String _seed() => jsonEncode({"themeCode": "system", "localeCode": "system", "onboarded": true, "disclaimerAccepted": true, "paywallShown": true, "nights": [], "readLessons": [1, 2, 3], "rewardedExtra": 0, "windSteps": [], "thoughts": [], "windowHistory": []});
+
+/// Material icons are not in the test bundle, so a capture without this draws
+/// empty squares where every icon should be. The font ships with the SDK.
+Future<void> _loadIconFont() async {
+  var dir = Directory(Platform.resolvedExecutable).parent;
+  while (dir.path != dir.parent.path) {
+    final file = File(
+        '${dir.path}/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+    if (file.existsSync()) {
+      final loader = FontLoader('MaterialIcons')
+        ..addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+      await loader.load();
+      return;
+    }
+    dir = dir.parent;
+  }
+}
+
+Future<void> _loadFonts() async {
+  const families = {
+    'Noto Sans': [
+      'assets/fonts/noto/NotoSans-Regular.ttf',
+      'assets/fonts/noto/NotoSans-Bold.ttf',
+    ],
+    'Almarai': [
+      'assets/fonts/almarai/Almarai-Regular.ttf',
+      'assets/fonts/almarai/Almarai-Bold.ttf',
+      'assets/fonts/almarai/Almarai-ExtraBold.ttf',
+    ],
+  };
+  for (final entry in families.entries) {
+    final loader = FontLoader(entry.key);
+    for (final path in entry.value) {
+      loader.addFont(rootBundle.load(path));
+    }
+    await loader.load();
+  }
+}
+
+Future<void> _capture(
+  WidgetTester tester, {
+  required String path,
+  required bool arabic,
+  required Widget page,
+}) async {
+  final key = GlobalKey();
+  final prefs = await SharedPreferences.getInstance();
+  tester.view.physicalSize = const Size(_width, _height);
+  tester.view.devicePixelRatio = 3.0;
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [prefsProvider.overrideWithValue(prefs)],
+      child: RepaintBoundary(
+        key: key,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.build(Brightness.light, arabic: arabic),
+          locale: Locale(arabic ? 'ar' : 'en'),
+          supportedLocales: const [Locale('en'), Locale('ar')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: page,
+        ),
+      ),
+    ),
+  );
+  await tester.pump(const Duration(milliseconds: 200));
+  await tester.pump(const Duration(milliseconds: 600));
+
+  final boundary =
+      tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
+  final file = File(path);
+  await tester.runAsync(() async {
+    final image = await boundary.toImage(pixelRatio: 3.0);
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    expect(bytes, isNotNull);
+    file.parent.createSync(recursive: true);
+    file.writeAsBytesSync(bytes!.buffer.asUint8List());
+    image.dispose();
+  });
+  expect(file.lengthSync(), greaterThan(20000), reason: path);
+}
+
+void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await _loadIconFont();
+    await _loadFonts();
+  });
+
+  for (final arabic in [false, true]) {
+    final loc = arabic ? 'ar-SA' : 'en-US';
+    final screens = <(String, Widget Function())>[
+      ('01', () => const HomePage()),
+      ('02', () => const DiaryPage()),
+      ('03', () => const ReviewPage()),
+      ('04', () => const ProgramPage()),
+      ('05', () => const LessonPage(index: 1)),
+      ('06', () => const LessonPage(index: 6)),
+      ('07', () => const LessonPage(index: 12)),
+      ('08', () => const OnboardingPage()),
+      ('09', () => const SettingsPage()),
+      ('10', () => const DisclaimerPage()),
+    ];
+
+    for (final (index, build) in screens) {
+      testWidgets('capture $loc $index', (tester) async {
+        SharedPreferences.setMockInitialValues({
+          'sleepreset_state_v1': _seed(),
+        });
+        await _capture(
+          tester,
+          path: 'fastlane/screenshots/$loc/raw/$index.png',
+          arabic: arabic,
+          page: build(),
+        );
+      });
+    }
+  }
+}
