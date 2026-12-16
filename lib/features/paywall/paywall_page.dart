@@ -2,13 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/art/scene_art.dart';
 import '../../core/billing/billing.dart';
-import '../../core/l10n/strings.dart';
 import '../../core/data/counts.dart';
+import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
+import '../../core/theme/app_theme.dart';
 
 /// One payment, no subscription. The paywall never blocks the diary, the
-/// window, the review, or the first eight lessons: those are the programme.
+/// window, the review, or the first lessons: those are the programme.
 class PaywallPage extends ConsumerStatefulWidget {
   const PaywallPage({super.key});
 
@@ -32,53 +34,63 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final p = Palette.of(context);
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
     final billing = ref.watch(billingProvider);
     final package = billing.packageFor(BillingConfig.lifetime) ??
         billing.packageFor(BillingConfig.lifetimeDiscount);
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.close),
+          icon: const Icon(Icons.close_rounded),
           onPressed: () => Navigator.pop(context),
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
         children: [
-          Icon(Icons.nightlight_round,
-              size: 64, color: theme.colorScheme.primary),
+          const SceneArt(scene: Scene.key, height: 170),
           const SizedBox(height: 18),
-          Text(context.tr('paywallTitle'),
-              style: theme.textTheme.headlineMedium),
+          Text(
+            context.tr('paywallTitle'),
+            style: AppTheme.display(30, arabic: ar, height: 1.12),
+          ),
           const SizedBox(height: 10),
           Text(context.tr('paywallSub'), style: theme.textTheme.bodyLarge),
-          const SizedBox(height: 22),
+          const SizedBox(height: 20),
           for (final k in const [
             'paywallBullet1',
             'paywallBullet2',
             'paywallBullet3',
           ])
             Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: 14),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.check_circle,
-                      color: theme.colorScheme.primary, size: 26),
-                  const SizedBox(width: 10),
+                  SceneMark(
+                    scene: k == 'paywallBullet1'
+                        ? Scene.book
+                        : k == 'paywallBullet2'
+                            ? Scene.gauge
+                            : Scene.shield,
+                    size: 40,
+                  ),
+                  const SizedBox(width: 14),
                   Expanded(
-                      child: Text(context.tr(k, copyCounts),
-                          style: theme.textTheme.bodyLarge)),
+                    child: Text(context.tr(k, copyCounts),
+                        style: theme.textTheme.bodyLarge),
+                  ),
                 ],
               ),
             ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 10),
           if (package == null)
             Text(
               billing.loading
                   ? context.tr('paywallLoading')
                   : context.tr('paywallError'),
-              style: theme.textTheme.bodyMedium,
+              style: theme.textTheme.bodyMedium?.copyWith(color: p.muted),
             )
           else
             FilledButton(
@@ -98,14 +110,13 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                 '${context.d(package.storeProduct.priceString)}',
               ),
             ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           TextButton(
             onPressed: _busy
                 ? null
                 : () async {
                     await ref.read(billingProvider.notifier).restore();
-                    if (context.mounted &&
-                        ref.read(billingProvider).pro) {
+                    if (context.mounted && ref.read(billingProvider).pro) {
                       Navigator.pop(context);
                     }
                   },

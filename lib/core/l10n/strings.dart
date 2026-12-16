@@ -295,6 +295,8 @@ class Strings {
       'factKindDay': 'Daylight & food',
       'factKindCaution': 'See a doctor',
       'reviewNote': 'The review moves the window by fifteen minutes at a time, and never on fewer than five nights. One change a week is the whole method.',
+      'intakeSeeWindow': 'See my window',
+      'disclaimerFootnote': 'This note stays in Settings, under About, so you can read it again at any time.',
       // plural rows
       'nights_one': '{n} night',
       'nights_other': '{n} nights',
@@ -527,6 +529,8 @@ class Strings {
       'factKindDay': 'الضوء والطعام',
       'factKindCaution': 'راجع طبيبًا',
       'reviewNote': 'تحرّك المراجعة النافذة خمس عشرة دقيقة في المرة، ولا تحرّكها أبدًا على أقل من خمس ليالٍ. تغيير واحد في الأسبوع هو المنهج كله.',
+      'intakeSeeWindow': 'اعرض نافذتي',
+      'disclaimerFootnote': 'تبقى هذه الملاحظة في الإعدادات، تحت «عن التطبيق»، لتقرأها متى شئت.',
       'nights_one': 'ليلة واحدة',
       'nights_other': '{n} ليلة',
       'nights_zero': 'لا ليالٍ',

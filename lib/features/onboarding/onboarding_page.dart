@@ -2,13 +2,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/l10n/strings.dart';
+import '../../core/art/figures.dart';
+import '../../core/art/scene_art.dart';
 import '../../core/data/counts.dart';
+import '../../core/l10n/strings.dart';
 import '../../core/models/sleep.dart';
 import '../../core/state/app_state.dart';
+import '../../core/theme/app_theme.dart';
 
-/// First run: what the programme is, then the four answers that build the
-/// first sleep window. No sign-up, no email, nothing leaves the device.
+/// First run: what the programme is, then the four answers that build the first
+/// sleep window, then the window drawn as a dial. No sign-up, no email, and
+/// nothing leaves the device.
 class OnboardingPage extends ConsumerStatefulWidget {
   const OnboardingPage({super.key});
 
@@ -38,8 +42,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   int get _window => startingWindowMinutes(_timeAsleep);
-  String get _windowBed =>
-      minutesToClock(bedtimeMinutes(_wakeMinutes, _window));
+  String get _windowBed => minutesToClock(bedtimeMinutes(_wakeMinutes, _window));
 
   Future<void> _pickTime(bool wake) async {
     final picked = await showTimePicker(
@@ -63,24 +66,67 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final p = Palette.of(context);
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+              child: Row(
+                children: [
+                  for (var i = 0; i < 3; i++)
+                    Container(
+                      width: i == _step ? 22 : 7,
+                      height: 7,
+                      margin: const EdgeInsetsDirectional.only(end: 6),
+                      decoration: BoxDecoration(
+                        color: i == _step
+                            ? p.lamp
+                            : i < _step
+                                ? p.lamp.withValues(alpha: 0.4)
+                                : p.line,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  const Spacer(),
+                  if (_step < 2)
+                    TextButton(
+                      onPressed: _submit,
+                      child: Text(context.tr('next')),
+                    ),
+                ],
+              ),
+            ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-                children: _step == 0
-                    ? _welcome(theme)
-                    : _intake(theme),
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+                children: switch (_step) {
+                  0 => _welcome(theme, ar),
+                  1 => _intake(theme, ar),
+                  _ => _result(theme, ar),
+                },
               ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-              child: FilledButton(
-                onPressed: _submit,
-                child: Text(context.tr(
-                    _step == 0 ? 'onboardingDone' : 'intakeStart')),
+              child: Column(
+                children: [
+                  FilledButton(
+                    onPressed: _submit,
+                    child: Text(context.tr(_step == 2
+                        ? 'intakeStart'
+                        : _step == 1
+                            ? 'intakeSeeWindow'
+                            : 'continue')),
+                  ),
+                  if (_step > 0)
+                    TextButton(
+                      onPressed: () => setState(() => _step -= 1),
+                      child: Text(context.tr('back')),
+                    ),
+                ],
               ),
             ),
           ],
@@ -90,8 +136,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   Future<void> _submit() async {
-    if (_step == 0) {
-      setState(() => _step = 1);
+    if (_step < 2) {
+      setState(() => _step += 1);
       return;
     }
     final notifier = ref.read(sleepProvider.notifier);
@@ -105,36 +151,49 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     context.go('/disclaimer');
   }
 
-  List<Widget> _welcome(ThemeData theme) => [
-        Icon(Icons.nightlight_round,
-            size: 72, color: theme.colorScheme.primary),
-        const SizedBox(height: 24),
-        Text(context.tr('welcomeTitle'), style: theme.textTheme.headlineMedium),
+  List<Widget> _welcome(ThemeData theme, bool ar) => [
+        const SceneArt(scene: Scene.moonrise, height: 230),
+        const SizedBox(height: 22),
+        Text(
+          context.tr('welcomeTitle'),
+          style: AppTheme.display(34, arabic: ar, height: 1.1),
+        ),
         const SizedBox(height: 12),
-        Text(context.tr('welcomeSub'), style: theme.textTheme.bodyLarge),
-        const SizedBox(height: 28),
+        Text(context.tr('welcomeSub', copyCounts),
+            style: theme.textTheme.bodyLarge),
+        const SizedBox(height: 24),
         for (final k in const ['welcomeB1', 'welcomeB2', 'welcomeB3'])
           Padding(
-            padding: const EdgeInsets.only(bottom: 16),
+            padding: const EdgeInsets.only(bottom: 18),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.check_circle,
-                    color: theme.colorScheme.primary, size: 28),
-                const SizedBox(width: 12),
+                SceneMark(
+                  scene: k == 'welcomeB1'
+                      ? Scene.windowNight
+                      : k == 'welcomeB2'
+                          ? Scene.calendar
+                          : Scene.clockThree,
+                  size: 40,
+                ),
+                const SizedBox(width: 14),
                 Expanded(
-                    child:
-                        Text(context.tr(k, copyCounts), style: theme.textTheme.bodyLarge)),
+                  child: Text(context.tr(k, copyCounts),
+                      style: theme.textTheme.bodyLarge),
+                ),
               ],
             ),
           ),
       ];
 
-  List<Widget> _intake(ThemeData theme) => [
-        Text(context.tr('intakeTitle'), style: theme.textTheme.headlineMedium),
-        const SizedBox(height: 10),
-        Text(context.tr('intakeSub'), style: theme.textTheme.bodyLarge),
-        const SizedBox(height: 20),
+  List<Widget> _intake(ThemeData theme, bool ar) => [
+        const SceneArt(scene: Scene.nightstand, height: 150),
+        const SizedBox(height: 18),
+        Text(context.tr('intakeTitle'),
+            style: AppTheme.display(28, arabic: ar, height: 1.15)),
+        const SizedBox(height: 8),
+        Text(context.tr('intakeSub'), style: theme.textTheme.bodyMedium),
+        const SizedBox(height: 18),
         Card(
           child: Column(
             children: [
@@ -154,7 +213,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         Card(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
@@ -162,57 +221,77 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${context.tr('intakeLatency')}: '
-                  '${context.d(_latency.round().toString())}',
-                  style: theme.textTheme.titleMedium,
+                  '${context.tr('intakeLatency')} · '
+                  '${context.d('${_latency.round()}')}',
+                  style: theme.textTheme.titleSmall,
                 ),
                 Slider(
                   value: _latency,
                   min: 0,
                   max: 180,
                   divisions: 36,
-                  label: context.d('${_latency.round()}'),
                   onChanged: (v) => setState(() => _latency = v),
                 ),
                 Text(
-                  '${context.tr('intakeAwake')}: '
-                  '${context.d(_awake.round().toString())}',
-                  style: theme.textTheme.titleMedium,
+                  '${context.tr('intakeAwake')} · '
+                  '${context.d('${_awake.round()}')}',
+                  style: theme.textTheme.titleSmall,
                 ),
                 Slider(
                   value: _awake,
                   min: 0,
                   max: 240,
                   divisions: 48,
-                  label: context.d('${_awake.round()}'),
                   onChanged: (v) => setState(() => _awake = v),
                 ),
               ],
             ),
           ),
         ),
-        const SizedBox(height: 16),
+      ];
+
+  List<Widget> _result(ThemeData theme, bool ar) => [
         Card(
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(context.tr('intakeResultTitle'),
-                    style: theme.textTheme.titleLarge),
-                const SizedBox(height: 10),
-                Text(
-                  context.tr('intakeResultBody', {
-                    'tib': context.duration(_timeInBed),
-                    'tst': context.duration(_timeAsleep),
-                    'win': context.duration(_window),
-                    'bed': _windowBed,
-                    'wake': minutesToClock(_wakeMinutes),
-                  }),
-                  style: theme.textTheme.bodyMedium,
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              const SceneArt(scene: Scene.dawn, height: 140, radius: 0),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 6),
+                child: Text(
+                  context.tr('intakeResultTitle'),
+                  style: AppTheme.display(26, arabic: ar, height: 1.15),
                 ),
-              ],
-            ),
+              ),
+              WindowDial(
+                bedMinutes: _wakeMinutes - _window,
+                windowMinutes: _window,
+                height: 180,
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${context.d(_windowBed)} – ${context.d(minutesToClock(_wakeMinutes))} · ${context.duration(_window)}',
+                      style: AppTheme.display(20, arabic: ar, color: Palette.of(context).lamp),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      context.tr('intakeResultBody', {
+                        'tib': context.duration(_timeInBed),
+                        'tst': context.duration(_timeAsleep),
+                        'win': context.duration(_window),
+                        'bed': _windowBed,
+                        'wake': minutesToClock(_wakeMinutes),
+                      }),
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ];
@@ -225,11 +304,15 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }) =>
       ListTile(
         onTap: onTap,
-        title: Text(label, style: theme.textTheme.titleMedium),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        title: Text(label, style: theme.textTheme.bodyLarge),
         trailing: Text(
           context.d(value),
-          style: theme.textTheme.headlineSmall
-              ?.copyWith(color: theme.colorScheme.primary),
+          style: AppTheme.display(
+            22,
+            arabic: Localizations.localeOf(context).languageCode == 'ar',
+            color: Palette.of(context).lamp,
+          ),
         ),
       );
 }

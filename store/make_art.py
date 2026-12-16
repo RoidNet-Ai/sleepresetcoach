@@ -32,15 +32,17 @@ def fill(text):
 
 
 # ---------------------------------------------------------------- brand
-STORE = ((0x18, 0x1D, 0x46), (0x2F, 0x39, 0x82), (0xE9, 0xA0, 0x3C),
-         (0xF7, 0xF4, 0xEE))
-SCREEN_BG = (0x14, 0x1A, 0x3E)
-CARD = (0x23, 0x2A, 0x63)
-CARD_SOFT = (0x2C, 0x34, 0x76)
-INK = (0xEE, 0xF1, 0xFB)
-MUTED = (0xA9, 0xB0, 0xD8)
-ACCENT = (0xE9, 0xA0, 0x3C)
-GOOD = (0x7E, 0xD3, 0xA6)
+# The app's own palette: plum night, one apricot lamp, rose and mint for state.
+# Keep these equal to Palette.night in lib/core/theme/app_theme.dart.
+STORE = ((0x0F, 0x09, 0x17), (0x2E, 0x21, 0x40), (0xEF, 0xA9, 0x6A),
+         (0xF5, 0xF2, 0xF9))
+SCREEN_BG = (0x0F, 0x09, 0x17)
+CARD = (0x1D, 0x15, 0x27)
+CARD_SOFT = (0x29, 0x20, 0x35)
+INK = (0xF5, 0xF2, 0xF9)
+MUTED = (0xB5, 0xAE, 0xBC)
+ACCENT = (0xEF, 0xA9, 0x6A)
+GOOD = (0x95, 0xD8, 0xBA)
 
 W, H = 1080, 2290
 
@@ -87,7 +89,7 @@ def _bars(d, x, y, w, heights, colour):
 
 # The captured screens, in frame order, written by
 # test/capture_screens_test.dart from the real widget tree.
-CAPTURES = [f"{i:02d}" for i in range(1, 10)]
+CAPTURES = [f"{i:02d}" for i in range(1, 13)]
 
 # ---------------------------------------------------------------- copy
 T = {
@@ -341,8 +343,8 @@ FRAMES = {'en': [('SLEEP WINDOW',
          [[('Your first night', False)], [('starts here.', True)]],
          'Two questions, then the plan'),
         ('LESSON 6',
-         [[('The night you', False)], [('wake at 3.', True)]],
-         'What to do, and what not to'),
+         [[('Sleep is not', False)], [('a decision.', True)]],
+         'Sixty short lessons, in order'),
         ('EVERY NIGHT',
          [[('The pattern,', False)], [('not one night.', True)]],
          'Efficiency against the 85% line'),
@@ -351,7 +353,16 @@ FRAMES = {'en': [('SLEEP WINDOW',
          'On the phone, nothing synced'),
         ('IN PLAIN WORDS',
          [[('Says what', False)], [('it is.', True)]],
-         'Not a substitute for care')],
+         'Not a substitute for care'),
+        ('{f} FACTS',
+         [[('Every claim', False)], [('checkable.', True)]],
+         'Filtered by what it is about'),
+        ('AWAKE AT 3',
+         [[('Awake now?', False)], [('A way through.', True)]],
+         'The protocol, one step at a time'),
+        ('CAFFEINE',
+         [[('What is still', False)], [('in you at bed.', True)]],
+         'The arithmetic, not a guess')],
  'ar': [('نافذة النوم',
          [[('ليلتك كلها،', False)], [('مخطّطة.', True)]],
          'وقت النوم والاستيقاظ، مرة واحدة'),
@@ -361,15 +372,15 @@ FRAMES = {'en': [('SLEEP WINDOW',
         ('المراجعة',
          [[('تغيير واحد', False)], [('كل أسبوع.', True)]],
          'الأرقام لا الشعور'),
-        ('21 درسًا',
+        ('{n} درسًا',
          [[('عقل الثالثة', False)], [('فجرًا.', True)]],
          'برنامج CBT-I بالترتيب'),
         ('النافذة الأولى',
          [[('ليلتك الأولى', False)], [('تبدأ هنا.', True)]],
          'سؤالان ثم الخطة'),
         ('الدرس 6',
-         [[('الليلة التي', False)], [('تصحو فيها 3.', True)]],
-         'ما تفعله وما لا تفعله'),
+         [[('النوم ليس', False)], [('قرارًا.', True)]],
+         'ستون درسًا قصيرًا بالترتيب'),
         ('كل ليلة',
          [[('النمط،', False)], [('لا ليلة واحدة.', True)]],
          'الكفاءة مقابل خط 85%'),
@@ -378,7 +389,16 @@ FRAMES = {'en': [('SLEEP WINDOW',
          'على الهاتف، بلا مزامنة'),
         ('بكلام واضح',
          [[('يقول ما', False)], [('هو.', True)]],
-         'ليس بديلًا عن العلاج')]}
+         'ليس بديلًا عن العلاج'),
+        ('{f} حقيقة',
+         [[('كل عبارة', False)], [('قابلة للتحقق.', True)]],
+         'مصنّفة بحسب موضوعها'),
+        ('مستيقظ في 3',
+         [[('مستيقظ الآن؟', False)], [('هناك طريق.', True)]],
+         'الخطة، خطوة بخطوة'),
+        ('الكافيين',
+         [[('ما يتبقى', False)], [('عند النوم.', True)]],
+         'حساب لا تخمين')]}
 
 SUBS = {
     "en": ("Sleep Reset", "Your whole night, planned",

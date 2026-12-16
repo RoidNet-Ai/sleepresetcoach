@@ -101,11 +101,16 @@ class SceneMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    // At icon size the scene is zoomed in a little, so the focal shape still
+    // reads instead of shrinking into a smudge.
     final art = SizedBox(
       width: size,
       height: size,
       child: ClipOval(
-        child: CustomPaint(painter: _ScenePainter(scene: scene, p: p)),
+        child: Transform.scale(
+          scale: size < 60 ? 1.25 : 1.0,
+          child: CustomPaint(painter: _ScenePainter(scene: scene, p: p)),
+        ),
       ),
     );
     return rtl ? Transform.flip(flipX: true, child: art) : art;

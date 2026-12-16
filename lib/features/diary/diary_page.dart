@@ -129,7 +129,18 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 6),
+                  Text(
+                    [
+                      context.tr('qualityAwful'),
+                      context.tr('qualityPoor'),
+                      context.tr('qualityOk'),
+                      context.tr('qualityGood'),
+                      context.tr('qualityGreat'),
+                    ][_quality - 1],
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 10),
                   Row(
                     children: [
                       Expanded(
@@ -225,9 +236,11 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
     return TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
   }
 
-  static String _clock(TimeOfDay t) =>
-      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
 }
+
+String _clock(TimeOfDay t) =>
+    '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
 class _TimeRow extends StatelessWidget {
   const _TimeRow({
@@ -246,12 +259,18 @@ class _TimeRow extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       title: Text(label, style: Theme.of(context).textTheme.bodyLarge),
       trailing: Text(
-        value.format(context),
+        context.d(_clock(value)),
         style: Theme.of(context).textTheme.titleMedium?.copyWith(color: p.lamp),
       ),
       onTap: () async {
-        final picked =
-            await showTimePicker(context: context, initialTime: value);
+        final picked = await showTimePicker(
+          context: context,
+          initialTime: value,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+            child: child ?? const SizedBox.shrink(),
+          ),
+        );
         if (picked != null) onPick(picked);
       },
     );

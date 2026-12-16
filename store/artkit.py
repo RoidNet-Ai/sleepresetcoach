@@ -27,6 +27,28 @@ def font(lang: str, size: int, weight: str = "bold") -> ImageFont.FreeTypeFont:
                 "bold": "Almarai-Bold.ttf",
                 "black": "Almarai-ExtraBold.ttf"}[weight]
         return ImageFont.truetype(os.path.join(FONTS, "almarai", name), size)
+    # Latin headlines use the app's own display face, so the store art and the
+    # screens share one identity. It is a variable font, so the weight and the
+    # optical size are set by axis. Body copy stays in Noto Sans.
+    if weight in ("bold", "black"):
+        try:
+            f = ImageFont.truetype(
+                os.path.join(FONTS, "fraunces", "Fraunces.ttf"), size)
+            axes = [a["name"] for a in f.get_variation_axes()]
+            values = []
+            for axis in axes:
+                if axis == b"Weight":
+                    values.append(640)
+                elif axis == b"Optical Size":
+                    values.append(max(9, min(144, size)))
+                elif axis == b"Softness":
+                    values.append(40)
+                else:
+                    values.append(0)
+            f.set_variation_by_axes(values)
+            return f
+        except Exception:
+            pass
     name = {"regular": "NotoSans-Regular.ttf",
             "bold": "NotoSans-Bold.ttf",
             "black": "NotoSans-Bold.ttf"}[weight]

@@ -78,7 +78,7 @@ class LessonPage extends ConsumerWidget {
             doneLabel: context.tr('done'),
           ),
           const SizedBox(height: 18),
-          FilledButton.icon(
+          OutlinedButton.icon(
             onPressed: read
                 ? null
                 : () async {
