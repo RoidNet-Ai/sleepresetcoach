@@ -8,6 +8,7 @@ import '../../core/billing/gating.dart';
 import '../../core/data/facts.dart';
 import '../../core/data/lessons.dart';
 import '../../core/l10n/strings.dart';
+import '../../core/data/counts.dart';
 import '../../core/state/app_state.dart';
 
 /// The programme, in order, with the two tools that do the work away from the
@@ -28,7 +29,7 @@ class ProgramPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          Text(context.tr('programSub'), style: theme.textTheme.bodyMedium),
+          Text(context.tr('programSub', copyCounts), style: theme.textTheme.bodyMedium),
           const SizedBox(height: 6),
           Text(
             context.tr('programFree', {

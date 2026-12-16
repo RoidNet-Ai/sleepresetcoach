@@ -15,7 +15,7 @@
 - كلمات iOS (67/100): `الأرق,نوم,مفكرة نوم,نافذة نوم,علاج الأرق,تنظيم النوم,الاستيقاظ ليلا`
 
 ## What is free, what is paid
-- Free: sleep window, diary, weekly review, wind-down builder, thought record,
+- Free: sleep window, diary, weekly review, , ,
   the facts, and lessons 1-8 (35% of 21, rounded up).
 - Paid: one payment, `pro_lifetime`, unlocks the remaining 13 lessons and
   removes every ad. A `pro_lifetime_discount` product is wired for the second

@@ -84,7 +84,7 @@ class Strings {
       // onboarding
       'welcomeTitle': 'Sleep can be rebuilt',
       'welcomeSub':
-          'A 21-lesson programme built on CBT-I, the treatment clinical guidelines put first for chronic insomnia. No pills, no subscription required to start.',
+          'A {n}-lesson programme built on CBT-I, the treatment clinical guidelines put first for chronic insomnia. No pills, no subscription required to start.',
       'welcomeB1': 'A sleep window built from the sleep you actually get',
       'welcomeB2': 'A two-minute diary that decides the next change',
       'welcomeB3': 'Lessons for the 3 a.m. mind, not just for bedtime',
@@ -195,7 +195,8 @@ class Strings {
       'reviewHistory': 'Window changes',
       // program
       'programTitle': 'The programme',
-      'programSub': '21 lessons in five stages. One lesson a night is enough.',
+      'programSub':
+          '{n} lessons in {s} stages. One lesson a night is enough.',
       'programFree': '{a} of {b} lessons free',
       'lessonLocked': 'Locked',
       'lessonLockedBody':
@@ -240,7 +241,7 @@ class Strings {
       'paywallTitle': 'Unlock the whole programme',
       'paywallSub':
           'One payment, no subscription, no renewal. It removes every ad too.',
-      'paywallBullet1': 'All 21 lessons, including the cognitive work',
+      'paywallBullet1': 'All {n} lessons, including the cognitive work',
       'paywallBullet2': 'The weekly review and window changes, for good',
       'paywallBullet3': 'No ads, ever',
       'paywallCta': 'Unlock once',
@@ -286,7 +287,7 @@ class Strings {
       'add': 'إضافة',
       'welcomeTitle': 'النوم يمكن أن يُعاد بناؤه',
       'welcomeSub':
-          'برنامج من 21 درسًا مبني على العلاج المعرفي السلوكي للأرق، وهو العلاج الذي تضعه الأدلة الإكلينيكية أولًا للأرق المزمن. بلا حبوب، ولا يشترط الاشتراك للبدء.',
+          'برنامج من {n} درسًا مبني على العلاج المعرفي السلوكي للأرق، وهو العلاج الذي تضعه الأدلة الإكلينيكية أولًا للأرق المزمن. بلا حبوب، ولا يشترط الاشتراك للبدء.',
       'welcomeB1': 'نافذة نوم مبنية على النوم الذي تحصل عليه فعلًا',
       'welcomeB2': 'مفكرة بدقيقتين هي التي تقرر التغيير القادم',
       'welcomeB3': 'دروس لعقل الثالثة فجرًا، لا لوقت النوم فقط',
@@ -390,7 +391,7 @@ class Strings {
       'reviewNow': 'نافذتك الآن',
       'reviewHistory': 'تغييرات النافذة',
       'programTitle': 'البرنامج',
-      'programSub': '21 درسًا في خمس مراحل. درس واحد في الليلة يكفي.',
+      'programSub': '{n} درسًا في {s} مراحل. درس واحد في الليلة يكفي.',
       'programFree': '{a} من {b} درسًا مجانًا',
       'lessonLocked': 'مقفل',
       'lessonLockedBody':
@@ -432,7 +433,7 @@ class Strings {
       'lessonsDone': 'الدروس المقروءة',
       'paywallTitle': 'افتح البرنامج كاملًا',
       'paywallSub': 'دفعة واحدة، بلا اشتراك ولا تجديد. وتزيل كل الإعلانات أيضًا.',
-      'paywallBullet1': 'كل الدروس الـ21، بما فيها العمل المعرفي',
+      'paywallBullet1': 'كل الدروس الـ{n}، بما فيها العمل المعرفي',
       'paywallBullet2': 'المراجعة الأسبوعية وتغييرات النافذة، إلى الأبد',
       'paywallBullet3': 'بلا إعلانات إطلاقًا',
       'paywallCta': 'افتح مرة واحدة',

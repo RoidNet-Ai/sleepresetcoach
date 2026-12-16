@@ -10,6 +10,7 @@ Writes into fastlane/ and prints every file it wrote. Nothing is uploaded.
 """
 from __future__ import annotations
 
+import json
 import os
 import sys
 
@@ -19,6 +20,16 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import artkit as K  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Counts come from store/counts.json, written by test/counts_test.dart from the
+# app's own data, so a number in a frame cannot drift from the app.
+COUNTS = json.load(open(f"{ROOT}/store/counts.json", encoding="utf-8"))
+
+
+def fill(text):
+    """Formats {n}-style placeholders in a frame line from COUNTS."""
+    return text.format(**COUNTS) if isinstance(text, str) else text
+
 
 # ---------------------------------------------------------------- brand
 STORE = ((0x18, 0x1D, 0x46), (0x2F, 0x39, 0x82), (0xE9, 0xA0, 0x3C),
@@ -323,7 +334,7 @@ FRAMES = {'en': [('SLEEP WINDOW',
         ('WEEKLY REVIEW',
          [[('One change', False)], [('a week.', True)]],
          'The numbers, not a feeling'),
-        ('21 LESSONS',
+        ('{n} LESSONS',
          [[('The 3 a.m. mind,', False)], [('handled.', True)]],
          'CBT-I, in order'),
         ('FIRST WINDOW',
@@ -426,6 +437,8 @@ def main():
         frames = FRAMES[lang]
         for i, shot in enumerate(shots):
             pill, lines, sub = frames[i]
+            pill, sub = fill(pill), fill(sub)
+            lines = [[(fill(t), a) for t, a in line] for line in lines]
             runs = [[(t, a) for t, a in line] for line in lines]
             save(K.compose(shot, 1320, 2868, STORE, pill, runs, sub, lang),
                  f"{ROOT}/fastlane/screenshots/{loc}/designed/{i + 1:02d}.png")

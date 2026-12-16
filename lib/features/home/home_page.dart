@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/data/lessons.dart';
 import '../../core/l10n/strings.dart';
+import '../../core/data/counts.dart';
 import '../../core/state/app_state.dart';
 
 /// Tonight: the window, the lesson, and whether last night is logged. Three
@@ -72,7 +73,7 @@ class HomePage extends ConsumerWidget {
                   const SizedBox(height: 4),
                   Text(
                     next == null
-                        ? context.tr('programSub')
+                        ? context.tr('programSub', copyCounts)
                         : next.title(ar),
                     style: theme.textTheme.titleLarge,
                   ),

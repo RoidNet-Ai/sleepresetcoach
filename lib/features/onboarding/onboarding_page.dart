@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/strings.dart';
+import '../../core/data/counts.dart';
 import '../../core/models/sleep.dart';
 import '../../core/state/app_state.dart';
 
@@ -123,7 +124,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                 const SizedBox(width: 12),
                 Expanded(
                     child:
-                        Text(context.tr(k), style: theme.textTheme.bodyLarge)),
+                        Text(context.tr(k, copyCounts), style: theme.textTheme.bodyLarge)),
               ],
             ),
           ),
