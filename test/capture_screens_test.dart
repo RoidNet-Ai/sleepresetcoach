@@ -33,9 +33,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 const double _width = 1080;
 const double _height = 2290;
 
+/// A run can be pointed at the light theme and at another folder, so the same
+/// widget tree proves both themes. Defaults are the dark store frames.
+final String _shotDir = Platform.environment['SHOT_DIR'] ?? 'fastlane/screenshots';
+final String _shotTheme = Platform.environment['SHOT_THEME'] ?? 'dark';
+final Brightness _brightness =
+    _shotTheme == 'light' ? Brightness.light : Brightness.dark;
+
 /// A used app, so the screens show real content instead of empty states.
 String _seed() => jsonEncode({
-      'themeCode': 'dark',
+      'themeCode': _shotTheme,
       'localeCode': 'system',
       'onboarded': true,
       'disclaimerAccepted': true,
@@ -111,7 +118,7 @@ Future<void> _capture(
         key: key,
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.build(Brightness.dark, arabic: arabic),
+          theme: AppTheme.build(_brightness, arabic: arabic),
           locale: Locale(arabic ? 'ar' : 'en'),
           supportedLocales: const [Locale('en'), Locale('ar')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
@@ -186,7 +193,7 @@ void main() {
         });
         await _capture(
           tester,
-          path: 'fastlane/screenshots/$loc/raw/$index.png',
+          path: '$_shotDir/$loc/raw/$index.png',
           arabic: arabic,
           page: build(),
         );
