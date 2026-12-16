@@ -332,7 +332,9 @@ class _NightPainter extends CustomPainter {
     if (nights.isEmpty) return;
     const padX = 8.0;
     final bottom = s.height * 0.94;
-    final top = s.height * 0.08;
+    // The average label lives in its own band above the bars, so it can never
+    // cover the night it is describing.
+    final top = s.height * 0.20;
     final full = bottom - top;
     final n = nights.length;
     final slot = (s.width - padX * 2) / n;
@@ -391,7 +393,7 @@ class _NightPainter extends CustomPainter {
         )..layout();
         final chip = Rect.fromLTWH(
           s.width - padX - text.width - 8,
-          y - text.height - 8,
+          s.height * 0.02,
           text.width + 12,
           text.height + 4,
         );

@@ -65,21 +65,54 @@ String steadinessKey(Steadiness s) => switch (s) {
       Steadiness.unsteady => 'spreadUnsteady',
     };
 
-/// The whole sentence for the top of the page: the verdict, with the trend
-/// said first when there is one.
-String? progressSentenceKey(List<SleepNight> nights, int spreadMinutes) {
+/// The sentence at the top of the page: a key, plus the numbers it cites when
+/// it makes a comparison, so the reader can judge the claim rather than trust
+/// it.
+class VerdictSentence {
+  const VerdictSentence(
+    this.key, {
+    this.recentMinutes,
+    this.earlierMinutes,
+    this.nightsCompared,
+  });
+
+  final String key;
+  final int? recentMinutes;
+  final int? earlierMinutes;
+  final int? nightsCompared;
+}
+
+/// Average time asleep across a run of nights, in minutes.
+int _averageAsleep(List<SleepNight> nights) {
+  if (nights.isEmpty) return 0;
+  var total = 0;
+  for (final n in nights) {
+    total += n.timeAsleep;
+  }
+  return (total / nights.length).round();
+}
+
+VerdictSentence? progressSentence(List<SleepNight> nights, int spreadMinutes) {
   if (nights.isEmpty) return null;
-  final review = WeekReview.fromNights(nights.length <= 7
+  final window = nights.length <= 7
       ? nights
-      : nights.sublist(nights.length - 7));
+      : nights.sublist(nights.length - 7);
+  final review = WeekReview.fromNights(window);
   final verdict = progressVerdict(
     nights: review.nights,
     efficiency: review.averageEfficiency,
     spreadMinutes: spreadMinutes,
   );
-  final trend = improving(nights);
-  if (trend == true) return 'verdictImproving';
-  return verdictKey(verdict);
+  if (improving(nights) == true) {
+    final half = nights.length ~/ 2;
+    return VerdictSentence(
+      'verdictImproving',
+      recentMinutes: _averageAsleep(nights.sublist(nights.length - half)),
+      earlierMinutes: _averageAsleep(nights.sublist(0, half)),
+      nightsCompared: half,
+    );
+  }
+  return VerdictSentence(verdictKey(verdict));
 }
 
 /// A date as a person says it: "Tue 15 Dec", or the Arabic equivalent.

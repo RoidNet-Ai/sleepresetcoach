@@ -44,6 +44,17 @@ void main() {
     expect(steadiness(90), Steadiness.unsteady);
   });
 
+  test('the improving sentence cites the two averages it compares', () {
+    final rising = [
+      for (var i = 0; i < 3; i++) _night('2026-12-0${i + 1}', latency: 60, awake: 60),
+      for (var i = 0; i < 3; i++) _night('2026-12-1${i + 1}', latency: 10, awake: 10),
+    ];
+    final sentence = progressSentence(rising, 20);
+    expect(sentence?.key, 'verdictImproving');
+    expect(sentence?.nightsCompared, 3);
+    expect(sentence!.recentMinutes! > sentence.earlierMinutes!, isTrue);
+  });
+
   test('improving compares the two halves of the nights, not two nights', () {
     final rising = [
       for (var i = 0; i < 4; i++) _night('2026-12-0${i + 1}', latency: 60, awake: 60),

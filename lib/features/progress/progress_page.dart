@@ -30,6 +30,7 @@ class ProgressPage extends ConsumerWidget {
       efficiency: state.review.averageEfficiency,
       spreadMinutes: spread,
     );
+    final sentence = progressSentence(nights, spread);
 
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('progressTitle'))),
@@ -59,8 +60,13 @@ class ProgressPage extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         context.tr(
-                          progressSentenceKey(nights, spread) ?? 'verdictNeedMore',
-                          {'s': context.duration(spread)},
+                          sentence?.key ?? 'verdictNeedMore',
+                          {
+                            's': context.duration(spread),
+                            'n': '${sentence?.nightsCompared ?? 0}',
+                            'a': context.duration(sentence?.recentMinutes ?? 0),
+                            'b': context.duration(sentence?.earlierMinutes ?? 0),
+                          },
                         ),
                         style: theme.textTheme.bodyLarge,
                       ),
