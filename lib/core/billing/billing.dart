@@ -66,7 +66,7 @@ class BillingState {
       for (final pkg in offering?.availablePackages ?? const <Package>[]) {
         final id = pkg.storeProduct.identifier;
         // Apple identifiers carry the bundle prefix
-        // (com.roidnet.walkingplan.pro_lifetime); Play ones do not.
+        // (com.roidnet.sleepresetcoach.pro_lifetime); Play ones do not.
         if (id == productId || id.endsWith('.$productId')) return pkg;
       }
     }

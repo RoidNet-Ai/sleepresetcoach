@@ -7,7 +7,7 @@ class AppConfig {
   static const String packageName = 'com.roidnet.sleepresetcoach';
   static const String packageSuffix = 'sleepresetcoach';
   static const String appNameEn = 'Sleep Reset: Insomnia Coach';
-  static const String appNameAr = 'إعادة النوم: مدرب الأرق';
+  static const String appNameAr = 'إعادة النوم: علاج الأرق';
   static const String developerName = 'RoidNet';
 
   /// Health app: the disclaimer screen is required before first use.
