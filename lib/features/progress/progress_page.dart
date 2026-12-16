@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/art/figures.dart';
 import '../../core/art/scene_art.dart';
+import '../../core/data/verdict.dart';
+import '../../core/l10n/dates.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/models/sleep.dart';
 import '../../core/state/app_state.dart';
@@ -23,6 +25,11 @@ class ProgressPage extends ConsumerWidget {
     final last14 = nights.length <= 14 ? nights : nights.sublist(nights.length - 14);
     final best = bestNight(nights);
     final spread = bedtimeSpread(state.lastSeven);
+    final verdict = progressVerdict(
+      nights: state.review.nights,
+      efficiency: state.review.averageEfficiency,
+      spreadMinutes: spread,
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('progressTitle'))),
@@ -30,7 +37,39 @@ class ProgressPage extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
           Text(context.tr('progressSub'), style: theme.textTheme.bodyMedium),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
+          if (nights.isNotEmpty)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SceneMark(
+                      scene: verdict == Verdict.needMore
+                          ? Scene.calendar
+                          : verdict == Verdict.low
+                              ? Scene.curtain
+                              : verdict == Verdict.drift
+                                  ? Scene.alarm
+                                  : Scene.dawn,
+                      size: 44,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text(
+                        context.tr(
+                          progressSentenceKey(nights, spread) ?? 'verdictNeedMore',
+                          {'s': context.duration(spread)},
+                        ),
+                        style: theme.textTheme.bodyLarge,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          if (nights.isNotEmpty) const SizedBox(height: 14),
           if (nights.isEmpty)
             Text(context.tr('progressEmpty'), style: theme.textTheme.bodyLarge)
           else ...[
@@ -46,7 +85,12 @@ class ProgressPage extends ConsumerWidget {
                       style: theme.textTheme.titleSmall,
                     ),
                     const SizedBox(height: 8),
-                    NightChart(nights: last14, height: 180),
+                    NightChart(
+                      nights: last14,
+                      height: 190,
+                      averageMinutes: _averageAsleep(last14),
+                      averageLabel: context.duration(_averageAsleep(last14)),
+                    ),
                     const SizedBox(height: 6),
                     Text(
                       context.tr('progressChartNote'),
@@ -116,8 +160,11 @@ class ProgressPage extends ConsumerWidget {
                             style: theme.textTheme.titleSmall,
                           ),
                           const SizedBox(height: 4),
-                          Text(context.tr('progressSpreadSub'),
-                              style: theme.textTheme.bodySmall),
+                          Text(
+                            '${context.tr(steadinessKey(steadiness(spread)))} '
+                            '${context.tr('progressSpreadSub')}',
+                            style: theme.textTheme.bodySmall,
+                          ),
                         ],
                       ),
                     ),
@@ -138,7 +185,7 @@ class ProgressPage extends ConsumerWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        n.date,
+                        shortDate(n.date, arabic: ar),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: p.muted,
                         ),
@@ -156,6 +203,16 @@ class ProgressPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The average time asleep across the nights shown, in minutes.
+int _averageAsleep(List<SleepNight> nights) {
+  if (nights.isEmpty) return 0;
+  var total = 0;
+  for (final n in nights) {
+    total += n.timeAsleep;
+  }
+  return (total / nights.length).round();
 }
 
 class _Stat extends StatelessWidget {

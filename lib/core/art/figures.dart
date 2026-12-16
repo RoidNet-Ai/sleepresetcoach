@@ -270,25 +270,62 @@ class _GaugePainter extends CustomPainter {
 /// The diary as a drawing: one column per night, asleep at the bottom, awake
 /// time on top, and the 85% line across it.
 class NightChart extends StatelessWidget {
-  const NightChart({super.key, required this.nights, this.height = 170});
+  const NightChart({
+    super.key,
+    required this.nights,
+    this.height = 190,
+    this.averageLabel,
+    this.averageMinutes,
+  });
+
   final List<SleepNight> nights;
   final double height;
+
+  /// The label on the reference line, already formatted ("7h 10m").
+  final String? averageLabel;
+  final int? averageMinutes;
 
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
+    final theme = Theme.of(context);
     return SizedBox(
       height: height,
       width: double.infinity,
-      child: CustomPaint(painter: _NightPainter(p: p, nights: nights)),
+      child: CustomPaint(
+        painter: _NightPainter(
+          p: p,
+          nights: nights,
+          textDirection: Directionality.of(context),
+          averageMinutes: averageMinutes,
+          averageLabel: averageLabel,
+          // The painter has no context, so the face comes in from the theme.
+          labelStyle: theme.textTheme.labelSmall?.copyWith(
+                color: p.ink,
+                fontWeight: FontWeight.w700,
+                fontSize: 11,
+              ),
+        ),
+      ),
     );
   }
 }
 
 class _NightPainter extends CustomPainter {
-  _NightPainter({required this.p, required this.nights});
+  _NightPainter({
+    required this.p,
+    required this.nights,
+    this.averageMinutes,
+    this.averageLabel,
+    this.labelStyle,
+    this.textDirection = TextDirection.ltr,
+  });
   final Palette p;
   final List<SleepNight> nights;
+  final int? averageMinutes;
+  final String? averageLabel;
+  final TextStyle? labelStyle;
+  final TextDirection textDirection;
 
   @override
   void paint(Canvas canvas, Size s) {
@@ -333,9 +370,43 @@ class _NightPainter extends CustomPainter {
         Paint()..color = night.efficiency >= 85 ? p.lamp : p.dawn,
       );
     }
+
+    // The average, drawn across the bars and named, so a height means hours.
+    final average = averageMinutes;
+    if (average != null && average > 0) {
+      final y = bottom - full * (average / maxTib);
+      final dash = Paint()
+        ..color = p.ink.withValues(alpha: 0.55)
+        ..strokeWidth = 1.5;
+      var x = padX;
+      while (x < s.width - padX - 60) {
+        canvas.drawLine(Offset(x, y), Offset(x + 7, y), dash);
+        x += 12;
+      }
+      final label = averageLabel;
+      if (label != null) {
+        final text = TextPainter(
+          text: TextSpan(text: label, style: labelStyle),
+          textDirection: textDirection,
+        )..layout();
+        final chip = Rect.fromLTWH(
+          s.width - padX - text.width - 8,
+          y - text.height - 8,
+          text.width + 12,
+          text.height + 4,
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(chip, const Radius.circular(5)),
+          Paint()..color = p.bg.withValues(alpha: 0.9),
+        );
+        text.paint(canvas, Offset(chip.left + 6, chip.top + 2));
+      }
+    }
   }
 
   @override
   bool shouldRepaint(_NightPainter old) =>
-      old.nights != nights || old.p != p;
+      old.nights != nights ||
+      old.p != p ||
+      old.averageMinutes != averageMinutes;
 }
