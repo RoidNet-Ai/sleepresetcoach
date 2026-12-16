@@ -950,28 +950,50 @@ class _ScenePainter extends CustomPainter {
   }
 
   void _nightstand(Canvas c, Size s, bool detailed) {
-    _ground(c, s, top: 0.66);
-    _glow(c, _o(s, 0.30, 0.36), _r(s, 0.5), p.artAccent, 0.26);
-    // lamp
+    // A lamp with its pool of light, a glass of water, a closed book, and the
+    // table they stand on. The three things a bed has beside it at night.
+    _glow(c, _o(s, 0.26, 0.40), _r(s, 0.52), p.artAccent, 0.26);
+
     final shade = Path()
-      ..moveTo(s.width * 0.18, s.height * 0.34)
-      ..lineTo(s.width * 0.40, s.height * 0.34)
-      ..lineTo(s.width * 0.34, s.height * 0.12)
-      ..lineTo(s.width * 0.24, s.height * 0.12)
+      ..moveTo(s.width * 0.14, s.height * 0.36)
+      ..lineTo(s.width * 0.38, s.height * 0.36)
+      ..lineTo(s.width * 0.33, s.height * 0.12)
+      ..lineTo(s.width * 0.19, s.height * 0.12)
       ..close();
     c.drawPath(shade, _fill(p.artAccent));
-    _line(c, _o(s, 0.29, 0.34), _o(s, 0.29, 0.60), p.artShape, _r(s, 0.014));
-    // glass of water
+    _line(c, _o(s, 0.26, 0.36), _o(s, 0.26, 0.58), p.artShape, _r(s, 0.016));
     _rect(c, s,
-        Rect.fromLTRB(s.width * 0.52, s.height * 0.40, s.width * 0.62, s.height * 0.60),
-        0.02, p.artInk.withValues(alpha: 0.35));
-    // book
+        Rect.fromLTRB(s.width * 0.20, s.height * 0.58, s.width * 0.32, s.height * 0.61),
+        0.01, p.artShape);
+
+    final glass = Rect.fromLTRB(
+        s.width * 0.48, s.height * 0.34, s.width * 0.60, s.height * 0.60);
+    _rect(c, s, glass, 0.025, p.artInk.withValues(alpha: 0.22));
+    _rect(
+        c,
+        s,
+        Rect.fromLTRB(glass.left, s.height * 0.43, glass.right, glass.bottom),
+        0.025,
+        p.artInk.withValues(alpha: 0.45));
+
     _rect(c, s,
-        Rect.fromLTRB(s.width * 0.68, s.height * 0.50, s.width * 0.88, s.height * 0.60),
+        Rect.fromLTRB(s.width * 0.66, s.height * 0.50, s.width * 0.90, s.height * 0.60),
         0.02, p.artInk.withValues(alpha: 0.9));
     _rect(c, s,
-        Rect.fromLTRB(s.width * 0.10, s.height * 0.66, s.width * 0.94, s.height * 0.84),
-        0.03, p.artShape);
+        Rect.fromLTRB(s.width * 0.68, s.height * 0.545, s.width * 0.88, s.height * 0.552),
+        0.004, p.artShape.withValues(alpha: 0.6));
+
+    _rect(c, s,
+        Rect.fromLTRB(s.width * 0.06, s.height * 0.61, s.width * 0.96, s.height * 0.70),
+        0.02, p.artGround);
+    _rect(c, s,
+        Rect.fromLTRB(s.width * 0.10, s.height * 0.70, s.width * 0.92, s.height * 0.86),
+        0.02, p.artShape);
+    if (detailed) {
+      _rect(c, s,
+          Rect.fromLTRB(s.width * 0.44, s.height * 0.74, s.width * 0.58, s.height * 0.77),
+          0.012, p.artInk.withValues(alpha: 0.35));
+    }
   }
 
   void _notebook(Canvas c, Size s, bool detailed) {
