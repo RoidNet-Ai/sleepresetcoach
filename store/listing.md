@@ -3,7 +3,7 @@
 ## English (Google Play / App Store)
 - Name (27/30): `Sleep Reset: Insomnia Coach`
 - Subtitle, iOS (28/30): `CBT-I sleep diary and window`
-- Short description (61/80): `CBT-I sleep diary, sleep window and 21 lessons for insomnia.`
+- Short description (61/80): `CBT-I sleep diary, sleep window and 30 lessons for insomnia.`
 - Package / bundle id: `com.roidnet.sleepresetcoach`
 - Repo: `RoidNet-Ai/sleepresetcoach`
 - iOS keywords (76/100): `insomnia,cbt-i,sleep diary,sleep window,sleep coach,better sleep,fall asleep`
@@ -11,13 +11,13 @@
 ## العربية
 - الاسم (23/30): `إعادة النوم: مدرب الأرق`
 - العنوان الفرعي (22/30): `مفكرة ونافذة نوم للأرق`
-- الوصف القصير (66/80): `مفكرة نوم ونافذة نوم و21 درسًا للأرق، بمنهج معرفي سلوكي.`
+- الوصف القصير (66/80): `مفكرة نوم ونافذة نوم و30 درسًا للأرق، بمنهج معرفي سلوكي.`
 - كلمات iOS (67/100): `الأرق,نوم,مفكرة نوم,نافذة نوم,علاج الأرق,تنظيم النوم,الاستيقاظ ليلا`
 
 ## What is free, what is paid
 - Free: sleep window, diary, weekly review, , ,
-  the facts, and lessons 1-8 (35% of 21, rounded up).
-- Paid: one payment, `pro_lifetime`, unlocks the remaining 13 lessons and
+  the facts, and lessons 1-11 (35% of 30, rounded up).
+- Paid: one payment, `pro_lifetime`, unlocks the remaining 19 lessons and
   removes every ad. A `pro_lifetime_discount` product is wired for the second
   paywall. No subscription, nothing renews.
 

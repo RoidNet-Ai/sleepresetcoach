@@ -1,3 +1,5 @@
+import 'lessons_extra.dart';
+
 /// The programme: 21 lessons in five stages, written for someone whose sleep
 /// has been broken for months. Each lesson says one thing to understand and
 /// one thing to do tonight, because understanding alone does not change sleep.
@@ -27,9 +29,9 @@ class Lesson {
   String action(bool ar) => ar ? actionAr : actionEn;
 }
 
-const int lessonCount = 21;
+const int lessonCount = 30;
 
-const List<Lesson> lessons = [
+const List<Lesson> lessonsCore = [
   Lesson(
     index: 1,
     stage: 1,
@@ -348,3 +350,6 @@ const List<Stage> stages = [
   Stage(5, 'Keeping it', 'الحفاظ عليه',
       'Travel, setbacks, tapering, and when to get help', 'السفر والانتكاسات والتخفيف ومتى تطلب المساعدة'),
 ];
+
+/// The whole programme: the first twenty-one, then the nine that go deeper.
+const List<Lesson> lessons = [...lessonsCore, ...lessonsExtra];
