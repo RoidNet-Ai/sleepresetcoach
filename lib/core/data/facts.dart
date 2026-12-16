@@ -67,6 +67,27 @@ const List<SleepFact> facts = [
   SleepFact(
       'Sleeping tablets are usually recommended for short courses only, and CBT-I keeps working after the course ends while tablets do not.',
       'الحبوب المنومة توصى عادةً لفترات قصيرة فقط، والعلاج المعرفي السلوكي يستمر مفعوله بعد انتهاء البرنامج، بخلاف الحبوب.'),
+  SleepFact(
+      'A fixed wake time does more for a broken night than a fixed bedtime, because it anchors the body clock while the pressure builds on its own.',
+      'وقت الاستيقاظ الثابت يفعل لليلة المضطربة أكثر من وقت النوم الثابت، لأنه يثبّت ساعة الجسم بينما يبني الضغط نفسه.'),
+  SleepFact(
+      'Morning light within an hour of waking, for ten to twenty minutes, is the strongest signal the body clock has.',
+      'ضوء الصباح في غضون ساعة من الاستيقاظ، لعشر إلى عشرين دقيقة، هو أقوى إشارة تملكها ساعة الجسم.'),
+  SleepFact(
+      'Lying awake in bed for hours teaches the bed to mean being awake. That learning is what the getting-up rule undoes.',
+      'البقاء مستيقظًا في السرير ساعات يعلّم السرير أن معناه اليقظة. وهذا التعلّم هو ما تلغيه قاعدة النهوض.'),
+  SleepFact(
+      'Waking at three or four in the morning is common in insomnia because sleep cycles get lighter towards morning, not because something is wrong with that hour.',
+      'الاستيقاظ في الثالثة أو الرابعة فجرًا شائع في الأرق لأن دورات النوم تخف نحو الصباح، لا لأن خللًا في تلك الساعة.'),
+  SleepFact(
+      'Watching the clock in the night reliably makes a waking feel longer, and it is one of the few habits you can drop tonight with no cost.',
+      'مراقبة الساعة ليلًا تجعل الاستيقاظ يبدو أطول، وهي من العادات القليلة التي يمكنك تركها الليلة بلا ثمن.'),
+  SleepFact(
+      'Jet lag is a clock problem, not a sleep problem: the plan for it is light at the right time and a wake time held steady, not an earlier bedtime.',
+      'اضطراب السفر مشكلة ساعة لا مشكلة نوم: خطته ضوء في الوقت الصحيح ووقت استيقاظ ثابت، لا نوم أبكر.'),
+  SleepFact(
+      'If you snore loudly with pauses, wake gasping, or fall asleep without warning in the day, that needs a clinician rather than an app: sleep apnoea is a different problem with a different treatment.',
+      'إن كنت تشخر بصوت عال مع توقفات، أو تستيقظ لاهثًا، أو تنام بلا سابق إنذار في النهار، فهذا يحتاج طبيبًا لا تطبيقًا: انقطاع النفس النومي مشكلة مختلفة بعلاج مختلف.'),
 ];
 
 /// Wind-down steps a user can pick from to build a fixed 45-minute routine.

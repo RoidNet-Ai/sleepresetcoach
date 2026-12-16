@@ -18,6 +18,7 @@ import 'package:sleepresetcoach/features/diary/diary_page.dart';
 import 'package:sleepresetcoach/features/home/home_page.dart';
 import 'package:sleepresetcoach/features/lesson/lesson_page.dart';
 import 'package:sleepresetcoach/features/onboarding/onboarding_page.dart';
+import 'package:sleepresetcoach/features/program/facts_page.dart';
 import 'package:sleepresetcoach/features/program/program_page.dart';
 import 'package:sleepresetcoach/features/progress/progress_page.dart';
 import 'package:sleepresetcoach/features/review/review_page.dart';
@@ -149,6 +150,7 @@ void main() {
       ('07', () => const ProgressPage()),
       ('08', () => const SettingsPage()),
       ('09', () => const DisclaimerPage()),
+      ('10', () => const FactsPage()),
     ];
 
     for (final (index, build) in screens) {

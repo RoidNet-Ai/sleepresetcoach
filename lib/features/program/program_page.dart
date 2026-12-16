@@ -98,7 +98,7 @@ class ProgramPage extends ConsumerWidget {
           const SizedBox(height: 20),
           Text(context.tr('tonightTip'), style: theme.textTheme.titleLarge),
           const SizedBox(height: 8),
-          for (final fact in facts.take(6))
+          for (final fact in facts.take(5))
             Card(
               margin: const EdgeInsets.only(bottom: 10),
               child: Padding(
@@ -107,6 +107,17 @@ class ProgramPage extends ConsumerWidget {
                     style: theme.textTheme.bodyMedium),
               ),
             ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.menu_book_outlined),
+              title: Text(context.tr('factsAll'),
+                  style: theme.textTheme.titleMedium),
+              subtitle: Text(context.tr('factsAllSub'),
+                  style: theme.textTheme.bodyMedium),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/facts'),
+            ),
+          ),
         ],
       ),
     );

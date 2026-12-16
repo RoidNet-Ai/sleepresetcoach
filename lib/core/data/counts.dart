@@ -1,3 +1,4 @@
+import 'facts.dart';
 import 'lessons.dart';
 
 /// Numbers that appear in copy, taken from the data itself. Anything a person
@@ -5,4 +6,5 @@ import 'lessons.dart';
 final Map<String, String> copyCounts = {
   'n': '$lessonCount',
   's': '${stages.length}',
+  'f': '${facts.length}',
 };

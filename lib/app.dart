@@ -17,6 +17,7 @@ import 'features/lesson/lesson_page.dart';
 import 'features/onboarding/onboarding_page.dart';
 import 'features/progress/progress_page.dart';
 import 'features/paywall/paywall_page.dart';
+import 'features/program/facts_page.dart';
 import 'features/program/program_page.dart';
 import 'features/review/review_page.dart';
 import 'features/settings/settings_page.dart';
@@ -50,6 +51,7 @@ final _router = GoRouter(
     GoRoute(path: '/paywall', builder: (_, _) => const PaywallPage()),
     GoRoute(path: '/progress', builder: (_, _) => const ProgressPage()),
     GoRoute(path: '/review', builder: (_, _) => const ReviewPage()),
+    GoRoute(path: '/facts', builder: (_, _) => const FactsPage()),
     GoRoute(
       path: '/lesson',
       builder: (_, state) => LessonPage(index: state.extra as int? ?? 1),

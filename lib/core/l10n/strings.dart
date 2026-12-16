@@ -118,6 +118,10 @@ class Strings {
       'effSub': 'From your last {n} nights',
       'programProgress': '{a} of {b} lessons done',
       'tonightTip': 'Tip',
+      'factsAll': 'All facts',
+      'factsAllSub': 'Every statement, in one list',
+      'factsTitle': 'Sleep facts',
+      'factsSub': '{f} short statements, each one checkable',
       'tonightTipBody':
           'Go to bed at the window time, not before. If you are awake and frustrated for about 20 minutes, get up and sit somewhere dim until you are sleepy.',
       'windTitle': 'Wind-down',
@@ -320,6 +324,10 @@ class Strings {
       'effSub': 'من آخر {n} ليالٍ',
       'programProgress': '{a} من {b} درسًا مكتمل',
       'tonightTip': 'نصيحة',
+      'factsAll': 'كل الحقائق',
+      'factsAllSub': 'كل العبارات في قائمة واحدة',
+      'factsTitle': 'حقائق عن النوم',
+      'factsSub': '{f} عبارة قصيرة، كل واحدة قابلة للتحقق',
       'tonightTipBody':
           'ادخل السرير في وقت النافذة، لا قبله. وإن بقيت مستيقظًا ومحبَطًا نحو 20 دقيقة، فانهض واجلس في مكان خفيف الضوء حتى تصير نعسانًا.',
       'windTitle': 'التهيئة للنوم',
