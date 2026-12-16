@@ -144,4 +144,4 @@ int clampWindow(int minutes) =>
 
 /// Exposed so the settings screen can show the same window text.
 String windowText(BuildContext context, SleepState state) =>
-    '${context.d(state.bedtimeClock)} - ${context.d(state.wakeAnchor)}';
+    '${context.clock(state.bedtimeClock)} - ${context.clock(state.wakeAnchor)}';

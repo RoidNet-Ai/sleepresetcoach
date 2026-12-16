@@ -121,7 +121,7 @@ class SettingsPage extends ConsumerWidget {
                   title: Text(context.tr('wakeAt'),
                       style: theme.textTheme.bodyLarge),
                   trailing: Text(
-                    context.d(state.wakeAnchor),
+                    context.clock(state.wakeAnchor),
                     style: theme.textTheme.titleMedium
                         ?.copyWith(color: p.lamp),
                   ),

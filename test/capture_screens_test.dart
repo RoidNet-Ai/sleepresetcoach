@@ -11,6 +11,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sleepresetcoach/core/l10n/dates.dart';
 import 'package:sleepresetcoach/core/state/app_state.dart';
 import 'package:sleepresetcoach/core/theme/app_theme.dart';
 import 'package:sleepresetcoach/features/about/disclaimer_page.dart';
@@ -141,6 +142,23 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized();
     await _loadIconFont();
     await _loadFonts();
+  });
+
+  testWidgets('the frames and their clock times come from one source', (tester) async {
+    // Printed with the frames: if a fixed format creeps back in, it shows here
+    // and in the PNGs in the same run.
+    for (final arabic in [false, true]) {
+      final labels = ['23:05', '07:05', '00:00', '12:00']
+          .map((t) => clockLabel(t, arabic: arabic))
+          .join('   ');
+      // ignore: avoid_print
+      print('${arabic ? 'ar-SA' : 'en-US'} clocks: $labels');
+      for (final t in ['23:05', '07:05', '00:00', '12:00']) {
+        final label = clockLabel(t, arabic: arabic);
+        expect(RegExp(r'^\d{1,2}:\d{2} (AM|PM|ص|م)$').hasMatch(label), isTrue,
+            reason: '$t rendered as "$label"');
+      }
+    }
   });
 
   for (final arabic in [false, true]) {

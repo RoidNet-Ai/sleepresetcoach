@@ -308,7 +308,7 @@ class _BigTime extends StatelessWidget {
       children: [
         Text(label, style: Theme.of(context).textTheme.bodySmall),
         Text(
-          context.d(value),
+          context.clock(value),
           style: AppTheme.display(
             30,
             arabic: ar,

@@ -53,24 +53,29 @@ const List<AwakeStep> awakeSteps = [
 /// A drink the caffeine tool can add up. Milligrams are typical values for the
 /// serving described, not a promise about any particular cup.
 class CaffeineDrink {
-  const CaffeineDrink(this.en, this.ar, this.mg, this.serving);
+  const CaffeineDrink(this.en, this.ar, this.mg, this.size,
+      {this.grams = false});
   final String en;
   final String ar;
   final int mg;
-  final String serving;
+  /// The size of one serving, in millilitres unless [grams] says otherwise.
+  /// The line is built by the string table, so each language writes its own
+  /// units in its own order.
+  final int size;
+  final bool grams;
 }
 
 const List<CaffeineDrink> caffeineDrinks = [
-  CaffeineDrink('Espresso', 'إسبريسو', 63, '30 ml'),
-  CaffeineDrink('Filter coffee', 'قهوة مُقطَّرة', 95, '240 ml'),
-  CaffeineDrink('Instant coffee', 'قهوة سريعة التحضير', 60, '240 ml'),
-  CaffeineDrink('Arabic coffee', 'قهوة عربية', 40, '60 ml'),
-  CaffeineDrink('Black tea', 'شاي أسود', 47, '240 ml'),
-  CaffeineDrink('Green tea', 'شاي أخضر', 28, '240 ml'),
-  CaffeineDrink('Cola', 'كولا', 34, '330 ml'),
-  CaffeineDrink('Energy drink', 'مشروب طاقة', 80, '250 ml'),
-  CaffeineDrink('Dark chocolate', 'شوكولاتة داكنة', 22, '30 g'),
-  CaffeineDrink('Decaf coffee', 'قهوة منزوعة الكافيين', 5, '240 ml'),
+  CaffeineDrink('Espresso', 'إسبريسو', 63, 30),
+  CaffeineDrink('Filter coffee', 'قهوة مُقطَّرة', 95, 240),
+  CaffeineDrink('Instant coffee', 'قهوة سريعة التحضير', 60, 240),
+  CaffeineDrink('Arabic coffee', 'قهوة عربية', 40, 60),
+  CaffeineDrink('Black tea', 'شاي أسود', 47, 240),
+  CaffeineDrink('Green tea', 'شاي أخضر', 28, 240),
+  CaffeineDrink('Cola', 'كولا', 34, 330),
+  CaffeineDrink('Energy drink', 'مشروب طاقة', 80, 250),
+  CaffeineDrink('Dark chocolate', 'شوكولاتة داكنة', 22, 30, grams: true),
+  CaffeineDrink('Decaf coffee', 'قهوة منزوعة الكافيين', 5, 240),
 ];
 
 /// A sentence that arrives at night, and a fairer one to read beside it.

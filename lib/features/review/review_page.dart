@@ -111,7 +111,7 @@ class ReviewPage extends ConsumerWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${context.d(state.bedtimeClock)} – ${context.d(state.wakeAnchor)} · ${context.duration(nextWindow)}',
+                      '${context.clock(state.bedtimeClock)} – ${context.clock(state.wakeAnchor)} · ${context.duration(nextWindow)}',
                       style: AppTheme.display(22, arabic: ar, color: p.lamp),
                     ),
                     const SizedBox(height: 12),

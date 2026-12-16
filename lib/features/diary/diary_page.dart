@@ -203,7 +203,7 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '${context.d(n.bed)} – ${context.d(n.wake)}',
+                                '${context.clock(n.bed)} – ${context.clock(n.wake)}',
                                 style: theme.textTheme.titleSmall,
                               ),
                               Text(
@@ -259,7 +259,7 @@ class _TimeRow extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       title: Text(label, style: Theme.of(context).textTheme.bodyLarge),
       trailing: Text(
-        context.d(_clock(value)),
+        context.clock(_clock(value)),
         style: Theme.of(context).textTheme.titleMedium?.copyWith(color: p.lamp),
       ),
       onTap: () async {

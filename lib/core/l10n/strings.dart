@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'dates.dart';
 import 'digits.dart';
 
 /// String table. All user-facing text goes through here so a locale can be
@@ -272,6 +273,8 @@ class Strings {
       'caffeineSubShort': 'What is still in you at bed',
       'caffeineResult': 'Estimated caffeine still in your body at lights out',
       'caffeineMg': '{n} mg',
+      'servingLineMl': '{mg} mg · {size} ml',
+      'servingLineG': '{mg} mg · {size} g',
       'caffeineAt': 'Lights out {t}',
       'caffeineOk': 'Low enough that it is unlikely to hold you up. Keep the last cup where it is.',
       'caffeineWatch': 'Enough to matter for a sensitive sleeper. Try moving the last cup an hour earlier.',
@@ -520,6 +523,8 @@ class Strings {
       'caffeineSubShort': 'ما يتبقى عند النوم',
       'caffeineResult': 'الكافيين المقدّر الباقي في جسمك عند إطفاء الضوء',
       'caffeineMg': '{n} ملغ',
+      'servingLineMl': '{mg} ملغ · {size} مل',
+      'servingLineG': '{mg} ملغ · {size} غ',
       'caffeineAt': 'إطفاء الضوء {t}',
       'caffeineOk': 'منخفض بما يكفي، ويبعد أن يبقيك مستيقظًا. أبقِ آخر كوب كما هو.',
       'caffeineWatch': 'رقم يستحق الانتباه لنوم حساس. جرّب تقديم آخر كوب ساعة.',
@@ -581,6 +586,10 @@ extension Tr on BuildContext {
 
   /// A numeral the user will read: Latin digits in every language.
   String d(String value) => latinDigits(value);
+
+  /// A clock time the way a person reads it: "11:05 PM", "11:05 م".
+  String clock(String hhmm) =>
+      clockLabel(hhmm, arabic: Localizations.localeOf(this).languageCode == 'ar');
 
   /// "6 h 30 m" from a minute count.
   String duration(int minutes) => Strings.of(this).duration(minutes);

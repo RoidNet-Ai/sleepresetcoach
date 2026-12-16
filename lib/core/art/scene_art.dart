@@ -950,48 +950,61 @@ class _ScenePainter extends CustomPainter {
   }
 
   void _nightstand(Canvas c, Size s, bool detailed) {
-    // A lamp with its pool of light, a glass of water, a closed book, and the
-    // table they stand on. The three things a bed has beside it at night.
-    _glow(c, _o(s, 0.26, 0.40), _r(s, 0.52), p.artAccent, 0.26);
+    // A lamp and a glass of water on the table beside the bed. Every object is
+    // sized from the shortest side, so a wide header does not stretch a glass
+    // into a bar. Two objects only: each one has to read at a glance.
+    final u = s.shortestSide;
+    final tableTop = s.height * 0.72;
+    final lampX = s.width * 0.30;
+    final glassX = s.width * 0.56;
 
+    _glow(c, Offset(lampX, tableTop - u * 0.20), u * 0.62, p.artAccent, 0.30);
+
+    // The lamp: a cut-paper shade on a stem, standing on the table.
+    final shadeTop = tableTop - u * 0.56;
+    final shadeBottom = tableTop - u * 0.30;
     final shade = Path()
-      ..moveTo(s.width * 0.14, s.height * 0.36)
-      ..lineTo(s.width * 0.38, s.height * 0.36)
-      ..lineTo(s.width * 0.33, s.height * 0.12)
-      ..lineTo(s.width * 0.19, s.height * 0.12)
+      ..moveTo(lampX - u * 0.17, shadeTop)
+      ..lineTo(lampX + u * 0.17, shadeTop)
+      ..lineTo(lampX + u * 0.26, shadeBottom)
+      ..lineTo(lampX - u * 0.26, shadeBottom)
       ..close();
     c.drawPath(shade, _fill(p.artAccent));
-    _line(c, _o(s, 0.26, 0.36), _o(s, 0.26, 0.58), p.artShape, _r(s, 0.016));
-    _rect(c, s,
-        Rect.fromLTRB(s.width * 0.20, s.height * 0.58, s.width * 0.32, s.height * 0.61),
-        0.01, p.artShape);
-
-    final glass = Rect.fromLTRB(
-        s.width * 0.48, s.height * 0.34, s.width * 0.60, s.height * 0.60);
-    _rect(c, s, glass, 0.025, p.artInk.withValues(alpha: 0.22));
+    _line(c, Offset(lampX, shadeBottom), Offset(lampX, tableTop - u * 0.04),
+        p.artShape, u * 0.035);
     _rect(
         c,
         s,
-        Rect.fromLTRB(glass.left, s.height * 0.43, glass.right, glass.bottom),
-        0.025,
-        p.artInk.withValues(alpha: 0.45));
+        Rect.fromLTRB(lampX - u * 0.15, tableTop - u * 0.05, lampX + u * 0.15,
+            tableTop),
+        0.02, p.artShape);
 
-    _rect(c, s,
-        Rect.fromLTRB(s.width * 0.66, s.height * 0.50, s.width * 0.90, s.height * 0.60),
-        0.02, p.artInk.withValues(alpha: 0.9));
-    _rect(c, s,
-        Rect.fromLTRB(s.width * 0.68, s.height * 0.545, s.width * 0.88, s.height * 0.552),
-        0.004, p.artShape.withValues(alpha: 0.6));
+    // The glass: taller than it is wide, with the water line showing.
+    final gw = u * 0.20;
+    final gh = u * 0.34;
+    final glass = Rect.fromLTRB(glassX - gw / 2, tableTop - gh, glassX + gw / 2, tableTop);
+    _rect(c, s, glass, 0.03, p.artInk.withValues(alpha: 0.26));
+    _rect(
+        c,
+        s,
+        Rect.fromLTRB(glass.left, glass.top + gh * 0.38, glass.right, glass.bottom),
+        0.03,
+        p.artInk.withValues(alpha: 0.62));
+    _line(c, Offset(glass.left + gw * 0.08, glass.top + gh * 0.38),
+        Offset(glass.right - gw * 0.08, glass.top + gh * 0.38),
+        p.artInk.withValues(alpha: 0.95), u * 0.014);
 
+    // The table, with its drawer.
     _rect(c, s,
-        Rect.fromLTRB(s.width * 0.06, s.height * 0.61, s.width * 0.96, s.height * 0.70),
+        Rect.fromLTRB(s.width * 0.05, tableTop, s.width * 0.95, tableTop + u * 0.06),
         0.02, p.artGround);
     _rect(c, s,
-        Rect.fromLTRB(s.width * 0.10, s.height * 0.70, s.width * 0.92, s.height * 0.86),
+        Rect.fromLTRB(s.width * 0.09, tableTop + u * 0.06, s.width * 0.91, s.height),
         0.02, p.artShape);
     if (detailed) {
       _rect(c, s,
-          Rect.fromLTRB(s.width * 0.44, s.height * 0.74, s.width * 0.58, s.height * 0.77),
+          Rect.fromLTRB(s.width * 0.44, tableTop + u * 0.20, s.width * 0.56,
+              tableTop + u * 0.25),
           0.012, p.artInk.withValues(alpha: 0.35));
     }
   }

@@ -76,7 +76,7 @@ class _CaffeinePageState extends ConsumerState<CaffeinePage> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    context.tr('caffeineAt', {'t': context.d(state.bedtimeClock)}),
+                    context.tr('caffeineAt', {'t': context.clock(state.bedtimeClock)}),
                     style: theme.textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 12),
@@ -106,7 +106,8 @@ class _CaffeinePageState extends ConsumerState<CaffeinePage> {
           for (var i = 0; i < caffeineDrinks.length; i++)
             _DrinkRow(
               name: ar ? caffeineDrinks[i].ar : caffeineDrinks[i].en,
-              serving: caffeineDrinks[i].serving,
+              size: caffeineDrinks[i].size,
+              grams: caffeineDrinks[i].grams,
               mg: caffeineDrinks[i].mg,
               count: _counts[i] ?? 0,
               onChanged: (n) => setState(() {
@@ -177,13 +178,15 @@ class _CaffeinePageState extends ConsumerState<CaffeinePage> {
 class _DrinkRow extends StatelessWidget {
   const _DrinkRow({
     required this.name,
-    required this.serving,
+    required this.size,
+    required this.grams,
     required this.mg,
     required this.count,
     required this.onChanged,
   });
   final String name;
-  final String serving;
+  final int size;
+  final bool grams;
   final int mg;
   final int count;
   final ValueChanged<int> onChanged;
@@ -202,7 +205,8 @@ class _DrinkRow extends StatelessWidget {
               children: [
                 Text(name, style: theme.textTheme.bodyLarge),
                 Text(
-                  '${context.d('$mg')} mg · $serving',
+                  context.tr(grams ? 'servingLineG' : 'servingLineMl',
+                      {'mg': '$mg', 'size': '$size'}),
                   style: theme.textTheme.bodySmall,
                 ),
               ],

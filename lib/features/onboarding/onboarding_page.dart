@@ -275,7 +275,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${context.d(_windowBed)} – ${context.d(minutesToClock(_wakeMinutes))} · ${context.duration(_window)}',
+                      '${context.clock(_windowBed)} – ${context.clock(minutesToClock(_wakeMinutes))} · ${context.duration(_window)}',
                       style: AppTheme.display(20, arabic: ar, color: Palette.of(context).lamp),
                     ),
                     const SizedBox(height: 10),
@@ -308,7 +308,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         title: Text(label, style: theme.textTheme.bodyLarge),
         trailing: Text(
-          context.d(value),
+          context.clock(value),
           style: AppTheme.display(
             22,
             arabic: Localizations.localeOf(context).languageCode == 'ar',
