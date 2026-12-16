@@ -281,7 +281,7 @@ class NightChart extends StatelessWidget {
   final List<SleepNight> nights;
   final double height;
 
-  /// The label on the reference line, already formatted ("7h 10m").
+  /// What the reference line is, already formatted ("Average 7h 10m").
   final String? averageLabel;
   final int? averageMinutes;
 
@@ -332,12 +332,28 @@ class _NightPainter extends CustomPainter {
     if (nights.isEmpty) return;
     const padX = 8.0;
     final bottom = s.height * 0.94;
-    // The average label lives in its own band above the bars, so it can never
-    // cover the night it is describing.
-    final top = s.height * 0.20;
+    final top = s.height * 0.06;
     final full = bottom - top;
     final n = nights.length;
-    final slot = (s.width - padX * 2) / n;
+
+    final average = averageMinutes;
+    final showLine = average != null && average > 0;
+    final rtl = textDirection == TextDirection.rtl;
+
+    // The average is named on the line it describes, in a gutter at the end of
+    // the line, so a height means hours without looking anywhere else.
+    TextPainter? label;
+    if (showLine && averageLabel != null) {
+      label = TextPainter(
+        text: TextSpan(text: averageLabel, style: labelStyle),
+        textDirection: textDirection,
+        maxLines: 1,
+      )..layout();
+    }
+    final gutter = label == null ? 0.0 : label.width + 10;
+    final left = padX + (rtl ? gutter : 0);
+    final right = s.width - padX - (rtl ? 0 : gutter);
+    final slot = (right - left) / n;
     final barW = math.max(4.0, slot * 0.52);
 
     // The tallest night sets the scale, so the bars compare nights to each
@@ -349,7 +365,7 @@ class _NightPainter extends CustomPainter {
 
     for (var i = 0; i < n; i++) {
       final night = nights[i];
-      final cx = padX + slot * (i + 0.5);
+      final cx = left + slot * (i + 0.5);
       final bedHeight = full * (night.timeInBed / maxTib);
       final asleepHeight = full * (night.timeAsleep / maxTib);
       final radius = Radius.circular(barW / 2);
@@ -373,35 +389,21 @@ class _NightPainter extends CustomPainter {
       );
     }
 
-    // The average, drawn across the bars and named, so a height means hours.
-    final average = averageMinutes;
-    if (average != null && average > 0) {
+    // The average, drawn across the bars and named at its own end.
+    if (showLine) {
       final y = bottom - full * (average / maxTib);
       final dash = Paint()
         ..color = p.ink.withValues(alpha: 0.55)
         ..strokeWidth = 1.5;
-      var x = padX;
-      while (x < s.width - padX - 60) {
+      var x = left;
+      // Whole dashes only, so the line never ends on a clipped stub.
+      while (x + 7 <= right) {
         canvas.drawLine(Offset(x, y), Offset(x + 7, y), dash);
         x += 12;
       }
-      final label = averageLabel;
       if (label != null) {
-        final text = TextPainter(
-          text: TextSpan(text: label, style: labelStyle),
-          textDirection: textDirection,
-        )..layout();
-        final chip = Rect.fromLTWH(
-          s.width - padX - text.width - 8,
-          s.height * 0.02,
-          text.width + 12,
-          text.height + 4,
-        );
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(chip, const Radius.circular(5)),
-          Paint()..color = p.bg.withValues(alpha: 0.9),
-        );
-        text.paint(canvas, Offset(chip.left + 6, chip.top + 2));
+        final lx = rtl ? padX : s.width - padX - label.width;
+        label.paint(canvas, Offset(lx, y - label.height / 2));
       }
     }
   }
@@ -410,5 +412,7 @@ class _NightPainter extends CustomPainter {
   bool shouldRepaint(_NightPainter old) =>
       old.nights != nights ||
       old.p != p ||
-      old.averageMinutes != averageMinutes;
+      old.averageMinutes != averageMinutes ||
+      old.averageLabel != averageLabel ||
+      old.textDirection != textDirection;
 }

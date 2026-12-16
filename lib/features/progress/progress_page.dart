@@ -95,7 +95,8 @@ class ProgressPage extends ConsumerWidget {
                       nights: last14,
                       height: 190,
                       averageMinutes: _averageAsleep(last14),
-                      averageLabel: context.duration(_averageAsleep(last14)),
+                      averageLabel: context.tr('progressAverageLine',
+                          {'d': context.duration(_averageAsleep(last14))}),
                     ),
                     const SizedBox(height: 6),
                     Text(
