@@ -22,8 +22,8 @@
   paywall. No subscription, nothing renews.
 
 ## Store images in this repo
-- Apple: `fastlane/screenshots/{en-US,ar-SA}/designed/` 10 frames at
-  1320x2868, `designed-1179x2556/` 10 frames, `ipad13/` 10 frames at
+- Apple: `fastlane/screenshots/{en-US,ar-SA}/designed/` 9 frames at
+  1320x2868, `designed-1179x2556/` 9 frames, `ipad13/` 9 frames at
   2064x2752, plus `header-3840x1646.png` and `search-3840x2560.png`.
 - Google Play: `fastlane/metadata/android/{en-US,ar}/images/phoneScreenshots/designed/`
   8 frames at 1080x1920, `featureGraphic.png` (1024x500), `icon.png` (1024).
