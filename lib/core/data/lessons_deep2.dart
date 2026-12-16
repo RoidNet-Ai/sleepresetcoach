@@ -1,7 +1,7 @@
 import '../art/scene_art.dart';
 import 'lessons.dart';
 
-/// The last third of the programme: the mind at night, the day around the
+/// The last third of the program: the mind at night, the day around the
 /// night, and how to keep the result once the lessons stop. Same voice, same
 /// length, same one-thing-to-do shape as the rest.
 const List<Lesson> lessonsDeep2 = [
@@ -28,7 +28,7 @@ const List<Lesson> lessonsDeep2 = [
     titleEn: 'Five sentences that keep it going',
     titleAr: 'خمس جمل تُبقي المشكلة',
     bodyEn:
-        'These five beliefs are common in insomnia, and each one drives a behaviour that makes the night worse.\n\nI need eight hours or I cannot function. One bad night ruins tomorrow. I must catch up on sleep. If I do not sleep, I will get ill. The bed is the only place I can rest.\n\nYou can test each one against your own diary, which is better evidence than the belief. Most people find they function on less than they feared, that a bad night is followed by a normal one, and that rest happens in a chair too.',
+        'These five beliefs are common in insomnia, and each one drives a behavior that makes the night worse.\n\nI need eight hours or I cannot function. One bad night ruins tomorrow. I must catch up on sleep. If I do not sleep, I will get ill. The bed is the only place I can rest.\n\nYou can test each one against your own diary, which is better evidence than the belief. Most people find they function on less than they feared, that a bad night is followed by a normal one, and that rest happens in a chair too.',
     bodyAr:
         'هذه المعتقدات الخمسة شائعة في الأرق، وكل واحد منها يدفع سلوكًا يجعل الليلة أسوأ.\n\nأحتاج ثماني ساعات وإلا لا أستطيع العمل. ليلة سيئة واحدة تخرّب غدًا. يجب أن أعوّض النوم. إن لم أنم سأمرض. السرير هو المكان الوحيد الذي أرتاح فيه.\n\nيمكنك اختبار كل واحدة مقابل مفكرتك، وهي دليل أفضل من المعتقد. يجد معظم الناس أنهم يعملون بأقل مما خافوا، وأن الليلة السيئة يتبعها ليلة عادية، وأن الراحة تحدث على كرسي أيضًا.',
     actionEn:
@@ -75,7 +75,7 @@ const List<Lesson> lessonsDeep2 = [
     titleEn: 'Morning light, in practice',
     titleAr: 'ضوء الصباح، عمليًا',
     bodyEn:
-        'Light is the strongest signal your body clock has, and it is free. Outdoors within an hour of waking, even on a grey day, gives far more light than any indoor lamp.\n\nTen to thirty minutes is enough for most people. Breakfast outside, a walk to the shop, coffee on a balcony. If you cannot go out, sit by the largest window you have, with the curtain open, without sunglasses.\n\nThe evening is the other half: dim the lights in the last hour, and keep the brightest light away from your eyes. Bright light at the wrong end of the day moves the clock the wrong way.',
+        'Light is the strongest signal your body clock has, and it is free. Outdoors within an hour of waking, even on a gray day, gives far more light than any indoor lamp.\n\nTen to thirty minutes is enough for most people. Breakfast outside, a walk to the shop, coffee on a balcony. If you cannot go out, sit by the largest window you have, with the curtain open, without sunglasses.\n\nThe evening is the other half: dim the lights in the last hour, and keep the brightest light away from your eyes. Bright light at the wrong end of the day moves the clock the wrong way.',
     bodyAr:
         'الضوء أقوى إشارة تملكها ساعة جسمك، وهو مجاني. الخروج في غضون ساعة من الاستيقاظ، حتى في يوم غائم، يعطي ضوءًا أكثر بكثير من أي مصباح داخلي.\n\nعشر إلى ثلاثين دقيقة تكفي معظم الناس. فطور في الخارج، أو مشي إلى الدكان، أو قهوة على شرفة. وإن لم تستطع الخروج، فاجلس عند أكبر نافذة عندك، والستارة مفتوحة، بلا نظارة شمسية.\n\nوالمساء هو النصف الآخر: خفّف الأضواء في الساعة الأخيرة، وأبعد أقوى ضوء عن عينيك. فالضوء القوي في الطرف الخطأ من اليوم يحرّك الساعة في الاتجاه الخطأ.',
     actionEn:
@@ -212,7 +212,7 @@ const List<Lesson> lessonsDeep2 = [
     titleEn: 'Two weeks in: the plateau',
     titleAr: 'بعد أسبوعين: الهضبة',
     bodyEn:
-        'Somewhere in the third or fourth week the numbers stop moving. This is normal, and it is not a failure. The first gains come from the window and the bed; the next ones come slower, from the mind and the day.\n\nWhat to do: keep the anchor, keep the diary, and change one thing at a time. If efficiency has been between 85% and 90% for two weeks, that is a stable window, and stable is a result.\n\nIf the numbers are flat and your days are fine, you may already be where you wanted to be. The programme does not need a perfect score to be finished.',
+        'Somewhere in the third or fourth week the numbers stop moving. This is normal, and it is not a failure. The first gains come from the window and the bed; the next ones come slower, from the mind and the day.\n\nWhat to do: keep the anchor, keep the diary, and change one thing at a time. If efficiency has been between 85% and 90% for two weeks, that is a stable window, and stable is a result.\n\nIf the numbers are flat and your days are fine, you may already be where you wanted to be. The program does not need a perfect score to be finished.',
     bodyAr:
         'في مكان ما من الأسبوع الثالث أو الرابع تتوقف الأرقام عن الحركة. هذا طبيعي، وليس فشلًا. المكاسب الأولى تأتي من النافذة والسرير، وما بعدها يأتي أبطأ، من العقل والنهار.\n\nما تفعله: أبقِ المرساة، وأبقِ المفكرة، وغيّر شيئًا واحدًا في المرة. وإن بقيت الكفاءة بين 85 و90 بالمئة لأسبوعين، فهذه نافذة مستقرة، والاستقرار نتيجة.\n\nوإن كانت الأرقام ثابتة وأيامك جيدة، فقد تكون وصلت إلى ما أردت. البرنامج لا يحتاج درجة كاملة ليكون منتهيًا.',
     actionEn:
@@ -227,7 +227,7 @@ const List<Lesson> lessonsDeep2 = [
     titleEn: 'When life breaks the plan',
     titleAr: 'حين تكسر الحياة الخطة',
     bodyEn:
-        'A newborn, a deadline, an illness, a night flight, a family emergency. Every plan meets weeks like these, and the plan loses.\n\nWhat matters is what happens next. Do not abandon the programme and do not try to run it perfectly. Keep the anchor if you can, let the window go for a few days, and come back to the anchor the first night you can.\n\nA short lapse is a week. What turns a week into months is the conclusion that it has all been undone. It has not. The bed and the clock remember.',
+        'A newborn, a deadline, an illness, a night flight, a family emergency. Every plan meets weeks like these, and the plan loses.\n\nWhat matters is what happens next. Do not abandon the program and do not try to run it perfectly. Keep the anchor if you can, let the window go for a few days, and come back to the anchor the first night you can.\n\nA short lapse is a week. What turns a week into months is the conclusion that it has all been undone. It has not. The bed and the clock remember.',
     bodyAr:
         'مولود جديد، أو موعد نهائي، أو مرض، أو رحلة ليلية، أو طارئ عائلي. كل خطة تصادف أسابيع كهذه، وتخسر.\n\nالمهم هو ما يحدث بعدها. لا تتخلَّ عن البرنامج، ولا تحاول تشغيله بشكل مثالي. أبقِ المرساة إن استطعت، واترك النافذة أيامًا، وارجع إلى المرساة في أول ليلة تستطيع.\n\nالانقطاع القصير أسبوع. والذي يحوّل الأسبوع إلى شهور هو استنتاج أن كل شيء انهار. لم ينهار. السرير والساعة يتذكران.',
     actionEn:
@@ -257,7 +257,7 @@ const List<Lesson> lessonsDeep2 = [
     titleEn: 'Snoring, pauses, and daytime sleepiness',
     titleAr: 'الشخير والتوقفات والنعاس النهاري',
     bodyEn:
-        'Some sleep problems are not insomnia, and this programme will not fix them. Loud snoring, a partner who has seen you stop breathing, waking with a gasp, a dry mouth and a headache in the morning, or falling asleep in the day without warning: these point to sleep apnoea, and it needs a doctor.\n\nRestless legs, an urge to move that gets worse at rest in the evening, is another separate condition with its own treatment. So is a mood that has been low for weeks.\n\nNone of these is a reason to be frightened. All of them are reasons to be checked, and treated properly they usually improve the sleep as well.',
+        'Some sleep problems are not insomnia, and this program will not fix them. Loud snoring, a partner who has seen you stop breathing, waking with a gasp, a dry mouth and a headache in the morning, or falling asleep in the day without warning: these point to sleep apnoea, and it needs a doctor.\n\nRestless legs, an urge to move that gets worse at rest in the evening, is another separate condition with its own treatment. So is a mood that has been low for weeks.\n\nNone of these is a reason to be frightened. All of them are reasons to be checked, and treated properly they usually improve the sleep as well.',
     bodyAr:
         'بعض مشاكل النوم ليست أرقًا، وهذا البرنامج لن يصلحها. الشخير العالي، أو شريك رأى أنفاسك تتوقف، أو الاستيقاظ بلهاث، أو جفاف فم وصداع صباحًا، أو النوم في النهار دون إنذار: هذه تشير إلى انقطاع النفس النومي، ويحتاج طبيبًا.\n\nتململ الساقين، وهو رغبة ملحّة في الحركة تزداد عند الراحة مساءً، حالة منفصلة ولها علاجها. وكذلك المزاج المنخفض منذ أسابيع.\n\nلا شيء من هذا سبب للخوف. وكلها أسباب للفحص، ومع العلاج الصحيح يتحسن النوم عادة.',
     actionEn:

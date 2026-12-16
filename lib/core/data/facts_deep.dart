@@ -155,7 +155,7 @@ const List<SleepFact> factsDeep = [
     kind: FactKind.habit,
   ),
   SleepFact(
-    'Five nights of diary is the minimum before the window is changed. The programme will not move on two.',
+    'Five nights of diary is the minimum before the window is changed. The program will not move on two.',
     'خمس ليالٍ من المفكرة هي الحد الأدنى قبل تغيير النافذة. والبرنامج لا يحرّك شيئًا على ليلتين.',
     kind: FactKind.habit,
   ),
@@ -222,7 +222,7 @@ const List<SleepFact> factsDeep = [
     kind: FactKind.mind,
   ),
   SleepFact(
-    'Behavioural changes usually take two to four weeks to show in the diary. A single night cannot confirm or deny them.',
+    'Behavioral changes usually take two to four weeks to show in the diary. A single night cannot confirm or deny them.',
     'التغييرات السلوكية تحتاج عادة أسبوعين إلى أربعة لتظهر في المفكرة. وليلة واحدة لا تؤكدها ولا تنفيها.',
     kind: FactKind.mind,
   ),
@@ -301,7 +301,7 @@ const List<SleepFact> factsDeep = [
     kind: FactKind.caution,
   ),
   SleepFact(
-    'This programme is educational. It does not diagnose, and it does not replace a doctor or a sleep specialist.',
+    'This program is educational. It does not diagnose, and it does not replace a doctor or a sleep specialist.',
     'هذا البرنامج تعليمي. لا يشخّص، ولا يغني عن طبيب أو مختص نوم.',
     kind: FactKind.caution,
   ),

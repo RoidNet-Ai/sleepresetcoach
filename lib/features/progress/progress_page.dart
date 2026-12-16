@@ -48,6 +48,11 @@ class ProgressPage extends ConsumerWidget {
                     ),
                     const SizedBox(height: 8),
                     NightChart(nights: last14, height: 180),
+                    const SizedBox(height: 6),
+                    Text(
+                      context.tr('progressChartNote'),
+                      style: theme.textTheme.bodySmall,
+                    ),
                   ],
                 ),
               ),

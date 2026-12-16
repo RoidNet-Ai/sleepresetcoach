@@ -3,7 +3,7 @@ import 'lessons_deep.dart';
 import 'lessons_deep2.dart';
 import 'lessons_extra.dart';
 
-/// The programme: sixty lessons in six stages, written for someone whose sleep
+/// The program: sixty lessons in six stages, written for someone whose sleep
 /// has been broken for months. Each lesson says one thing to understand and
 /// one thing to do tonight, because understanding alone does not change sleep.
 /// Every lesson carries its own drawing, so a lesson is something you look at
@@ -21,7 +21,7 @@ class Lesson {
     required this.actionAr,
   });
 
-  final int index; // 1-based, assigned by the programme order below
+  final int index; // 1-based, assigned by the program order below
   final int stage; // 1..6
   final Scene scene;
   final String titleEn;
@@ -39,7 +39,7 @@ class Lesson {
   List<String> steps(bool ar) =>
       body(ar).split('\n\n').where((s) => s.trim().isNotEmpty).toList();
 
-  /// The same lesson, renumbered for its place in the programme.
+  /// The same lesson, renumbered for its place in the program.
   Lesson at(int number) => Lesson(
         index: number,
         stage: stage,
@@ -61,7 +61,7 @@ const List<Lesson> lessonsCore = [
     titleEn: 'Why sleep breaks',
     titleAr: 'لماذا ينكسر النوم',
     bodyEn:
-        'Insomnia almost always starts with something else: a stressful month, a new baby, a night shift, an illness, a loss. That is the trigger. The problem is what stays behind after the trigger is gone.\n\nSleep researchers call it the three Ps. Predisposing: you were always a light sleeper. Precipitating: the thing that started it. Perpetuating: everything you now do to cope, which is what keeps it going. The third one is the one this programme changes, and it is the one you control. You will not be asked to fix your life. You will be asked to change a handful of habits around the bed, in a fixed order, for a few weeks.',
+        'Insomnia almost always starts with something else: a stressful month, a new baby, a night shift, an illness, a loss. That is the trigger. The problem is what stays behind after the trigger is gone.\n\nSleep researchers call it the three Ps. Predisposing: you were always a light sleeper. Precipitating: the thing that started it. Perpetuating: everything you now do to cope, which is what keeps it going. The third one is the one this program changes, and it is the one you control. You will not be asked to fix your life. You will be asked to change a handful of habits around the bed, in a fixed order, for a few weeks.',
     bodyAr:
         'الأرق يبدأ غالبًا بشيء آخر: شهر مرهق، مولود جديد، عمل بالليل، مرض، أو فقد. هذا هو المُطلِق. المشكلة الحقيقية هي ما يبقى بعد أن يزول المُطلِق.\n\nيسمي الباحثون ذلك العوامل الثلاثة: عوامل مهيّئة، أي أن نومك كان خفيفًا من الأصل؛ وعوامل مُطلِقة، وهي ما بدأ المشكلة؛ وعوامل مُدامة، وهي كل ما تفعله الآن للتكيّف، وهذا ما يُبقي الأرق. العامل الثالث هو ما يغيّره هذا البرنامج، وهو الوحيد الذي تملكه. لن نطلب منك إصلاح حياتك، بل تغيير عدد محدود من العادات حول السرير، بترتيب ثابت، لأسابيع قليلة.',
     actionEn:
@@ -91,7 +91,7 @@ const List<Lesson> lessonsCore = [
     titleEn: 'What a normal night looks like',
     titleAr: 'كيف تبدو الليلة الطبيعية',
     bodyEn:
-        'Nobody sleeps in one unbroken block. A night is four to six cycles of about ninety minutes, and between cycles most people surface briefly. Those awakenings are normal and usually forgotten by morning.\n\nWhat changes with insomnia is not that you wake, it is what happens after: you check the clock, count the hours left, and the waking turns into an hour of worry. Most adults need somewhere between six and nine hours, and the number is personal and stable. Chasing eight perfect hours is a common way to make a night worse. The target in this programme is not a perfect night; it is a bed that is used for sleeping again.',
+        'Nobody sleeps in one unbroken block. A night is four to six cycles of about ninety minutes, and between cycles most people surface briefly. Those awakenings are normal and usually forgotten by morning.\n\nWhat changes with insomnia is not that you wake, it is what happens after: you check the clock, count the hours left, and the waking turns into an hour of worry. Most adults need somewhere between six and nine hours, and the number is personal and stable. Chasing eight perfect hours is a common way to make a night worse. The target in this program is not a perfect night; it is a bed that is used for sleeping again.',
     bodyAr:
         'لا أحد ينام كتلة واحدة متصلة. الليلة أربع إلى ست دورات، كل واحدة نحو تسعين دقيقة، وبين الدورات يستيقظ معظم الناس استيقاظًا قصيرًا. هذا طبيعي وينساه الناس في الصباح.\n\nالذي يتغير مع الأرق ليس الاستيقاظ، بل ما يحدث بعده: تنظر إلى الساعة، وتحسب الساعات المتبقية، فيتحول الاستيقاظ إلى ساعة من القلق. يحتاج معظم البالغين بين ست وتسع ساعات، والرقم شخصي وثابت. والسعي وراء ثماني ساعات كاملة طريقة شائعة لجعل الليلة أسوأ. هدف هذا البرنامج ليس ليلة مثالية، بل سريرًا يُستخدم للنوم من جديد.',
     actionEn:
@@ -106,11 +106,11 @@ const List<Lesson> lessonsCore = [
     titleEn: 'What keeps it going',
     titleAr: 'ما يُبقي المشكلة مستمرة',
     bodyEn:
-        'The habits that make sense in the short term are the ones that hold insomnia in place: going to bed earlier to catch up, staying in bed later, napping in the afternoon, drinking to fall asleep, checking the clock, and trying harder each night.\n\nEach of these tells the body that the bed is a place of effort and worry, and each one takes sleep pressure away from the night. You do not have to remove all of them at once. The programme removes them in an order that keeps you functional while it does: first the bed association, then the window, then the thoughts.',
+        'The habits that make sense in the short term are the ones that hold insomnia in place: going to bed earlier to catch up, staying in bed later, napping in the afternoon, drinking to fall asleep, checking the clock, and trying harder each night.\n\nEach of these tells the body that the bed is a place of effort and worry, and each one takes sleep pressure away from the night. You do not have to remove all of them at once. The program removes them in an order that keeps you functional while it does: first the bed association, then the window, then the thoughts.',
     bodyAr:
         'العادات التي تبدو منطقية على المدى القصير هي التي تُثبّت الأرق: الذهاب إلى السرير أبكر لتعويض النوم، والبقاء فيه حتى وقت متأخر، والقيلولة بعد الظهر، وشرب الكحول للنوم، ومراقبة الساعة، ومحاولة النوم بجهد أكبر كل ليلة.\n\nكل واحدة من هذه تقول للجسم إن السرير مكان للجهد والقلق، وكل واحدة تسحب من ضغط النوم الليلي. لا يلزمك التخلص منها كلها دفعة واحدة. البرنامج يزيلها بترتيب يحفظ قدرتك على العمل: أولًا علاقة السرير، ثم نافذة النوم، ثم الأفكار.',
     actionEn:
-        'From this list, write down the two you recognise most in yourself. You will come back to them by lesson 12.',
+        'From this list, write down the two you recognize most in yourself. You will come back to them by lesson 12.',
     actionAr:
         'من هذه القائمة، اكتب العادتين الأكثر حضورًا فيك. ستعود إليهما في الدرس 12.',
   ),
@@ -121,7 +121,7 @@ const List<Lesson> lessonsCore = [
     titleEn: 'The bed is for sleeping',
     titleAr: 'السرير للنوم',
     bodyEn:
-        'Your body learns by association. If the bed is where you watch videos, answer messages, work, argue and lie awake frustrated, it learns all of that as easily as it learns sleep. The aim of stimulus control is to make the bed mean one thing again.\n\nSo: use the bed for sleep and for sex, nothing else. No phone, no television, no work, no long worrying. Read in a chair, not in bed. This sounds small and it is the part of the programme people report as the biggest change, because it works on the same learning system that created the problem.',
+        'Your body learns by association. If the bed is where you watch videos, answer messages, work, argue and lie awake frustrated, it learns all of that as easily as it learns sleep. The aim of stimulus control is to make the bed mean one thing again.\n\nSo: use the bed for sleep and for sex, nothing else. No phone, no television, no work, no long worrying. Read in a chair, not in bed. This sounds small and it is the part of the program people report as the biggest change, because it works on the same learning system that created the problem.',
     bodyAr:
         'يتعلم جسمك بالاقتران. إذا كان السرير مكانًا لمشاهدة الفيديو والرد على الرسائل والعمل والجدال والاستلقاء المستيقظ المحبَط، فسيتعلم كل ذلك بسهولة تعلّم النوم. هدف التحكم بالمثيرات أن يعود للسرير معنى واحد.\n\nلذلك: استخدم السرير للنوم وللعلاقة الزوجية فقط. لا هاتف، لا تلفاز، لا عمل، لا قلق طويل. اقرأ على كرسي، لا في السرير. تبدو الفكرة صغيرة، وهي الجزء الذي يصفه الناس بأكبر تغيير، لأنها تعمل على نظام التعلّم نفسه الذي صنع المشكلة.',
     actionEn:
@@ -151,7 +151,7 @@ const List<Lesson> lessonsCore = [
     titleEn: 'One wake time, every day',
     titleAr: 'وقت استيقاظ واحد كل يوم',
     bodyEn:
-        'The wake time is the anchor of the whole programme. The body clock sets itself mainly by when light hits your eyes in the morning, and by when you get up, not by when you go to bed. That is why a fixed wake time does more than any bedtime rule.\n\nKeep it seven days a week for the first weeks, including the bad nights and the weekend. If you slept three hours, you still get up. The daytime cost of one tired day is the price of a clock that starts working again. Get outside, or at least to a bright window, within an hour of waking.',
+        'The wake time is the anchor of the whole program. The body clock sets itself mainly by when light hits your eyes in the morning, and by when you get up, not by when you go to bed. That is why a fixed wake time does more than any bedtime rule.\n\nKeep it seven days a week for the first weeks, including the bad nights and the weekend. If you slept three hours, you still get up. The daytime cost of one tired day is the price of a clock that starts working again. Get outside, or at least to a bright window, within an hour of waking.',
     bodyAr:
         'وقت الاستيقاظ هو مرساة البرنامج كله. تضبط ساعة الجسم نفسها أساسًا بوقت وصول الضوء إلى عينيك صباحًا، وبوقت نهوضك، لا بوقت نومك. لهذا يفعل وقت استيقاظ ثابت أكثر من أي قاعدة عن وقت النوم.\n\nحافظ عليه سبعة أيام في الأسبوع في الأسابيع الأولى، بما فيها الليالي السيئة ونهاية الأسبوع. إن نمت ثلاث ساعات، فاستيقظ في الوقت نفسه. ثمن يوم واحد متعب نهارًا هو أن تعود الساعة إلى العمل. اخرج إلى الخارج، أو إلى نافذة مضيئة على الأقل، خلال ساعة من استيقاظك.',
     actionEn:
@@ -196,7 +196,7 @@ const List<Lesson> lessonsCore = [
     titleEn: 'Sleep efficiency',
     titleAr: 'كفاءة النوم',
     bodyEn:
-        'Sleep efficiency is the share of your time in bed that you were actually asleep. Six hours asleep out of eight in bed is 75 percent; six out of six and a half is 92 percent. It is the number this programme steers by.\n\nThe target is 85 to 90 percent. Below 85, the bed is holding too much waking, and the window comes in. At 90 and above for a week, the bed has earned a little more time, and the window goes out by fifteen minutes. Between the two, hold and collect another week. This is why the diary matters: the change is made from your numbers, not from how the week felt.',
+        'Sleep efficiency is the share of your time in bed that you were actually asleep. Six hours asleep out of eight in bed is 75 percent; six out of six and a half is 92 percent. It is the number this program steers by.\n\nThe target is 85 to 90 percent. Below 85, the bed is holding too much waking, and the window comes in. At 90 and above for a week, the bed has earned a little more time, and the window goes out by fifteen minutes. Between the two, hold and collect another week. This is why the diary matters: the change is made from your numbers, not from how the week felt.',
     bodyAr:
         'كفاءة النوم هي نسبة الوقت الذي نمت فيه فعلًا من وقتك في السرير. ست ساعات نوم من ثماني ساعات في السرير تعني 75 بالمئة، وست من ست ونصف تعني 92 بالمئة. هذا هو الرقم الذي يقود البرنامج.\n\nالهدف بين 85 و90 بالمئة. أقل من 85 يعني أن السرير يحمل يقظة أكثر من اللازم، فتُقلَّص النافذة. وعند 90 أو أكثر لأسبوع كامل، يكون السرير قد استحق وقتًا إضافيًا، فتتوسع النافذة خمس عشرة دقيقة. وبينهما، انتظر أسبوعًا آخر. لهذا المفكرة مهمة: التغيير يُبنى على أرقامك، لا على إحساسك بالأسبوع.',
     actionEn:
@@ -211,7 +211,7 @@ const List<Lesson> lessonsCore = [
     titleEn: 'The first week is hard',
     titleAr: 'الأسبوع الأول صعب',
     bodyEn:
-        'Restricting the window builds a sleep debt, and for the first week or two you will feel it in the afternoon. That is expected, and it is the mechanism working, not a sign that you are doing damage.\n\nThree rules keep it safe. Do not drive or operate machinery when you are drowsy. If you must nap, keep it under twenty minutes and before three in the afternoon, so it does not eat the pressure you need at night. And if you feel genuinely unwell, faint, or unable to function, open the window by thirty minutes rather than pushing through. This programme is not a competition, and the window is not a punishment.',
+        'Restricting the window builds a sleep debt, and for the first week or two you will feel it in the afternoon. That is expected, and it is the mechanism working, not a sign that you are doing damage.\n\nThree rules keep it safe. Do not drive or operate machinery when you are drowsy. If you must nap, keep it under twenty minutes and before three in the afternoon, so it does not eat the pressure you need at night. And if you feel genuinely unwell, faint, or unable to function, open the window by thirty minutes rather than pushing through. This program is not a competition, and the window is not a punishment.',
     bodyAr:
         'تضييق النافذة يبني دَينَ نوم، وستشعر به في فترة بعد الظهر خلال الأسبوع الأول أو الثاني. هذا متوقع، وهو عمل الآلية نفسها، لا دليل على أنك تؤذي نفسك.\n\nثلاث قواعد تحفظ السلامة. لا تقُد السيارة ولا تشغّل آلات وأنت نعسان. وإن اضطررت إلى القيلولة، فاجعلها أقل من عشرين دقيقة وقبل الثالثة عصرًا، حتى لا تأكل الضغط الذي تحتاجه ليلًا. وإن شعرت بتوعك حقيقي أو دوار أو عجز عن أداء عملك، فوسّع النافذة ثلاثين دقيقة بدل أن تُكابر. هذا البرنامج ليس مسابقة، والنافذة ليست عقابًا.',
     actionEn:
@@ -226,7 +226,7 @@ const List<Lesson> lessonsCore = [
     titleEn: 'When the window moves',
     titleAr: 'متى تتحرك النافذة',
     bodyEn:
-        'Once a week, on the same day, the programme reads your last seven nights and asks one question: was the bed being used for sleep? The answer is the average efficiency, and it allows one of three moves.\n\nAt 90 percent or more, add fifteen minutes to the window. Under 85, take fifteen minutes away. In between, change nothing and collect another week. Fifteen minutes is deliberate: bigger jumps produce a bad week and a lost user. Two or three adjustments are usually enough to reach a window you can live in, and then the work moves to keeping it.',
+        'Once a week, on the same day, the program reads your last seven nights and asks one question: was the bed being used for sleep? The answer is the average efficiency, and it allows one of three moves.\n\nAt 90 percent or more, add fifteen minutes to the window. Under 85, take fifteen minutes away. In between, change nothing and collect another week. Fifteen minutes is deliberate: bigger jumps produce a bad week and a lost user. Two or three adjustments are usually enough to reach a window you can live in, and then the work moves to keeping it.',
     bodyAr:
         'مرة في الأسبوع، وفي اليوم نفسه، يقرأ البرنامج لياليك السبع الأخيرة ويسأل سؤالًا واحدًا: هل كان السرير يُستخدم للنوم؟ الجواب هو متوسط الكفاءة، وهو يسمح بثلاثة تحركات.\n\nعند 90 بالمئة أو أكثر، أضف خمس عشرة دقيقة إلى النافذة. وأقل من 85، اطرح خمس عشرة دقيقة. وبينهما، لا تغيّر شيئًا واجمع أسبوعًا آخر. الخمس عشرة دقيقة مقصودة: القفزات الكبيرة تصنع أسبوعًا سيئًا وتفقد المستخدم. وعادةً تكفي تعديلات اثنان أو ثلاثة للوصول إلى نافذة يمكن العيش فيها، ثم ينتقل العمل إلى الحفاظ عليها.',
     actionEn:
@@ -361,7 +361,7 @@ const List<Lesson> lessonsCore = [
     titleEn: 'When to see a doctor',
     titleAr: 'متى تراجع طبيبًا',
     bodyEn:
-        'This programme is for chronic insomnia, and it is not a diagnosis. Some sleep problems need a clinician, and no app should stand in the way.\n\nSee a doctor if you snore loudly with pauses in breathing, wake gasping, or fall asleep during the day without warning. See a doctor if your legs cannot be still in the evening, if your mood has been low for weeks, if you are taking anything to sleep, or if you feel unsafe. Ask specifically about CBT-I as a referral, because it is recommended as the first treatment for chronic insomnia in adults, and sleeping tablets are not. Bring this app’s diary with you: four weeks of numbers is a better starting point than a memory.',
+        'This program is for chronic insomnia, and it is not a diagnosis. Some sleep problems need a clinician, and no app should stand in the way.\n\nSee a doctor if you snore loudly with pauses in breathing, wake gasping, or fall asleep during the day without warning. See a doctor if your legs cannot be still in the evening, if your mood has been low for weeks, if you are taking anything to sleep, or if you feel unsafe. Ask specifically about CBT-I as a referral, because it is recommended as the first treatment for chronic insomnia in adults, and sleeping tablets are not. Bring this app’s diary with you: four weeks of numbers is a better starting point than a memory.',
     bodyAr:
         'هذا البرنامج مخصص للأرق المزمن، وليس تشخيصًا. بعض مشاكل النوم تحتاج طبيبًا، ولا يجوز لأي تطبيق أن يقف في الطريق.\n\nراجع طبيبًا إذا كنت تشخر بصوت عالٍ مع توقفات في التنفس، أو تستيقظ بلهاث، أو تنام نهارًا دون سابق إنذار. وراجع طبيبًا إذا كانت ساقاك لا تستقران مساءً، أو كان مزاجك منخفضًا منذ أسابيع، أو كنت تتناول شيئًا للنوم، أو شعرت بأنك غير آمن. اسأل تحديدًا عن العلاج المعرفي السلوكي للأرق كإحالة، لأنه موصى به كعلاج أول للأرق المزمن عند البالغين، وليس الحبوب المنومة. وخُذ مفكرة التطبيق معك: أربعة أسابيع من الأرقام أفضل من ذاكرة.',
     actionEn:
@@ -371,7 +371,7 @@ const List<Lesson> lessonsCore = [
   ),
 ];
 
-/// Stage titles, in programme order.
+/// Stage titles, in program order.
 class Stage {
   const Stage(this.number, this.titleEn, this.titleAr, this.subEn, this.subAr);
   final int number;
@@ -396,11 +396,11 @@ const List<Stage> stages = [
       'Travel, setbacks, tapering, and when to get help', 'السفر والانتكاسات والتخفيف ومتى تطلب المساعدة'),
 ];
 
-/// The programme in reading order: stage by stage, each stage in the order it
+/// The program in reading order: stage by stage, each stage in the order it
 /// was written, renumbered so the counter on a lesson matches its place.
-final List<Lesson> lessons = _programme();
+final List<Lesson> lessons = _program();
 
-List<Lesson> _programme() {
+List<Lesson> _program() {
   const all = [
     ...lessonsCore,
     ...lessonsExtra,
@@ -416,7 +416,7 @@ List<Lesson> _programme() {
   return List<Lesson>.unmodifiable(out);
 }
 
-/// The number of lessons in the programme, read from the programme itself.
+/// The number of lessons in the program, read from the program itself.
 final int lessonCount = lessons.length;
 
 /// Lessons in one stage, in reading order.

@@ -101,7 +101,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+                // The action sits outside the scroll view, so the body keeps clear of it.
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 120),
                 children: switch (_step) {
                   0 => _welcome(theme, ar),
                   1 => _intake(theme, ar),

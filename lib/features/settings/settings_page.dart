@@ -38,7 +38,7 @@ class SettingsPage extends ConsumerWidget {
                   padding: const EdgeInsets.all(16),
                   child: Row(
                     children: [
-                      SceneMark(scene: Scene.key, size: 44),
+                      SceneMark(scene: Scene.key, size: 54),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(

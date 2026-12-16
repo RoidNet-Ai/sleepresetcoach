@@ -1,4 +1,4 @@
-Sleep Reset is a self-guided programme for chronic insomnia, built on CBT-I (cognitive behavioural therapy for insomnia): the treatment clinical guidelines recommend first for adults with chronic insomnia, ahead of sleeping tablets.
+Sleep Reset is a self-guided program for chronic insomnia, built on CBT-I (cognitive behavioral therapy for insomnia): the treatment clinical guidelines recommend first for adults with chronic insomnia, ahead of sleeping tablets.
 
 It is not a meditation library and it is not a sleep tracker. It does the three things CBT-I actually does, in order, and shows you the numbers behind each one.
 

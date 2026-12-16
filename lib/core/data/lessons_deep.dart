@@ -1,10 +1,10 @@
 import '../art/scene_art.dart';
 import 'lessons.dart';
 
-/// The deeper half of the programme: five more lessons on how sleep works, four
+/// The deeper half of the program: five more lessons on how sleep works, four
 /// on taking the bed back, and four on running the window. Written for someone
 /// who has been at this for weeks and wants the reasoning, not the slogan. The
-/// index is assigned when the programme is assembled, so these carry none.
+/// index is assigned when the program is assembled, so these carry none.
 const List<Lesson> lessonsDeep = [
   // ---------------------------------------------------------------- stage 1
   Lesson(
@@ -14,7 +14,7 @@ const List<Lesson> lessonsDeep = [
     titleEn: 'Sleep is not a decision',
     titleAr: 'النوم ليس قرارًا',
     bodyEn:
-        'You cannot decide to sleep. Sleep arrives when two conditions line up: enough pressure, and a clock that says it is night. Willing it does not help, and trying hard makes it less likely.\n\nThe reason is the arousal system. It is the part of the nervous system that gets you ready for danger. Attention, effort and worry all switch it on. Sleep needs it quiet. So a person who lies in bed working at sleep is doing the one thing that keeps them awake.\n\nThis is why the programme spends so much time on the conditions and so little on the effort. You set the pressure, you set the clock, you keep the bed for sleep, and then you stop pushing.',
+        'You cannot decide to sleep. Sleep arrives when two conditions line up: enough pressure, and a clock that says it is night. Willing it does not help, and trying hard makes it less likely.\n\nThe reason is the arousal system. It is the part of the nervous system that gets you ready for danger. Attention, effort and worry all switch it on. Sleep needs it quiet. So a person who lies in bed working at sleep is doing the one thing that keeps them awake.\n\nThis is why the program spends so much time on the conditions and so little on the effort. You set the pressure, you set the clock, you keep the bed for sleep, and then you stop pushing.',
     bodyAr:
         'لا يمكنك أن تقرر النوم. النوم يأتي حين يلتقي شرطان: ضغط كافٍ، وساعة تقول إن الوقت ليل. الإرادة لا تنفع، والجهد الزائد يجعل النوم أقل احتمالًا.\n\nالسبب جهاز التنبيه. وهو الجزء من الجهاز العصبي الذي يهيّئك للخطر. الانتباه والجهد والقلق كلها تشغّله. والنوم يحتاج أن يهدأ. لذلك من يستلقي في السرير ويجهد نفسه لينام يفعل الشيء الوحيد الذي يبقيه مستيقظًا.\n\nلهذا يقضي البرنامج وقته على الشروط، لا على الجهد. أنت تضبط الضغط، وتضبط الساعة، وتحفظ السرير للنوم، ثم تتوقف عن الدفع.',
     actionEn:
@@ -29,7 +29,7 @@ const List<Lesson> lessonsDeep = [
     titleEn: 'What this treatment is, and what it does',
     titleAr: 'ما هذا العلاج، وماذا يفعل',
     bodyEn:
-        'Cognitive behavioural therapy for insomnia is not one technique. It is a set of them, given together: stimulus control, a sleep window, work on the thoughts that keep you awake, and the habits around light, caffeine and the evening.\n\nClinical guidelines put it ahead of sleeping tablets for chronic insomnia in adults, because the benefit lasts after the treatment stops. Tablets work while you take them and stop working when you stop.\n\nIn trials the usual picture is this: time to fall asleep falls by roughly half, and time awake in the night falls by about an hour. It is not instant. The first two weeks often feel worse, and the change is usually clear by week four.',
+        'Cognitive behavioral therapy for insomnia is not one technique. It is a set of them, given together: stimulus control, a sleep window, work on the thoughts that keep you awake, and the habits around light, caffeine and the evening.\n\nClinical guidelines put it ahead of sleeping tablets for chronic insomnia in adults, because the benefit lasts after the treatment stops. Tablets work while you take them and stop working when you stop.\n\nIn trials the usual picture is this: time to fall asleep falls by roughly half, and time awake in the night falls by about an hour. It is not instant. The first two weeks often feel worse, and the change is usually clear by week four.',
     bodyAr:
         'العلاج المعرفي السلوكي للأرق ليس تقنية واحدة. إنه مجموعة تُعطى معًا: التحكم بالمثيرات، ونافذة النوم، والعمل على الأفكار التي تبقيك مستيقظًا، والعادات حول الضوء والكافيين والمساء.\n\nتضعه الأدلة الإكلينيكية قبل الحبوب المنومة في الأرق المزمن عند البالغين، لأن الفائدة تبقى بعد انتهاء العلاج. أما الحبوب فتعمل ما دمت تأخذها، وتتوقف حين تتوقف.\n\nوفي الدراسات تكون الصورة المعتادة هكذا: وقت الدخول في النوم ينخفض إلى نحو النصف، والوقت المستيقظ في الليل ينخفض نحو ساعة. وهذا لا يحدث فورًا. أول أسبوعين غالبًا أصعب، والتغيّر يصبح واضحًا عادة في الأسبوع الرابع.',
     actionEn:
@@ -44,7 +44,7 @@ const List<Lesson> lessonsDeep = [
     titleEn: 'A bad night is not the average night',
     titleAr: 'الليلة السيئة ليست المتوسط',
     bodyEn:
-        'Night to night, sleep varies a lot, even in people who sleep well. A stressful day, a late meal, one glass of wine, a warm room: each can move a night by an hour.\n\nThe mistake is to read a single bad night as proof that nothing is working. One night tells you almost nothing. A week tells you something. Two weeks of numbers tell you what to change.\n\nThis is why the diary is only two minutes and why the review looks at five nights or more. The programme is deliberately slow, because the thing it is changing is a pattern, not a night.',
+        'Night to night, sleep varies a lot, even in people who sleep well. A stressful day, a late meal, one glass of wine, a warm room: each can move a night by an hour.\n\nThe mistake is to read a single bad night as proof that nothing is working. One night tells you almost nothing. A week tells you something. Two weeks of numbers tell you what to change.\n\nThis is why the diary is only two minutes and why the review looks at five nights or more. The program is deliberately slow, because the thing it is changing is a pattern, not a night.',
     bodyAr:
         'النوم يتفاوت كثيرًا من ليلة إلى ليلة، حتى عند من ينامون جيدًا. يوم مرهق، أو عشاء متأخر، أو كأس نبيذ، أو غرفة دافئة: كل واحدة قد تحرّك الليلة ساعة.\n\nالخطأ أن تقرأ ليلة سيئة واحدة كدليل على أن شيئًا لا يعمل. الليلة الواحدة لا تقول شيئًا تقريبًا. الأسبوع يقول شيئًا. وأسبوعان من الأرقام يقولان ما يجب تغييره.\n\nلهذا المفكرة دقيقتان فقط، ولهذا تنظر المراجعة إلى خمس ليالٍ أو أكثر. البرنامج بطيء عن قصد، لأن ما يغيّره نمط، لا ليلة.',
     actionEn:
@@ -74,7 +74,7 @@ const List<Lesson> lessonsDeep = [
     titleEn: 'The four numbers worth keeping',
     titleAr: 'الأرقام الأربعة التي تستحق التسجيل',
     bodyEn:
-        'There are four numbers, and only four, that this programme uses: when you went to bed, when you got up, roughly how long you took to fall asleep, and roughly how long you were awake in the night.\n\nFrom those come time in bed, time asleep, and sleep efficiency. Those are the numbers the review reads.\n\nEverything else is optional. A watch that gives you a sleep score every morning is not measuring your insomnia, and its score is not a diagnosis. If a device makes you anxious about the night, it is working against the programme, whatever it reports.',
+        'There are four numbers, and only four, that this program uses: when you went to bed, when you got up, roughly how long you took to fall asleep, and roughly how long you were awake in the night.\n\nFrom those come time in bed, time asleep, and sleep efficiency. Those are the numbers the review reads.\n\nEverything else is optional. A watch that gives you a sleep score every morning is not measuring your insomnia, and its score is not a diagnosis. If a device makes you anxious about the night, it is working against the program, whatever it reports.',
     bodyAr:
         'هناك أربعة أرقام، وأربعة فقط، يستخدمها هذا البرنامج: متى دخلت السرير، ومتى نهضت، وتقريبًا كم أخذت حتى نمت، وتقريبًا كم بقيت مستيقظًا في الليل.\n\nومنها يأتي الوقت في السرير، ووقت النوم، وكفاءة النوم. وهذه هي الأرقام التي تقرأها المراجعة.\n\nوما عداها اختياري. الساعة التي تعطيك درجة نوم كل صباح لا تقيس أرقك، ودرجتها ليست تشخيصًا. وإن كانت تقلقك بشأن الليلة، فهي تعمل ضد البرنامج، أيًّا كان ما تقوله.',
     actionEn:
@@ -136,7 +136,7 @@ const List<Lesson> lessonsDeep = [
     titleEn: 'Getting up without waking the day',
     titleAr: 'النهوض دون إيقاظ النهار',
     bodyEn:
-        'When you get up in the night, the aim is to be awake but not started. That means the smallest amount of light and activity that lets you sit safely.\n\nSo: a small lamp or a hallway light, not the kitchen ceiling. No phone, no email, no news, no argument, no bill paying. Something dull and repeatable, done in the same chair every time. Go back when your eyelids are heavy.\n\nKeep the room cool and keep the bed for the return. The whole manoeuvre should feel like nothing happened.',
+        'When you get up in the night, the aim is to be awake but not started. That means the smallest amount of light and activity that lets you sit safely.\n\nSo: a small lamp or a hallway light, not the kitchen ceiling. No phone, no email, no news, no argument, no bill paying. Something dull and repeatable, done in the same chair every time. Go back when your eyelids are heavy.\n\nKeep the room cool and keep the bed for the return. The whole maneuver should feel like nothing happened.',
     bodyAr:
         'حين تنهض في الليل، الهدف أن تكون مستيقظًا لا منطلقًا. أي أقل قدر من الضوء والحركة يسمح لك بالجلوس بأمان.\n\nإذن: مصباح صغير أو ضوء الممر، لا ضوء المطبخ. لا هاتف، لا بريد، لا أخبار، لا جدال، لا دفع فواتير. شيء ممل ومتكرر، في الكرسي نفسه كل مرة. وارجع حين تثقل جفونك.\n\nأبقِ الغرفة باردة، وأبقِ السرير للعودة. المناورة كلها يجب أن تشبه أن شيئًا لم يحدث.',
     actionEn:
@@ -168,7 +168,7 @@ const List<Lesson> lessonsDeep = [
     titleEn: 'The hours you are not allowed in bed',
     titleAr: 'الساعات التي لا يُسمح لك فيها بالسرير',
     bodyEn:
-        'A short window leaves you with hours at night when you are awake and not in bed. Most people find this the hardest part, and most people get it wrong in the same way: they lie down somewhere else.\n\nDo not. Sit up, keep the light low, and do something quiet. Not a nap on the sofa, not a doze in the armchair. A nap takes pressure from the coming night, and pressure is the whole mechanism.\n\nIf you are exhausted in the evening, that is the programme working, not a sign to go to bed early. Go at the window time.',
+        'A short window leaves you with hours at night when you are awake and not in bed. Most people find this the hardest part, and most people get it wrong in the same way: they lie down somewhere else.\n\nDo not. Sit up, keep the light low, and do something quiet. Not a nap on the sofa, not a doze in the armchair. A nap takes pressure from the coming night, and pressure is the whole mechanism.\n\nIf you are exhausted in the evening, that is the program working, not a sign to go to bed early. Go at the window time.',
     bodyAr:
         'النافذة القصيرة تترك لك ساعات في الليل وأنت مستيقظ ولست في السرير. يجد معظم الناس هذه أصعب نقطة، ويخطئ معظمهم فيها بالطريقة نفسها: يستلقون في مكان آخر.\n\nلا تفعل. اجلس، وأبقِ الضوء خفيفًا، وافعل شيئًا هادئًا. لا قيلولة على الأريكة، ولا غفوة في كرسي. القيلولة تسحب من ضغط الليلة القادمة، والضغط هو الآلية كلها.\n\nوإن كنت منهكًا في المساء، فهذا البرنامج يعمل، لا إشارة إلى الذهاب مبكرًا. اذهب في وقت النافذة.',
     actionEn:
@@ -198,7 +198,7 @@ const List<Lesson> lessonsDeep = [
     titleEn: 'The review, worked through',
     titleAr: 'المراجعة، خطوة بخطوة',
     bodyEn:
-        'The review reads one number: sleep efficiency. Time asleep, divided by time in bed. Six hours asleep from seven and a half hours in bed is 80%.\n\nUnder 85% for a week means too much of the bed is awake time, and the window shrinks by fifteen minutes. At 90% or better it grows by fifteen minutes. Between the two, it holds.\n\nThe changes are small on purpose. Fifteen minutes is about the smallest change a body notices, and it is also small enough to undo. This is why the programme will not move your window on two nights, and why it moves in one direction at a time.',
+        'The review reads one number: sleep efficiency. Time asleep, divided by time in bed. Six hours asleep from seven and a half hours in bed is 80%.\n\nUnder 85% for a week means too much of the bed is awake time, and the window shrinks by fifteen minutes. At 90% or better it grows by fifteen minutes. Between the two, it holds.\n\nThe changes are small on purpose. Fifteen minutes is about the smallest change a body notices, and it is also small enough to undo. This is why the program will not move your window on two nights, and why it moves in one direction at a time.',
     bodyAr:
         'تقرأ المراجعة رقمًا واحدًا: كفاءة النوم. وقت النوم مقسومًا على الوقت في السرير. ست ساعات نوم من سبع ونصف في السرير تعني 80 بالمئة.\n\nأقل من 85 بالمئة لأسبوع يعني أن جزءًا كبيرًا من السرير يقظة، فتنقص النافذة خمس عشرة دقيقة. وعند 90 بالمئة أو أكثر تزيد خمس عشرة دقيقة. وبينهما تبقى كما هي.\n\nالتغييرات صغيرة عن قصد. خمس عشرة دقيقة هي أصغر تغيير يلاحظه الجسم، وهي أيضًا صغيرة بما يكفي للتراجع عنها. لهذا لا تحرّك المراجعة نافذتك على ليلتين، ولهذا تتحرك في اتجاه واحد في كل مرة.',
     actionEn:

@@ -15,7 +15,7 @@ class AwakeStep {
 const List<AwakeStep> awakeSteps = [
   AwakeStep(
     'You are awake. That is not an emergency, and nothing has gone wrong.',
-    'أنت مستيقظ. هذا ليس طارئًا، ولم يحدث شيء خطأ.',
+    'أنت مستيقظ. هذا ليس طارئًا، ولم يحدث أي خطأ.',
     Scene.moonrise,
   ),
   AwakeStep(

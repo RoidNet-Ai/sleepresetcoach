@@ -84,7 +84,7 @@ class Strings {
       // onboarding
       'welcomeTitle': 'Sleep can be rebuilt',
       'welcomeSub':
-          'A {n}-lesson programme built on CBT‑I, the treatment clinical guidelines put first for chronic insomnia. No pills, no subscription required to start.',
+          'A {n}-lesson program built on CBT‑I, the treatment clinical guidelines put first for chronic insomnia. No pills, no subscription required to start.',
       'welcomeB1': 'A sleep window built from the sleep you actually get',
       'welcomeB2': 'A two-minute diary that decides the next change',
       'welcomeB3': 'Lessons for the 3 a.m. mind, not just for bedtime',
@@ -99,8 +99,8 @@ class Strings {
       'intakeAwake': 'Minutes awake during the night',
       'intakeResultTitle': 'Your first sleep window',
       'intakeResultBody':
-          'You are in bed {tib}, and asleep for about {tst}. Your window starts at {win}, from {bed} to {wake}.\n\nIt is shorter than the time you spend in bed now, on purpose: a bed that is used for sleeping is what this programme rebuilds first.',
-      'intakeStart': 'Start the programme',
+          'You are in bed {tib}, and asleep for about {tst}. Your window starts at {win}, from {bed} to {wake}.\n\nIt is shorter than the time you spend in bed now, on purpose: a bed that is used for sleeping is what this program rebuilds first.',
+      'intakeStart': 'Start the program',
       'intakeHours': '{n} hours',
       // tonight
       'adLabel': 'Ad',
@@ -194,17 +194,17 @@ class Strings {
       'reviewWhyHold':
           'Between 85% and 90%: hold, and let another week of numbers decide.',
       'reviewNeedMore':
-          'Fewer than five nights logged. The programme will not move a window on two nights.',
+          'Fewer than five nights logged. The program will not move a window on two nights.',
       'reviewNow': 'Your window now',
       'reviewHistory': 'Window changes',
       // program
-      'programTitle': 'The programme',
+      'programTitle': 'The program',
       'programSub':
           '{n} lessons in {s} stages. One lesson a night is enough.',
       'programFree': '{a} of {b} lessons free',
       'lessonLocked': 'Locked',
       'lessonLockedBody':
-          'This lesson is part of the paid programme. Watch a short ad to open it, or unlock everything once.',
+          'This lesson is part of the paid program. Watch a short ad to open it, or unlock everything once.',
       'lessonUnlockAd': 'Watch an ad to open this lesson',
       'lessonUnlockPro': 'See the one-time unlock',
       'lessonAction': 'Tonight',
@@ -243,7 +243,7 @@ class Strings {
       'nightsLogged': 'Nights logged',
       'lessonsDone': 'Lessons read',
       // paywall
-      'paywallTitle': 'Unlock the whole programme',
+      'paywallTitle': 'Unlock the whole program',
       'paywallSub':
           'One payment, no subscription, no renewal. It removes every ad too.',
       'paywallBullet1': 'All {n} lessons, including the cognitive work',
@@ -257,14 +257,14 @@ class Strings {
       // disclaimer
       'disclaimerTitle': 'Before you start',
       'disclaimerBody':
-          'This app is an educational CBT-I programme, not medical advice, and it does not diagnose or treat any condition. It is not a substitute for care from a doctor or a sleep specialist.\n\nDo not drive or operate machinery when you are drowsy. If you are pregnant, take medication, have a heart condition, a seizure disorder, bipolar disorder or sleep apnoea, or if your mood has been low for weeks, talk to a doctor before you restrict your sleep.\n\nSeek medical help for loud snoring with pauses in breathing, waking gasping, or falling asleep without warning during the day.',
+          'This app is an educational CBT-I program, not medical advice, and it does not diagnose or treat any condition. It is not a substitute for care from a doctor or a sleep specialist.\n\nDo not drive or operate machinery when you are drowsy. If you are pregnant, take medication, have a heart condition, a seizure disorder, bipolar disorder or sleep apnoea, or if your mood has been low for weeks, talk to a doctor before you restrict your sleep.\n\nSeek medical help for loud snoring with pauses in breathing, waking gasping, or falling asleep without warning during the day.',
       'disclaimerAccept': 'I understand',
       'tonightSub': 'One window, one lesson, one page of diary.',
       'diarySubShort': 'Two minutes in the morning',
       'awakeTitle': 'Awake now',
       'awakeSubShort': 'What to do at 3 a.m.',
       'awakeSub': 'The protocol for a night that has gone wrong, step by step',
-      'awakeLead': 'You are awake. Nothing has gone wrong, and there is a way through the next hour.',
+      'awakeLead': 'Seven steps. Read one line, do it, then read the next.',
       'awakeRedFlag': 'If you snore loudly with pauses in breathing, wake gasping, or fall asleep without warning during the day, tell a doctor. That is not insomnia, and this page will not fix it.',
       'awakeDone': 'Back to tonight',
       'caffeineTitle': 'Caffeine cutoff',
@@ -297,6 +297,10 @@ class Strings {
       'reviewNote': 'The review moves the window by fifteen minutes at a time, and never on fewer than five nights. One change a week is the whole method.',
       'intakeSeeWindow': 'See my window',
       'disclaimerFootnote': 'This note stays in Settings, under About, so you can read it again at any time.',
+      'reviewTargetBand': 'Target 85 to 90%',
+      'progressChartNote': 'Each bar is one night in bed. The lit part is the sleep inside it.',
+      'windSubShort': 'Forty-five minutes before the window',
+      'thoughtSubShort': 'For the sentence at 3 a.m.',
       // plural rows
       'nights_one': '{n} night',
       'nights_other': '{n} nights',
@@ -498,8 +502,8 @@ class Strings {
       'awakeTitle': 'مستيقظ الآن',
       'awakeSubShort': 'ماذا تفعل في الثالثة فجرًا',
       'awakeSub': 'خطة الليلة التي ساءت، خطوة بخطوة',
-      'awakeLead': 'أنت مستيقظ. لم يحدث شيء خطأ، وهناك طريق خلال الساعة القادمة.',
-      'awakeRedFlag': 'إن كنت تشخر بشدة مع توقفات في التنفس، أو تستيقظ بلهاث، أو تنام في النهار دون إنذار، فأخبر طبيبًا. هذا ليس أرقًا، وهذه الصفحة لن تصلحه.',
+      'awakeLead': 'سبع خطوات. اقرأ سطرًا، وافعل ما فيه، ثم اقرأ التالي.',
+      'awakeRedFlag': 'إن كنت تشخر بشدة مع توقفات في التنفس، أو تستيقظ بلهاث، أو تنام في النهار دون إنذار، فأخبر طبيبًا. هذا ليس أرقًا، وهذه الصفحة لن تعالجه.',
       'awakeDone': 'رجوع إلى الليلة',
       'caffeineTitle': 'حد الكافيين',
       'caffeineSub': 'اعرف ما يتبقى في جسمك عند النوم',
@@ -531,6 +535,10 @@ class Strings {
       'reviewNote': 'تحرّك المراجعة النافذة خمس عشرة دقيقة في المرة، ولا تحرّكها أبدًا على أقل من خمس ليالٍ. تغيير واحد في الأسبوع هو المنهج كله.',
       'intakeSeeWindow': 'اعرض نافذتي',
       'disclaimerFootnote': 'تبقى هذه الملاحظة في الإعدادات، تحت «عن التطبيق»، لتقرأها متى شئت.',
+      'reviewTargetBand': 'الهدف من 85 إلى 90 بالمئة',
+      'progressChartNote': 'كل عمود ليلة في السرير، والجزء المضيء هو النوم داخلها.',
+      'windSubShort': 'خمس وأربعون دقيقة قبل النافذة',
+      'thoughtSubShort': 'للجملة التي تأتي في الثالثة فجرًا',
       'nights_one': 'ليلة واحدة',
       'nights_other': '{n} ليلة',
       'nights_zero': 'لا ليالٍ',

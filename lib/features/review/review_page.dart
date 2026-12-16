@@ -52,7 +52,7 @@ class ReviewPage extends ConsumerWidget {
                     label: context.tr('effSub', {'n': '${review.nights}'}),
                   ),
                   const SizedBox(height: 6),
-                  Text(context.tr('reviewTarget'),
+                  Text(context.tr('reviewTargetBand'),
                       style: theme.textTheme.bodySmall),
                 ],
               ),

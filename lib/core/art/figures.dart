@@ -245,17 +245,20 @@ class _GaugePainter extends CustomPainter {
           ..strokeCap = StrokeCap.round,
       );
     }
-    // the two guide lines
+    // the two guide lines, drawn inside the track so they never read as a
+    // second cap on the arc
     for (final v in [0.85, 0.90]) {
       final a = math.pi + math.pi * v;
-      final from = centre + Offset(math.cos(a), math.sin(a)) * (radius - stroke);
-      final to = centre + Offset(math.cos(a), math.sin(a)) * (radius + stroke * 0.6);
+      final from = centre +
+          Offset(math.cos(a), math.sin(a)) * (radius - stroke * 0.55);
+      final to =
+          centre + Offset(math.cos(a), math.sin(a)) * (radius + stroke * 0.45);
       canvas.drawLine(
         from,
         to,
         Paint()
-          ..color = p.muted.withValues(alpha: 0.45)
-          ..strokeWidth = 1.5,
+          ..color = p.surface.withValues(alpha: 0.55)
+          ..strokeWidth = 2,
       );
     }
   }
@@ -290,46 +293,44 @@ class _NightPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
     if (nights.isEmpty) return;
-    const padX = 6.0;
-    final bottom = s.height * 0.92;
-    final top = s.height * 0.10;
+    const padX = 8.0;
+    final bottom = s.height * 0.94;
+    final top = s.height * 0.08;
+    final full = bottom - top;
     final n = nights.length;
     final slot = (s.width - padX * 2) / n;
-    final barW = math.max(3.0, slot * 0.56);
+    final barW = math.max(4.0, slot * 0.52);
 
-    // the 85% line
-    final lineY = bottom - (bottom - top) * 0.85;
-    final dash = Paint()
-      ..color = p.muted.withValues(alpha: 0.35)
-      ..strokeWidth = 1;
-    var x = padX;
-    while (x < s.width - padX) {
-      canvas.drawLine(Offset(x, lineY), Offset(x + 6, lineY), dash);
-      x += 11;
+    // The tallest night sets the scale, so the bars compare nights to each
+    // other: the whole bar is time in bed, the lit part is time asleep.
+    var maxTib = 1;
+    for (final night in nights) {
+      if (night.timeInBed > maxTib) maxTib = night.timeInBed;
     }
 
     for (var i = 0; i < n; i++) {
       final night = nights[i];
       final cx = padX + slot * (i + 0.5);
-      final asleepFraction = night.timeInBed == 0
-          ? 0.0
-          : (night.timeAsleep / night.timeInBed).clamp(0.0, 1.0);
-      final full = bottom - top;
-      final asleepTop = bottom - full * asleepFraction;
-      // time awake, above the sleep
+      final bedHeight = full * (night.timeInBed / maxTib);
+      final asleepHeight = full * (night.timeAsleep / maxTib);
+      final radius = Radius.circular(barW / 2);
+
+      // the whole night in bed
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromLTRB(cx - barW / 2, top + full * 0.04, cx + barW / 2, asleepTop),
-          Radius.circular(barW / 2),
+          Rect.fromLTRB(cx - barW / 2, bottom - bedHeight, cx + barW / 2, bottom),
+          radius,
         ),
-        Paint()..color = p.dawn.withValues(alpha: 0.35),
+        Paint()..color = p.artShape.withValues(alpha: 0.55),
       );
+      // the part that was sleep
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromLTRB(cx - barW / 2, asleepTop, cx + barW / 2, bottom),
-          Radius.circular(barW / 2),
+          Rect.fromLTRB(
+              cx - barW / 2, bottom - asleepHeight, cx + barW / 2, bottom),
+          radius,
         ),
-        Paint()..color = night.efficiency >= 85 ? p.lamp : p.artShape,
+        Paint()..color = night.efficiency >= 85 ? p.lamp : p.dawn,
       );
     }
   }

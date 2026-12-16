@@ -1,7 +1,7 @@
 import '../art/scene_art.dart';
 import 'lessons.dart';
 
-/// The second half of the programme: nine more lessons written after the first
+/// The second half of the program: nine more lessons written after the first
 /// twenty-one, so the course is a month of reading rather than three weeks, and
 /// so the hard parts (the first week of restriction, a 4 a.m. waking, travel)
 /// each get their own lesson instead of a paragraph.
@@ -43,7 +43,7 @@ const List<Lesson> lessonsExtra = [
     titleEn: 'The 4 a.m. waking, step by step',
     titleAr: 'الاستيقاظ في الرابعة، خطوة بخطوة',
     bodyEn:
-        'Waking at four is not a failure of the night, it is the end of a sleep cycle, and cycles get lighter towards morning. What turns it into an hour of misery is the reaction: checking the clock, counting the hours left, and starting the day inside your head.\n\nHere is the sequence that works. Do not look at the time. If you are awake and uncomfortable, get up. Sit somewhere dim with something dull. When your eyelids are heavy, go back. If the clock says it is within thirty minutes of your wake time, get up for the day instead, because a broken half hour in bed costs more than it gives.\n\nIf this happens most nights, the fix is usually the window, not the four o\'clock hour itself.',
+        'Waking at four is not a failure of the night, it is the end of a sleep cycle, and cycles get lighter toward morning. What turns it into an hour of misery is the reaction: checking the clock, counting the hours left, and starting the day inside your head.\n\nHere is the sequence that works. Do not look at the time. If you are awake and uncomfortable, get up. Sit somewhere dim with something dull. When your eyelids are heavy, go back. If the clock says it is within thirty minutes of your wake time, get up for the day instead, because a broken half hour in bed costs more than it gives.\n\nIf this happens most nights, the fix is usually the window, not the four o\'clock hour itself.',
     bodyAr:
         'الاستيقاظ في الرابعة ليس فشلًا لليلتك، بل نهاية دورة نوم، والدورات تخف نحو الصباح. وما يحوّله إلى ساعة عذاب هو رد الفعل: النظر إلى الساعة، وعدّ الساعات الباقية، وبدء اليوم داخل رأسك.\n\nهذا هو التسلسل الذي يعمل. لا تنظر إلى الوقت. إن كنت مستيقظًا ومتضايقًا فانهض. اجلس في مكان خافت مع شيء ممل. وحين تثقل جفونك ارجع. وإن كانت الساعة على أقل من ثلاثين دقيقة من وقت استيقاظك فانهض لليوم، لأن نصف ساعة مقطعة في السرير تكلّف أكثر مما تعطي.\n\nوإن تكرر ذلك معظم الليالي، فالعلاج عادة في النافذة لا في ساعة الرابعة نفسها.',
     actionEn:
@@ -58,7 +58,7 @@ const List<Lesson> lessonsExtra = [
     titleEn: 'The first week of the window is meant to be hard',
     titleAr: 'الأسبوع الأول من النافذة مقصود أن يكون صعبًا',
     bodyEn:
-        'Shortening the window builds sleep pressure, and the first week is where you feel it: sleepier in the afternoon, a headache on day two or three, and a strong urge to go to bed early. That urge is the thing the programme is using, so giving in to it undoes the week.\n\nWhat is actually happening is that you are borrowing a little sleep debt to make sleep arrive faster and stay longer. The debt is small, it is deliberate, and it is paid back by the efficiency numbers, not by an early night.\n\nWhat is not normal, and means you stop and ask: falling asleep while driving, or during a conversation, or a mood that drops sharply. Those are reasons to pause the window, not to push through.',
+        'Shortening the window builds sleep pressure, and the first week is where you feel it: sleepier in the afternoon, a headache on day two or three, and a strong urge to go to bed early. That urge is the thing the program is using, so giving in to it undoes the week.\n\nWhat is actually happening is that you are borrowing a little sleep debt to make sleep arrive faster and stay longer. The debt is small, it is deliberate, and it is paid back by the efficiency numbers, not by an early night.\n\nWhat is not normal, and means you stop and ask: falling asleep while driving, or during a conversation, or a mood that drops sharply. Those are reasons to pause the window, not to push through.',
     bodyAr:
         'تضييق النافذة يبني ضغط النوم، والأسبوع الأول هو حيث تشعر به: نعاس في العصر، وصداع في اليوم الثاني أو الثالث، ورغبة قوية في النوم مبكرًا. تلك الرغبة هي ما يستخدمه البرنامج، والاستسلام لها يلغي الأسبوع.\n\nما يحدث فعلًا أنك تقترض قليلًا من دين النوم ليأتي النوم أسرع ويبقى أطول. الدين صغير ومقصود، ويُسدَّد بأرقام الكفاءة لا بليلة مبكرة.\n\nوما ليس طبيعيًا ويستدعي التوقف والسؤال: النوم أثناء القيادة أو أثناء حديث، أو انخفاض حاد في المزاج. هذه أسباب لإيقاف النافذة لا للاستمرار.',
     actionEn:
@@ -112,7 +112,7 @@ const List<Lesson> lessonsExtra = [
     titleEn: 'Travel: the first three nights',
     titleAr: 'السفر: الليالي الثلاث الأولى',
     bodyEn:
-        'A new time zone is a clock problem, and the window is your lever. For short trips of two or three nights, the simplest plan is to keep your home wake time and let the local clock be wrong: you will be awake early and sleepy early, which is inconvenient but harmless.\n\nFor longer trips, move the wake time by an hour a day towards local time, and use light deliberately: morning light at the destination pulls you forward, late light at home pulls you back. Keep the window fixed once you land, even if the first night is poor.\n\nDo not use alcohol to force the first night. It shortens the time to fall asleep and then fragments the second half, which is the worst combination when you are already short of sleep.',
+        'A new time zone is a clock problem, and the window is your lever. For short trips of two or three nights, the simplest plan is to keep your home wake time and let the local clock be wrong: you will be awake early and sleepy early, which is inconvenient but harmless.\n\nFor longer trips, move the wake time by an hour a day toward local time, and use light deliberately: morning light at the destination pulls you forward, late light at home pulls you back. Keep the window fixed once you land, even if the first night is poor.\n\nDo not use alcohol to force the first night. It shortens the time to fall asleep and then fragments the second half, which is the worst combination when you are already short of sleep.',
     bodyAr:
         'المنطقة الزمنية الجديدة مشكلة ساعة، والنافذة هي رافعتك. في الرحلات القصيرة، ليلتين أو ثلاث، أبسط خطة أن تحفظ وقت استيقاظك البيتي وتدع الساعة المحلية تكون خاطئة: ستستيقظ مبكرًا وتنام مبكرًا، وهذا غير مريح لكنه غير ضار.\n\nوفي الرحلات الأطول، حرّك وقت الاستيقاظ ساعة كل يوم نحو الوقت المحلي، واستخدم الضوء بوعي: ضوء الصباح في الوجهة يقدّمك، والضوء المتأخر في بلدك يؤخرك. واحفظ النافذة ثابتة بعد الوصول، حتى لو كانت الليلة الأولى سيئة.\n\nولا تستخدم الكحول لفرض الليلة الأولى. إنه يقصّر وقت الدخول في النوم ثم يقطّع نصفه الثاني، وهي أسوأ تركيبة وأنت أصلًا قليل النوم.',
     actionEn: 'Before you fly: set the wake time for the first three mornings and put the window in the calendar.',

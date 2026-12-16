@@ -26,7 +26,7 @@ class SleepFact {
 
 const List<SleepFact> factsCore = [
   SleepFact(
-      'Cognitive behavioural therapy for insomnia (CBT-I) is recommended as the first-line treatment for chronic insomnia in adults in clinical guidelines, ahead of sleeping tablets.',
+      'Cognitive behavioral therapy for insomnia (CBT-I) is recommended as the first-line treatment for chronic insomnia in adults in clinical guidelines, ahead of sleeping tablets.',
       'العلاج المعرفي السلوكي للأرق (CBT-I) موصى به في الأدلة الإكلينيكية كخط علاج أول للأرق المزمن عند البالغين، قبل الحبوب المنومة.',
       kind: FactKind.science),
   SleepFact(
@@ -82,7 +82,7 @@ const List<SleepFact> factsCore = [
       'ضوء الصباح، ويفضل في الخارج خلال ساعة من الاستيقاظ، أقوى أداة مجانية لتقديم ساعة الجسم.',
       kind: FactKind.day),
   SleepFact(
-      'One bad night does not undo a programme. Recovery sleep comes quickly when the wake time stays fixed.',
+      'One bad night does not undo a program. Recovery sleep comes quickly when the wake time stays fixed.',
       'ليلة سيئة واحدة لا تلغي البرنامج. نوم التعافي يأتي سريعًا حين يبقى وقت الاستيقاظ ثابتًا.',
       kind: FactKind.mind),
   SleepFact(
@@ -118,7 +118,7 @@ const List<SleepFact> factsCore = [
       'البقاء مستيقظًا في السرير ساعات يعلّم السرير أن معناه اليقظة. وهذا التعلّم هو ما تلغيه قاعدة النهوض.',
       kind: FactKind.habit),
   SleepFact(
-      'Waking at three or four in the morning is common in insomnia because sleep cycles get lighter towards morning, not because something is wrong with that hour.',
+      'Waking at three or four in the morning is common in insomnia because sleep cycles get lighter toward morning, not because something is wrong with that hour.',
       'الاستيقاظ في الثالثة أو الرابعة فجرًا شائع في الأرق لأن دورات النوم تخف نحو الصباح، لا لأن خللًا في تلك الساعة.',
       kind: FactKind.science),
   SleepFact(

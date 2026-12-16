@@ -1,14 +1,21 @@
 # Sleep Reset: Insomnia Coach
 
-A self-guided CBT-I programme for chronic insomnia. Flutter, Riverpod,
+A self-guided CBT-I program for chronic insomnia. Flutter, Riverpod,
 GoRouter, English and Arabic (RTL, Latin digits in both).
 
 ## What it does
 - Sleep window built from the sleep a person actually gets (`lib/core/models/sleep.dart`).
 - Two-minute diary, one row per night, stored on the device.
 - Weekly review: 85/90 sleep-efficiency rule, fifteen-minute change, with the reason.
-- 21 lessons in five stages (`lib/core/data/lessons.dart`), 20 sleep facts
-  (`lib/core/data/facts.dart`), a wind-down builder and a thought record.
+- 60 lessons in six stages (`lib/core/data/lessons*.dart`): how sleep works,
+  taking the bed back, the sleep window, the 3 a.m. mind, the day around the
+  night, and keeping it.
+- 85 sleep facts with six kinds and filters (`lib/core/data/facts*.dart`), 21
+  wind-down steps, a thought record with a library of night sentences, an
+  "Awake now" protocol for a night that has already gone wrong, and a caffeine
+  cutoff calculator.
+- One drawn style for every screen (`lib/core/art/scene_art.dart`, 38 scenes)
+  and live figures in the same hand (`lib/core/art/figures.dart`).
 
 ## Run it
 ```
@@ -28,12 +35,15 @@ flutter run
    paid lessons stay locked). Products: `pro_lifetime`, `pro_lifetime_discount`,
    entitlement `pro`.
 3. **Signing secrets** are the owner's to upload; this repo has none.
-4. **`flutter analyze` / `flutter test` have not been run here**: this
-   environment has no Flutter SDK. The Dart parses clean (checked with
-   `dart format`), and `test/sleep_math_test.dart` covers the maths, but the
-   build has not been executed.
+4. **Checks that do run**: `dart analyze` is clean and `flutter test` passes.
+   `test/capture_screens_test.dart` renders every screen in both languages with
+   the real fonts and writes the store screenshots, `test/strings_test.dart`
+   fails on any string key that is used but missing, and `test/counts_test.dart`
+   keeps the copy honest about the lesson count.
 
-## Store art
-`python3 store/make_art.py` writes every frame in both locales, using the
-approved template in `store/artkit.py`. Copy and keywords: `store/listing.md`.
-Research numbers: `docs/store/research.md`.
+## Store art and icons
+`python3 store/make_art.py` writes every frame in both locales (12 per
+language), using the template in `store/artkit.py`. `python3 store/make_icon.py`
+draws the launcher icons for Android and iOS and the store icon, all from the
+app palette. Copy and keywords: `store/listing.md`. Research numbers:
+`docs/store/research.md`.

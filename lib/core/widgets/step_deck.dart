@@ -70,14 +70,17 @@ class _StepDeckState extends State<StepDeck> {
               style: theme.textTheme.labelMedium?.copyWith(color: p.lamp),
             ),
             const Spacer(),
-            // One dot per step: a tired reader can see how much is left.
+            // One dot per step: a tired reader can see how much is left. The
+            // row runs with the script, so in Arabic step one is on the right.
             Row(
+              textDirection:
+                  ar ? TextDirection.rtl : TextDirection.ltr,
               children: [
                 for (var i = 0; i < total && i < 10; i++)
                   Container(
                     width: i == _index ? 16 : 6,
                     height: 6,
-                    margin: const EdgeInsets.only(left: 4),
+                    margin: EdgeInsets.only(left: ar ? 0 : 4, right: ar ? 4 : 0),
                     decoration: BoxDecoration(
                       color: i == _index
                           ? p.lamp
