@@ -483,7 +483,7 @@ def main():
         save(K.search_img(3840, 2560, STORE, lang,
                           tagline, f"{COUNTS['n']} CBT-I lessons · diary · weekly review"
                           if lang == "en" else
-                          "21 درسًا · مفكرة · مراجعة أسبوعية",
+                          f"{COUNTS['n']} درسًا · مفكرة · مراجعة أسبوعية",
                           brand, shots),
              f"{ROOT}/fastlane/screenshots/{loc}/designed/search-3840x2560.png")
         save(K.feature_img(1024, 500, STORE, lang,
