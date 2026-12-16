@@ -153,19 +153,19 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   List<Widget> _welcome(ThemeData theme, bool ar) => [
-        const SceneArt(scene: Scene.moonrise, height: 230),
-        const SizedBox(height: 22),
+        const SceneArt(scene: Scene.moonrise, height: 172),
+        const SizedBox(height: 16),
         Text(
           context.tr('welcomeTitle'),
           style: AppTheme.display(34, arabic: ar, height: 1.1),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         Text(context.tr('welcomeSub', copyCounts),
-            style: theme.textTheme.bodyLarge),
-        const SizedBox(height: 24),
+            style: theme.textTheme.bodyMedium),
+        const SizedBox(height: 16),
         for (final k in const ['welcomeB1', 'welcomeB2', 'welcomeB3'])
           Padding(
-            padding: const EdgeInsets.only(bottom: 18),
+            padding: const EdgeInsets.only(bottom: 12),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
