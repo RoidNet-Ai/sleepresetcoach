@@ -5,7 +5,7 @@ It is not a meditation library and it is not a sleep tracker. It does the three 
 ✅ A sleep window built from the sleep you really get, not the sleep you wish for. You enter four answers once; the app works out a fixed bedtime and wake time.
 ✅ A two-minute morning diary: bedtime, getting-up time, minutes to fall asleep, minutes awake, and how it felt. That is the whole input.
 ✅ A weekly review that reads your last seven nights and moves the window fifteen minutes in one direction, with the reason in plain words: 85% sleep efficiency or below and the window comes in, 90% or above and it goes out.
-✅ 30 lessons in five stages: how sleep works, taking the bed back (stimulus control), the sleep window (restriction and efficiency), the 3 a.m. mind (worry time, thought records, letting go of effort), and keeping it (travel, setbacks, tapering, when to see a doctor).
+✅ 60 lessons in five stages: how sleep works, taking the bed back (stimulus control), the sleep window (restriction and efficiency), the 3 a.m. mind (worry time, thought records, letting go of effort), and keeping it (travel, setbacks, tapering, when to see a doctor).
 ✅ Facts about sleep you can check: caffeine half-life, what a sleep cycle is, why watching the clock makes a waking longer.
 
 Everything stays on your phone. No account, no sign-in, no email, and no copy of your diary on a server. The app works offline.

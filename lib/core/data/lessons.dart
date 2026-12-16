@@ -1,12 +1,18 @@
+import '../art/scene_art.dart';
+import 'lessons_deep.dart';
+import 'lessons_deep2.dart';
 import 'lessons_extra.dart';
 
-/// The programme: 21 lessons in five stages, written for someone whose sleep
+/// The programme: sixty lessons in six stages, written for someone whose sleep
 /// has been broken for months. Each lesson says one thing to understand and
 /// one thing to do tonight, because understanding alone does not change sleep.
+/// Every lesson carries its own drawing, so a lesson is something you look at
+/// as well as read.
 class Lesson {
   const Lesson({
     required this.index,
     required this.stage,
+    required this.scene,
     required this.titleEn,
     required this.titleAr,
     required this.bodyEn,
@@ -15,8 +21,9 @@ class Lesson {
     required this.actionAr,
   });
 
-  final int index; // 1-based
-  final int stage; // 1..5
+  final int index; // 1-based, assigned by the programme order below
+  final int stage; // 1..6
+  final Scene scene;
   final String titleEn;
   final String titleAr;
   final String bodyEn;
@@ -27,14 +34,30 @@ class Lesson {
   String title(bool ar) => ar ? titleAr : titleEn;
   String body(bool ar) => ar ? bodyAr : bodyEn;
   String action(bool ar) => ar ? actionAr : actionEn;
-}
 
-const int lessonCount = 30;
+  /// The lesson's paragraphs, one per screen.
+  List<String> steps(bool ar) =>
+      body(ar).split('\n\n').where((s) => s.trim().isNotEmpty).toList();
+
+  /// The same lesson, renumbered for its place in the programme.
+  Lesson at(int number) => Lesson(
+        index: number,
+        stage: stage,
+        scene: scene,
+        titleEn: titleEn,
+        titleAr: titleAr,
+        bodyEn: bodyEn,
+        bodyAr: bodyAr,
+        actionEn: actionEn,
+        actionAr: actionAr,
+      );
+}
 
 const List<Lesson> lessonsCore = [
   Lesson(
     index: 1,
     stage: 1,
+    scene: Scene.storm,
     titleEn: 'Why sleep breaks',
     titleAr: 'لماذا ينكسر النوم',
     bodyEn:
@@ -49,6 +72,7 @@ const List<Lesson> lessonsCore = [
   Lesson(
     index: 2,
     stage: 1,
+    scene: Scene.twoClocks,
     titleEn: 'Sleep pressure and the body clock',
     titleAr: 'ضغط النوم وساعة الجسم',
     bodyEn:
@@ -63,6 +87,7 @@ const List<Lesson> lessonsCore = [
   Lesson(
     index: 3,
     stage: 1,
+    scene: Scene.hypnogram,
     titleEn: 'What a normal night looks like',
     titleAr: 'كيف تبدو الليلة الطبيعية',
     bodyEn:
@@ -77,6 +102,7 @@ const List<Lesson> lessonsCore = [
   Lesson(
     index: 4,
     stage: 1,
+    scene: Scene.cycles,
     titleEn: 'What keeps it going',
     titleAr: 'ما يُبقي المشكلة مستمرة',
     bodyEn:
@@ -91,6 +117,7 @@ const List<Lesson> lessonsCore = [
   Lesson(
     index: 5,
     stage: 2,
+    scene: Scene.bed,
     titleEn: 'The bed is for sleeping',
     titleAr: 'السرير للنوم',
     bodyEn:
@@ -105,6 +132,7 @@ const List<Lesson> lessonsCore = [
   Lesson(
     index: 6,
     stage: 2,
+    scene: Scene.clockThree,
     titleEn: 'The twenty-minute rule',
     titleAr: 'قاعدة العشرين دقيقة',
     bodyEn:
@@ -119,6 +147,7 @@ const List<Lesson> lessonsCore = [
   Lesson(
     index: 7,
     stage: 2,
+    scene: Scene.alarm,
     titleEn: 'One wake time, every day',
     titleAr: 'وقت استيقاظ واحد كل يوم',
     bodyEn:
@@ -133,6 +162,7 @@ const List<Lesson> lessonsCore = [
   Lesson(
     index: 8,
     stage: 2,
+    scene: Scene.phone,
     titleEn: 'Stop watching the clock',
     titleAr: 'توقف عن مراقبة الساعة',
     bodyEn:
@@ -147,6 +177,7 @@ const List<Lesson> lessonsCore = [
   Lesson(
     index: 9,
     stage: 3,
+    scene: Scene.windowNight,
     titleEn: 'Your sleep window',
     titleAr: 'نافذة نومك',
     bodyEn:
@@ -161,6 +192,7 @@ const List<Lesson> lessonsCore = [
   Lesson(
     index: 10,
     stage: 3,
+    scene: Scene.gauge,
     titleEn: 'Sleep efficiency',
     titleAr: 'كفاءة النوم',
     bodyEn:
@@ -175,6 +207,7 @@ const List<Lesson> lessonsCore = [
   Lesson(
     index: 11,
     stage: 3,
+    scene: Scene.stairs,
     titleEn: 'The first week is hard',
     titleAr: 'الأسبوع الأول صعب',
     bodyEn:
@@ -189,6 +222,7 @@ const List<Lesson> lessonsCore = [
   Lesson(
     index: 12,
     stage: 3,
+    scene: Scene.map,
     titleEn: 'When the window moves',
     titleAr: 'متى تتحرك النافذة',
     bodyEn:
@@ -203,6 +237,7 @@ const List<Lesson> lessonsCore = [
   Lesson(
     index: 13,
     stage: 4,
+    scene: Scene.worryLoop,
     titleEn: 'The thought at three in the morning',
     titleAr: 'الفكرة في الثالثة فجرًا',
     bodyEn:
@@ -217,6 +252,7 @@ const List<Lesson> lessonsCore = [
   Lesson(
     index: 14,
     stage: 4,
+    scene: Scene.calendar,
     titleEn: 'Give worry an appointment',
     titleAr: 'أعطِ القلق موعدًا',
     bodyEn:
@@ -231,6 +267,7 @@ const List<Lesson> lessonsCore = [
   Lesson(
     index: 15,
     stage: 4,
+    scene: Scene.breath,
     titleEn: 'Trying hard is the problem',
     titleAr: 'المحاولة القوية هي المشكلة',
     bodyEn:
@@ -245,6 +282,7 @@ const List<Lesson> lessonsCore = [
   Lesson(
     index: 16,
     stage: 4,
+    scene: Scene.letter,
     titleEn: 'When the mind starts working at night',
     titleAr: 'حين يبدأ العقل بالعمل ليلًا',
     bodyEn:
@@ -258,7 +296,8 @@ const List<Lesson> lessonsCore = [
   ),
   Lesson(
     index: 17,
-    stage: 4,
+    stage: 5,
+    scene: Scene.windDown,
     titleEn: 'Light, caffeine, alcohol, wind-down',
     titleAr: 'الضوء والكافيين والكحول والتهيئة',
     bodyEn:
@@ -272,7 +311,8 @@ const List<Lesson> lessonsCore = [
   ),
   Lesson(
     index: 18,
-    stage: 5,
+    stage: 6,
+    scene: Scene.dusk,
     titleEn: 'Travel, shifts, and one bad night',
     titleAr: 'السفر والورديات وليلة سيئة',
     bodyEn:
@@ -286,7 +326,8 @@ const List<Lesson> lessonsCore = [
   ),
   Lesson(
     index: 19,
-    stage: 5,
+    stage: 6,
+    scene: Scene.shield,
     titleEn: 'Setbacks are data',
     titleAr: 'الانتكاسات بيانات',
     bodyEn:
@@ -300,7 +341,8 @@ const List<Lesson> lessonsCore = [
   ),
   Lesson(
     index: 20,
-    stage: 5,
+    stage: 6,
+    scene: Scene.dawn,
     titleEn: 'Widening the window for good',
     titleAr: 'توسيع النافذة على المدى الطويل',
     bodyEn:
@@ -314,7 +356,8 @@ const List<Lesson> lessonsCore = [
   ),
   Lesson(
     index: 21,
-    stage: 5,
+    stage: 6,
+    scene: Scene.key,
     titleEn: 'When to see a doctor',
     titleAr: 'متى تراجع طبيبًا',
     bodyEn:
@@ -347,9 +390,35 @@ const List<Stage> stages = [
       'Restriction, efficiency, and the weekly review', 'التضييق والكفاءة والمراجعة الأسبوعية'),
   Stage(4, 'The three a.m. mind', 'عقل الثالثة فجرًا',
       'Worry time, thought records, and letting go of effort', 'موعد القلق وسجل الأفكار وترك الجهد'),
-  Stage(5, 'Keeping it', 'الحفاظ عليه',
+  Stage(5, 'The day around the night', 'النهار حول الليل',
+      'Light, caffeine, food, movement, naps, and the evening', 'الضوء والكافيين والطعام والحركة والقيلولة والمساء'),
+  Stage(6, 'Keeping it', 'الحفاظ عليه',
       'Travel, setbacks, tapering, and when to get help', 'السفر والانتكاسات والتخفيف ومتى تطلب المساعدة'),
 ];
 
-/// The whole programme: the first twenty-one, then the nine that go deeper.
-const List<Lesson> lessons = [...lessonsCore, ...lessonsExtra];
+/// The programme in reading order: stage by stage, each stage in the order it
+/// was written, renumbered so the counter on a lesson matches its place.
+final List<Lesson> lessons = _programme();
+
+List<Lesson> _programme() {
+  const all = [
+    ...lessonsCore,
+    ...lessonsExtra,
+    ...lessonsDeep,
+    ...lessonsDeep2,
+  ];
+  final out = <Lesson>[];
+  for (var s = 1; s <= stages.length; s++) {
+    for (final lesson in all.where((l) => l.stage == s)) {
+      out.add(lesson.at(out.length + 1));
+    }
+  }
+  return List<Lesson>.unmodifiable(out);
+}
+
+/// The number of lessons in the programme, read from the programme itself.
+final int lessonCount = lessons.length;
+
+/// Lessons in one stage, in reading order.
+List<Lesson> lessonsInStage(int stage) =>
+    lessons.where((l) => l.stage == stage).toList();

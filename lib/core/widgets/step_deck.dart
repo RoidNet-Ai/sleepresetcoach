@@ -1,25 +1,32 @@
 import 'package:material_ui/material_ui.dart';
 
-/// One step per screen, with a visible line of progress. A lesson becomes a
-/// short series of cards instead of a wall of paragraphs, so a tired person can
-/// finish it without holding their place.
+import '../theme/app_theme.dart';
+
+/// One step per screen, with a picture above it and a visible line of progress.
+/// A lesson becomes a short series of cards instead of a wall of paragraphs, so
+/// a tired person can finish it without holding their place. The picture is the
+/// point: it gives the eye something to rest on before the sentence arrives.
 class StepItem {
-  const StepItem({required this.text, this.label});
+  const StepItem({required this.text, this.label, this.art});
   final String text;
   final String? label;
+
+  /// The drawing for this step. Falls back to the deck's own art.
+  final Widget? art;
 }
 
 class StepDeck extends StatefulWidget {
   const StepDeck({
     super.key,
     required this.steps,
-    required this.stepLabel, // e.g. "Step {a} of {b}" already formatted
+    required this.stepLabel,
     required this.backLabel,
     required this.nextLabel,
     required this.doneLabel,
     this.artFor,
     this.onFinish,
     this.footer,
+    this.onStep,
   });
 
   final List<StepItem> steps;
@@ -30,6 +37,7 @@ class StepDeck extends StatefulWidget {
   final Widget? Function(int index)? artFor;
   final VoidCallback? onFinish;
   final Widget? footer;
+  final void Function(int index)? onStep;
 
   @override
   State<StepDeck> createState() => _StepDeckState();
@@ -38,58 +46,86 @@ class StepDeck extends StatefulWidget {
 class _StepDeckState extends State<StepDeck> {
   int _index = 0;
 
+  void _go(int next) {
+    setState(() => _index = next);
+    widget.onStep?.call(next);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final p = Palette.of(context);
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
     final total = widget.steps.length;
     final step = widget.steps[_index];
     final last = _index == total - 1;
-    final art = widget.artFor?.call(_index);
+    final art = step.art ?? widget.artFor?.call(_index);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          widget.stepLabel(_index + 1, total),
-          style: theme.textTheme.labelLarge
-              ?.copyWith(color: theme.colorScheme.primary),
+        Row(
+          children: [
+            Text(
+              widget.stepLabel(_index + 1, total),
+              style: theme.textTheme.labelMedium?.copyWith(color: p.lamp),
+            ),
+            const Spacer(),
+            // One dot per step: a tired reader can see how much is left.
+            Row(
+              children: [
+                for (var i = 0; i < total && i < 10; i++)
+                  Container(
+                    width: i == _index ? 16 : 6,
+                    height: 6,
+                    margin: const EdgeInsets.only(left: 4),
+                    decoration: BoxDecoration(
+                      color: i == _index
+                          ? p.lamp
+                          : i < _index
+                              ? p.lamp.withValues(alpha: 0.45)
+                              : p.line,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+              ],
+            ),
+          ],
         ),
-        const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(6),
-          child: LinearProgressIndicator(
-            value: (_index + 1) / total,
-            minHeight: 8,
-            backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.15),
-          ),
-        ),
-        const SizedBox(height: 16),
-        if (art != null) ...[art, const SizedBox(height: 14)],
+        const SizedBox(height: 12),
+        if (art != null) ...[art, const SizedBox(height: 18)],
         if (step.label != null) ...[
-          Text(step.label!,
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(color: theme.colorScheme.primary)),
-          const SizedBox(height: 6),
+          Text(
+            step.label!,
+            style: AppTheme.display(
+              20,
+              arabic: ar,
+              color: p.lamp,
+              height: 1.2,
+            ),
+          ),
+          const SizedBox(height: 8),
         ],
         Text(step.text, style: theme.textTheme.bodyLarge),
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
         Row(
           children: [
             if (_index > 0) ...[
               Expanded(
                 child: TextButton(
-                  onPressed: () => setState(() => _index -= 1),
+                  onPressed: () => _go(_index - 1),
                   child: Text(widget.backLabel),
                 ),
               ),
               const SizedBox(width: 12),
             ],
             Expanded(
+              flex: 2,
               child: FilledButton(
                 onPressed: () {
                   if (last) {
                     widget.onFinish?.call();
                   } else {
-                    setState(() => _index += 1);
+                    _go(_index + 1);
                   }
                 },
                 child: Text(last ? widget.doneLabel : widget.nextLabel),

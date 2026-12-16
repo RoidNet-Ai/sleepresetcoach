@@ -21,6 +21,9 @@ import 'features/program/facts_page.dart';
 import 'features/program/program_page.dart';
 import 'features/review/review_page.dart';
 import 'features/settings/settings_page.dart';
+import 'features/awake/awake_page.dart';
+import 'features/tools/caffeine_page.dart';
+import 'features/tools/thoughts_page.dart';
 
 final _router = GoRouter(
   initialLocation: '/home',
@@ -52,6 +55,9 @@ final _router = GoRouter(
     GoRoute(path: '/progress', builder: (_, _) => const ProgressPage()),
     GoRoute(path: '/review', builder: (_, _) => const ReviewPage()),
     GoRoute(path: '/facts', builder: (_, _) => const FactsPage()),
+    GoRoute(path: '/awake', builder: (_, _) => const AwakePage()),
+    GoRoute(path: '/caffeine', builder: (_, _) => const CaffeinePage()),
+    GoRoute(path: '/thoughts', builder: (_, _) => const ThoughtsPage()),
     GoRoute(
       path: '/lesson',
       builder: (_, state) => LessonPage(index: state.extra as int? ?? 1),

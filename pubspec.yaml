@@ -42,6 +42,11 @@ flutter:
     # The Latin face. English draws in this, and it is the fallback for any
     # glyph the Arabic face does not carry. Both are SIL OFL 1.1; the notice
     # beside them says so.
+    # A display face for Latin headings only. Arabic headings stay in Almarai,
+    # so each script keeps a face drawn for it.
+    - family: Fraunces
+      fonts:
+        - asset: assets/fonts/fraunces/Fraunces.ttf
     - family: Noto Sans
       fonts:
         - asset: assets/fonts/noto/NotoSans-Regular.ttf

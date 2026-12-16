@@ -1,3 +1,4 @@
+import '../art/scene_art.dart';
 import 'lessons.dart';
 
 /// The second half of the programme: nine more lessons written after the first
@@ -8,6 +9,7 @@ const List<Lesson> lessonsExtra = [
   Lesson(
     index: 22,
     stage: 1,
+    scene: Scene.moonPhases,
     titleEn: 'When your clock drifts, not your sleep',
     titleAr: 'حين ينزلق ساعتك، لا نومك',
     bodyEn:
@@ -22,6 +24,7 @@ const List<Lesson> lessonsExtra = [
   Lesson(
     index: 23,
     stage: 2,
+    scene: Scene.rest,
     titleEn: 'The bed takes about two weeks to learn',
     titleAr: 'يحتاج السرير نحو أسبوعين ليتعلم',
     bodyEn:
@@ -36,6 +39,7 @@ const List<Lesson> lessonsExtra = [
   Lesson(
     index: 24,
     stage: 2,
+    scene: Scene.curtain,
     titleEn: 'The 4 a.m. waking, step by step',
     titleAr: 'الاستيقاظ في الرابعة، خطوة بخطوة',
     bodyEn:
@@ -50,6 +54,7 @@ const List<Lesson> lessonsExtra = [
   Lesson(
     index: 25,
     stage: 3,
+    scene: Scene.thermometer,
     titleEn: 'The first week of the window is meant to be hard',
     titleAr: 'الأسبوع الأول من النافذة مقصود أن يكون صعبًا',
     bodyEn:
@@ -64,6 +69,7 @@ const List<Lesson> lessonsExtra = [
   Lesson(
     index: 26,
     stage: 3,
+    scene: Scene.nap,
     titleEn: 'Naps take from tonight',
     titleAr: 'القيلولة تأخذ من ليلتك',
     bodyEn:
@@ -76,6 +82,7 @@ const List<Lesson> lessonsExtra = [
   Lesson(
     index: 27,
     stage: 4,
+    scene: Scene.notebook,
     titleEn: 'Worry time, worked through',
     titleAr: 'موعد القلق، مطبَّقًا',
     bodyEn:
@@ -88,6 +95,7 @@ const List<Lesson> lessonsExtra = [
   Lesson(
     index: 28,
     stage: 4,
+    scene: Scene.letter,
     titleEn: 'A thought record, start to finish',
     titleAr: 'سجل أفكار كامل من أوله إلى آخره',
     bodyEn:
@@ -99,7 +107,8 @@ const List<Lesson> lessonsExtra = [
   ),
   Lesson(
     index: 29,
-    stage: 5,
+    stage: 6,
+    scene: Scene.sunrise,
     titleEn: 'Travel: the first three nights',
     titleAr: 'السفر: الليالي الثلاث الأولى',
     bodyEn:
@@ -111,7 +120,8 @@ const List<Lesson> lessonsExtra = [
   ),
   Lesson(
     index: 30,
-    stage: 5,
+    stage: 6,
+    scene: Scene.walk,
     titleEn: 'Coming off the plan',
     titleAr: 'الخروج من الخطة',
     bodyEn:

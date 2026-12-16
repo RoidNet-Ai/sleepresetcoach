@@ -31,7 +31,7 @@ const double _height = 2290;
 
 /// A used app, so the screens show real content instead of empty states.
 String _seed() => jsonEncode({
-      'themeCode': 'system',
+      'themeCode': 'dark',
       'localeCode': 'system',
       'onboarded': true,
       'disclaimerAccepted': true,
@@ -67,6 +67,8 @@ Future<void> _loadIconFont() async {
 
 Future<void> _loadFonts() async {
   const families = {
+    // The display face is variable, so one file carries every weight.
+    'Fraunces': ['assets/fonts/fraunces/Fraunces.ttf'],
     'Noto Sans': [
       'assets/fonts/noto/NotoSans-Regular.ttf',
       'assets/fonts/noto/NotoSans-Bold.ttf',
@@ -105,7 +107,7 @@ Future<void> _capture(
         key: key,
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.build(Brightness.light, arabic: arabic),
+          theme: AppTheme.build(Brightness.dark, arabic: arabic),
           locale: Locale(arabic ? 'ar' : 'en'),
           supportedLocales: const [Locale('en'), Locale('ar')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,

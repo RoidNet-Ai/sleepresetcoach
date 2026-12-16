@@ -1,315 +1,360 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:in_app_review/in_app_review.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/config/app_config.dart';
+import '../../core/art/scene_art.dart';
+import '../../core/billing/billing.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/models/sleep.dart';
 import '../../core/state/app_state.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/widgets/roidnet_settings_section.dart';
 
+/// Settings, in the order people change them: language, appearance, the window,
+/// then the app itself.
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
 
-  Future<void> _openUrl(String url) async {
-    final uri = Uri.parse(url);
-    try {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {
-      // No handler available; ignore.
-    }
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(sleepProvider);
     final theme = Theme.of(context);
+    final p = Palette.of(context);
+    final state = ref.watch(sleepProvider);
+    final pro = ref.watch(billingProvider).pro;
+
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('settingsTitle'))),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
-          Card(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.brightness_6_outlined),
-                  title: Text(context.tr('settingsTheme')),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+          const SceneArt(scene: Scene.lamp, height: 132),
+          const SizedBox(height: 16),
+          if (!pro)
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => context.push('/paywall'),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
                   child: Row(
                     children: [
-                      for (final (value, key) in const [
-                        ('system', 'themeSystem'),
-                        ('light', 'themeLight'),
-                        ('dark', 'themeDark'),
-                      ]) ...[
-                        Expanded(
-                          child: ChoiceChip(
-                            label: SizedBox(
-                              width: double.infinity,
-                              child: Text(
-                                context.tr(key),
-                                maxLines: 1,
-                                softWrap: false,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                    fontSize: 15, fontWeight: FontWeight.w700),
-                              ),
-                            ),
-                            selected: state.themeCode == value,
-                            showCheckmark: false,
-                            onSelected: (_) => ref
-                                .read(sleepProvider.notifier)
-                                .setTheme(value),
-                          ),
+                      SceneMark(scene: Scene.key, size: 44),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(context.tr('paywallTitle'),
+                                style: theme.textTheme.titleSmall),
+                            const SizedBox(height: 2),
+                            Text(context.tr('paywallSub'),
+                                style: theme.textTheme.bodySmall),
+                          ],
                         ),
-                        if (value != 'dark') const SizedBox(width: 8),
-                      ],
+                      ),
+                      Icon(Icons.chevron_right_rounded, color: p.muted),
                     ],
                   ),
                 ),
-                ListTile(
-                  leading: const Icon(Icons.language),
-                  title: Text(context.tr('settingsLanguage')),
-                  subtitle: DropdownButton<String>(
-                    value: state.localeCode,
-                    isExpanded: true,
-                    underline: const SizedBox.shrink(),
-                    items: [
-                      DropdownMenuItem(
-                          value: 'system',
-                          child: Text(context.tr('langSystem'))),
-                      const DropdownMenuItem(
-                          value: 'en', child: Text('English')),
-                      const DropdownMenuItem(
-                          value: 'ar', child: Text('العربية')),
-                    ],
-                    onChanged: (v) {
-                      if (v != null) {
-                        ref.read(sleepProvider.notifier).setLocale(v);
-                      }
-                    },
-                  ),
+              ),
+            ),
+          const SizedBox(height: 14),
+          _Section(
+            title: context.tr('settingsLanguage'),
+            child: Column(
+              children: [
+                _Choice(
+                  label: context.tr('langSystem'),
+                  selected: state.localeCode == 'system',
+                  onTap: () => ref
+                      .read(sleepProvider.notifier)
+                      .setLocale('system'),
+                ),
+                _Choice(
+                  label: 'English',
+                  selected: state.localeCode == 'en',
+                  onTap: () =>
+                      ref.read(sleepProvider.notifier).setLocale('en'),
+                ),
+                _Choice(
+                  label: 'العربية',
+                  selected: state.localeCode == 'ar',
+                  onTap: () =>
+                      ref.read(sleepProvider.notifier).setLocale('ar'),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 12),
-          Card(
+          const SizedBox(height: 14),
+          _Section(
+            title: context.tr('settingsTheme'),
+            child: Column(
+              children: [
+                _Choice(
+                  label: context.tr('themeSystem'),
+                  selected: state.themeCode == 'system',
+                  onTap: () =>
+                      ref.read(sleepProvider.notifier).setTheme('system'),
+                ),
+                _Choice(
+                  label: context.tr('themeLight'),
+                  selected: state.themeCode == 'light',
+                  onTap: () =>
+                      ref.read(sleepProvider.notifier).setTheme('light'),
+                ),
+                _Choice(
+                  label: context.tr('themeDark'),
+                  selected: state.themeCode == 'dark',
+                  onTap: () =>
+                      ref.read(sleepProvider.notifier).setTheme('dark'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          _Section(
+            title: context.tr('windowTitle'),
             child: Column(
               children: [
                 ListTile(
-                  leading: const Icon(Icons.bedtime_outlined),
-                  title: Text(context.tr('changeWindow')),
-                  subtitle: Text(
-                    '${context.d(state.bedtimeClock)} - '
-                    '${context.d(state.wakeAnchor)} · '
-                    '${context.duration(state.windowMinutes)}',
-                    style: theme.textTheme.bodyMedium,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(context.tr('wakeAt'),
+                      style: theme.textTheme.bodyLarge),
+                  trailing: Text(
+                    context.d(state.wakeAnchor),
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(color: p.lamp),
                   ),
-                  onTap: () => _editWindow(context, ref),
+                  onTap: () => _pickWake(context, ref, state.wakeAnchor),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.event_note_outlined),
-                  title: Text(context.tr('nightsLogged')),
-                  trailing: Text(context.d('${state.nights.length}')),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.menu_book_outlined),
-                  title: Text(context.tr('lessonsDone')),
-                  trailing: Text(context.d('${state.readLessons.length}')),
-                ),
-                Builder(
-                  builder: (tileContext) => ListTile(
-                    leading: const Icon(Icons.share_outlined),
-                    title: Text(context.tr('share')),
-                    onTap: () {
-                      final box =
-                          tileContext.findRenderObject() as RenderBox?;
-                      SharePlus.instance.share(ShareParams(
-                        text: AppConfig.playStoreUrl,
-                        sharePositionOrigin: box != null
-                            ? box.localToGlobal(Offset.zero) & box.size
-                            : null,
-                      ));
-                    },
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(context.tr('changeWindow'),
+                      style: theme.textTheme.bodyLarge),
+                  subtitle: Text(context.tr('changeWindowBody'),
+                      style: theme.textTheme.bodySmall),
+                  trailing: Text(
+                    context.duration(state.windowMinutes),
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(color: p.lamp),
                   ),
+                  onTap: () => _pickWindow(context, ref, state.windowMinutes),
                 ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          _Section(
+            title: context.tr('settingsAbout'),
+            child: Column(
+              children: [
                 ListTile(
-                  leading: const Icon(Icons.star_outline),
-                  title: Text(context.tr('rate')),
-                  onTap: () async {
-                    try {
-                      final r = InAppReview.instance;
-                      if (await r.isAvailable()) {
-                        await r.requestReview();
-                      } else {
-                        await r.openStoreListing(
-                            appStoreId: '', microsoftStoreId: '');
-                      }
-                    } catch (_) {
-                      // Store not available yet.
-                    }
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.verified_user_outlined),
-                  title: Text(context.tr('settingsAbout')),
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.health_and_safety_outlined),
+                  title: Text(context.tr('disclaimerTitle')),
+                  trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => context.push('/disclaimer'),
                 ),
                 ListTile(
+                  contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.privacy_tip_outlined),
-                  title: Text(context.tr('privacyPolicy')),
-                  onTap: () => _openUrl(AppConfig.privacyPolicyUrl),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.description_outlined),
-                  title: Text(context.tr('termsOfUse')),
-                  onTap: () => _openUrl(AppConfig.termsOfUseUrl),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.lock_outline),
                   title: Text(context.tr('settingsPrivacy')),
-                  onTap: () => showDialog<void>(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                      title: Text(ctx.tr('settingsPrivacy')),
-                      content: Text(ctx.tr('settingsPrivacyBody')),
-                      actions: [
-                        TextButton(
-                            onPressed: () => Navigator.pop(ctx),
-                            child: Text(ctx.tr('ok'))),
-                      ],
-                    ),
-                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => _privacy(context),
                 ),
-                ListTile(
-                  leading: const Icon(Icons.delete_forever_outlined),
-                  title: Text(context.tr('settingsReset')),
-                  onTap: () => showDialog<void>(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                      content: Text(ctx.tr('settingsResetConfirm')),
-                      actions: [
-                        TextButton(
-                            onPressed: () => Navigator.pop(ctx),
-                            child: Text(ctx.tr('cancel'))),
-                        FilledButton(
-                          onPressed: () async {
-                            Navigator.pop(ctx);
-                            await ref.read(sleepProvider.notifier).resetAll();
-                            if (context.mounted) context.go('/onboarding');
-                          },
-                          child: Text(ctx.tr('settingsResetYes')),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                const RoidnetSettingsSection(skip: {'privacy', 'terms'}),
               ],
             ),
           ),
-          const SizedBox(height: 12),
-          const RoidnetSettingsSection(
-              skip: {'rate', 'share', 'privacy', 'terms'}),
+          const SizedBox(height: 14),
+          TextButton.icon(
+            onPressed: () => _reset(context, ref),
+            icon: Icon(Icons.restart_alt_rounded, color: p.dawn),
+            label: Text(context.tr('settingsReset'),
+                style: TextStyle(color: p.dawn)),
+          ),
+          const SizedBox(height: 6),
+          Center(
+            child: Text(
+              '${context.tr('developedBy')} · v1.1.0',
+              style: theme.textTheme.bodySmall,
+              textAlign: TextAlign.center,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  /// The window, set by hand. The review still suggests what its numbers point
-  /// to, but a user who knows their own body is not locked out of their own
-  /// window.
-  Future<void> _editWindow(BuildContext context, WidgetRef ref) async {
-    final state = ref.read(sleepProvider);
-    var minutes = state.windowMinutes.toDouble();
-    var anchor = state.wakeAnchor;
-    await showModalBottomSheet<void>(
+  Future<void> _pickWake(
+      BuildContext context, WidgetRef ref, String current) async {
+    final minutes = clockToMinutes(current) ?? 7 * 60;
+    final picked = await showTimePicker(
       context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) {
-          final anchorMinutes = clockToMinutes(anchor) ?? 7 * 60;
-          final bed = minutesToClock(
-              bedtimeMinutes(anchorMinutes, minutes.round()));
-          return Padding(
-            padding: EdgeInsets.fromLTRB(
-                20, 0, 20, MediaQuery.of(sheetContext).viewInsets.bottom + 24),
-            child: Column(
+      initialTime: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
+    );
+    if (picked != null) {
+      await ref.read(sleepProvider.notifier).setWakeAnchor(
+            '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}',
+          );
+    }
+  }
+
+  Future<void> _pickWindow(
+      BuildContext context, WidgetRef ref, int current) async {
+    var value = current;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setState) {
+          final ar = Localizations.localeOf(dialogContext).languageCode == 'ar';
+          return AlertDialog(
+            title: Text(context.tr('changeWindow')),
+            content: Column(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(context.tr('changeWindow'),
-                    style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 6),
-                Text(context.tr('changeWindowBody'),
-                    style: Theme.of(context).textTheme.bodyMedium),
-                const SizedBox(height: 12),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(context.tr('wakeAt')),
-                  trailing: Text(context.d(anchor),
-                      style: Theme.of(context).textTheme.titleMedium),
-                  onTap: () async {
-                    final picked = await showTimePicker(
-                      context: context,
-                      initialTime: TimeOfDay(
-                          hour: anchorMinutes ~/ 60,
-                          minute: anchorMinutes % 60),
-                      builder: (context, child) => MediaQuery(
-                        data: MediaQuery.of(context)
-                            .copyWith(alwaysUse24HourFormat: true),
-                        child: child ?? const SizedBox.shrink(),
-                      ),
-                    );
-                    if (picked != null) {
-                      setSheetState(() => anchor =
-                          minutesToClock(picked.hour * 60 + picked.minute));
-                    }
-                  },
-                ),
                 Text(
-                  '${context.tr('windowTitle')}: '
-                  '${context.duration(minutes.round())} · '
-                  '${context.d(bed)}',
-                  style: Theme.of(context).textTheme.titleMedium,
+                  context.duration(value),
+                  style: AppTheme.display(30, arabic: ar),
                 ),
                 Slider(
-                  value: minutes,
+                  value: value.toDouble(),
                   min: 300,
                   max: 570,
                   divisions: 18,
-                  label: context.duration(minutes.round()),
-                  onChanged: (v) => setSheetState(() => minutes = v),
+                  onChanged: (v) => setState(() => value = v.round()),
                 ),
-                const SizedBox(height: 8),
-                FilledButton(
-                  onPressed: () async {
-                    final notifier = ref.read(sleepProvider.notifier);
-                    await notifier.setWakeAnchor(anchor);
-                    await notifier.setWindow(
-                      minutes.round(),
-                      today: dayKey(DateTime.now()),
-                      why: 'manual',
-                    );
-                    if (!sheetContext.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(context.tr('windowSaved'))),
-                    );
-                    Navigator.pop(sheetContext);
-                  },
-                  child: Text(context.tr('save')),
-                ),
+                Text(context.tr('changeWindowBody'),
+                    style: Theme.of(dialogContext).textTheme.bodySmall),
               ],
             ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: Text(context.tr('cancel')),
+              ),
+              FilledButton(
+                onPressed: () async {
+                  await ref.read(sleepProvider.notifier).setWindow(
+                        value,
+                        today: dayKey(DateTime.now()),
+                        why: 'manual',
+                      );
+                  if (dialogContext.mounted) Navigator.pop(dialogContext);
+                },
+                child: Text(context.tr('save')),
+              ),
+            ],
           );
         },
+      ),
+    );
+  }
+
+  Future<void> _privacy(BuildContext context) async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(context.tr('settingsPrivacy')),
+        content: Text(context.tr('settingsPrivacyBody')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(context.tr('close')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _reset(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(context.tr('settingsReset')),
+        content: Text(context.tr('settingsResetConfirm')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(context.tr('cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(context.tr('settingsResetYes')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await ref.read(sleepProvider.notifier).resetAll();
+    }
+  }
+}
+
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.child});
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title,
+                style: AppTheme.display(19, arabic: ar, color: p.ink)),
+            const SizedBox(height: 6),
+            child,
+            const SizedBox(height: 6),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Choice extends StatelessWidget {
+  const _Choice({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: selected ? p.ink : p.muted,
+                    ),
+              ),
+            ),
+            Icon(
+              selected
+                  ? Icons.radio_button_checked_rounded
+                  : Icons.radio_button_unchecked_rounded,
+              size: 20,
+              color: selected ? p.lamp : p.line,
+            ),
+          ],
+        ),
       ),
     );
   }
