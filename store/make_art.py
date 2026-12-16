@@ -382,9 +382,9 @@ FRAMES = {'en': [('SLEEP WINDOW',
 
 SUBS = {
     "en": ("Sleep Reset", "Your whole night, planned",
-           "21 CBT-I lessons · no pills"),
+           f"{COUNTS['n']} CBT-I lessons · no pills"),
     "ar": ("إعادة النوم", "ليلتك كلها، مخطّطة",
-           "21 درسًا · بلا حبوب"),
+           f"{COUNTS['n']} درسًا · بلا حبوب"),
 }
 
 
@@ -456,12 +456,12 @@ def main():
         brand, tagline, chips = SUBS[lang]
         save(K.header_img(3840, 1646, STORE, lang,
                           [brand], tagline,
-                          ["21 lessons", "CBT-I", "Diary"] if lang == "en"
-                          else ["21 درسًا", "بلا حبوب", "مفكرة"],
+                          [f"{COUNTS['n']} lessons", "CBT-I", "Diary"] if lang == "en"
+                          else [f"{COUNTS['n']} درسًا", "بلا حبوب", "مفكرة"],
                           shots),
              f"{ROOT}/fastlane/screenshots/{loc}/designed/header-3840x1646.png")
         save(K.search_img(3840, 2560, STORE, lang,
-                          tagline, "21 CBT-I lessons · diary · weekly review"
+                          tagline, f"{COUNTS['n']} CBT-I lessons · diary · weekly review"
                           if lang == "en" else
                           "21 درسًا · مفكرة · مراجعة أسبوعية",
                           brand, shots),
@@ -469,7 +469,7 @@ def main():
         save(K.feature_img(1024, 500, STORE, lang,
                            [brand, "Insomnia Coach" if lang == "en"
                             else "مدرب الأرق"],
-                           "21 CBT-I lessons" if lang == "en" else "21 درسًا",
+                           f"{COUNTS['n']} CBT-I lessons" if lang == "en" else f"{COUNTS['n']} درسًا",
                            shots[0]),
              f"{ROOT}/fastlane/metadata/android/{play}/images/featureGraphic.png")
         save(K.icon_img(1024, STORE, icon_glyph),
