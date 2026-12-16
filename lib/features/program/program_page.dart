@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ads/ad_config.dart';
 import '../../core/ads/rewarded_ad.dart';
 import '../../core/art/scene_art.dart';
 import '../../core/billing/billing.dart';
@@ -174,24 +175,36 @@ class ProgramPage extends ConsumerWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 18),
-            FilledButton(
-              onPressed: () async {
-                final earned = await ref.read(rewardedAdRunnerProvider)();
-                if (earned) {
-                  await ref.read(sleepProvider.notifier).addRewardedLesson();
-                }
-                if (sheetContext.mounted) Navigator.pop(sheetContext);
-              },
-              child: Text(context.tr('lessonUnlockAd')),
-            ),
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                context.push('/paywall');
-              },
-              child: Text(context.tr('lessonUnlockPro')),
-            ),
+            // The rewarded ad is offered only when an ad unit exists. With no
+            // record yet the SDK never loads, so the button would be a tap that
+            // does nothing; the unlock is the one action on the sheet instead.
+            if (AdConfig.isConfigured) ...[
+              FilledButton(
+                onPressed: () async {
+                  final earned = await ref.read(rewardedAdRunnerProvider)();
+                  if (earned) {
+                    await ref.read(sleepProvider.notifier).addRewardedLesson();
+                  }
+                  if (sheetContext.mounted) Navigator.pop(sheetContext);
+                },
+                child: Text(context.tr('lessonUnlockAd')),
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(sheetContext);
+                  context.push('/paywall');
+                },
+                child: Text(context.tr('lessonUnlockPro')),
+              ),
+            ] else
+              FilledButton(
+                onPressed: () {
+                  Navigator.pop(sheetContext);
+                  context.push('/paywall');
+                },
+                child: Text(context.tr('lessonUnlockPro')),
+              ),
           ],
         ),
       ),

@@ -190,7 +190,7 @@ class Strings {
       'reviewApply': 'Apply',
       'reviewApplied': 'Window updated',
       'reviewWhyExtend':
-          'At 90% or better, the bed is being used for sleep. The window has earned 15 more minutes, added at the bedtime end; the wake time does not move.',
+          'At 90% or better, nine of every ten minutes in bed are spent asleep. The window has earned 15 more minutes, added at the bedtime end; the wake time does not move.',
       'reviewWhyShrink':
           'Under 85%, too much of the bed is time awake. Fifteen minutes come off the bedtime end, so sleep pressure concentrates; the wake time does not move.',
       'reviewWhyHold':
@@ -206,7 +206,7 @@ class Strings {
       'programFree': '{a} of {b} lessons free',
       'lessonLocked': 'Locked',
       'lessonLockedBody':
-          'This lesson is part of the paid program. Watch a short ad to open it, or unlock everything once.',
+          'This lesson is part of the paid program. The one-time unlock opens it, and every lesson after it.',
       'lessonUnlockAd': 'Watch an ad to open this lesson',
       'lessonUnlockPro': 'See the one-time unlock',
       'lessonAction': 'Tonight',
@@ -226,7 +226,7 @@ class Strings {
       'settingsAbout': 'About & health note',
       'settingsPrivacy': 'Privacy',
       'settingsPrivacyBody':
-          'Your diary, window and progress stay on this device. No account, no server copy. Ads (Google AdMob) and the optional one-time unlock (RevenueCat and your store) are the only network services. Unlocking removes all ads.',
+          'Your diary, window and progress stay on this device. No account, no server copy. The optional one-time unlock (RevenueCat and your store) is the only service the app talks to on its own.',
       'settingsReset': 'Reset everything',
       'settingsResetConfirm':
           'This clears your diary, your window and your settings on this device. Continue?',
@@ -246,11 +246,10 @@ class Strings {
       'lessonsDone': 'Lessons read',
       // paywall
       'paywallTitle': 'Unlock the whole program',
-      'paywallSub':
-          'One payment, no subscription, no renewal. It removes every ad too.',
+      'paywallSub': 'One payment, no subscription, no renewal.',
       'paywallBullet1': 'All {n} lessons, including the cognitive work',
-      'paywallBullet2': 'The weekly review and window changes, for good',
-      'paywallBullet3': 'No ads, ever',
+      'paywallBullet2': 'The window work, the 3 a.m. mind, and the plan for keeping it',
+      'paywallBullet3': 'Yours for good, and restored from your store account',
       'paywallCta': 'Unlock once',
       'paywallRestore': 'Restore a purchase',
       'paywallLater': 'Not now',
@@ -306,7 +305,7 @@ class Strings {
       'verdictNeedMore': 'Log five nights and this page will tell you what the pattern is.',
       'verdictLow': 'Too much of your bed is awake time. The weekly review will bring the window in fifteen minutes.',
       'verdictDrift': 'Your sleep is steady but your bedtime drifts. Pick one lights-out time and hold it for a week.',
-      'verdictSteady': 'Your sleep is steady and the bed is being used for sleep. Hold this window another week.',
+      'verdictSteady': 'Your sleep is steady: most of your time in bed is spent asleep. Hold this window another week.',
       'verdictImproving': 'The last {n} nights beat the first {n}: {a} asleep against {b}.',
       'spreadSteady': 'Steady.',
       'spreadClose': 'Close to steady.',
@@ -447,7 +446,7 @@ class Strings {
       'reviewApply': 'نفّذ',
       'reviewApplied': 'تم تحديث النافذة',
       'reviewWhyExtend':
-          'عند 90 بالمئة أو أكثر، السرير يُستخدم للنوم. استحقّت النافذة 15 دقيقة إضافية تُضاف عند وقت النوم؛ وقت الاستيقاظ لا يتحرك.',
+          'عند 90 بالمئة أو أكثر، تسع دقائق من كل عشر في السرير نوم. استحقّت النافذة 15 دقيقة إضافية تُضاف عند وقت النوم؛ وقت الاستيقاظ لا يتحرك.',
       'reviewWhyShrink':
           'أقل من 85 بالمئة: جزء كبير من السرير يقظة. تُطرح 15 دقيقة من عند وقت النوم فيتركّز ضغط النوم؛ وقت الاستيقاظ لا يتحرك.',
       'reviewWhyHold':
@@ -461,7 +460,7 @@ class Strings {
       'programFree': '{a} من {b} درسًا مجانًا',
       'lessonLocked': 'مقفل',
       'lessonLockedBody':
-          'هذا الدرس جزء من البرنامج المدفوع. شاهد إعلانًا قصيرًا لتفتحه، أو افتح كل شيء مرة واحدة.',
+          'هذا الدرس جزء من البرنامج المدفوع. الفتح مرة واحدة يفتحه، وكل درس بعده.',
       'lessonUnlockAd': 'شاهد إعلانًا لفتح هذا الدرس',
       'lessonUnlockPro': 'اطّلع على الفتح مرة واحدة',
       'lessonAction': 'الليلة',
@@ -480,7 +479,7 @@ class Strings {
       'settingsAbout': 'عن التطبيق وملاحظة صحية',
       'settingsPrivacy': 'الخصوصية',
       'settingsPrivacyBody':
-          'مفكرتك ونافذتك وتقدمك تبقى على هذا الجهاز. لا حساب ولا نسخة على خادم. الإعلانات (Google AdMob) والفتح الاختياري مرة واحدة (RevenueCat ومتجرك) هما الخدمتان الوحيدتان عبر الشبكة. الفتح يزيل كل الإعلانات.',
+          'مفكرتك ونافذتك وتقدمك تبقى على هذا الجهاز. لا حساب ولا نسخة على خادم. الفتح الاختياري مرة واحدة (RevenueCat ومتجرك) هو الخدمة الوحيدة التي يتصل بها التطبيق من تلقاء نفسه.',
       'settingsReset': 'إعادة ضبط كل شيء',
       'settingsResetConfirm':
           'هذا يمسح مفكرتك ونافذتك وإعداداتك على هذا الجهاز. هل تريد المتابعة؟',
@@ -499,10 +498,10 @@ class Strings {
       'nightsLogged': 'الليالي المسجّلة',
       'lessonsDone': 'الدروس المقروءة',
       'paywallTitle': 'افتح البرنامج كاملًا',
-      'paywallSub': 'دفعة واحدة، بلا اشتراك ولا تجديد. وتزيل كل الإعلانات أيضًا.',
+      'paywallSub': 'دفعة واحدة، بلا اشتراك ولا تجديد.',
       'paywallBullet1': 'كل الدروس الـ{n}، بما فيها العمل المعرفي',
-      'paywallBullet2': 'المراجعة الأسبوعية وتغييرات النافذة، إلى الأبد',
-      'paywallBullet3': 'بلا إعلانات إطلاقًا',
+      'paywallBullet2': 'عمل النافذة، وعقل الثالثة فجرًا، وخطة الحفاظ عليه',
+      'paywallBullet3': 'تبقى لك، وتُستعاد من حساب متجرك',
       'paywallCta': 'افتح مرة واحدة',
       'paywallRestore': 'استعادة عملية شراء',
       'paywallLater': 'ليس الآن',
@@ -557,7 +556,7 @@ class Strings {
       'verdictNeedMore': 'سجّل خمس ليالٍ وستخبرك هذه الصفحة ما النمط.',
       'verdictLow': 'جزء كبير من سريرك يقظة. ستنقص المراجعة الأسبوعية النافذة خمس عشرة دقيقة.',
       'verdictDrift': 'نومك مستقر لكن وقت نومك يتغير. اختر وقت إطفاء ضوء واحدًا والتزم به أسبوعًا.',
-      'verdictSteady': 'نومك مستقر والسرير يُستخدم للنوم. أبقِ هذه النافذة أسبوعًا آخر.',
+      'verdictSteady': 'نومك مستقر: معظم وقتك في السرير نوم. أبقِ هذه النافذة أسبوعًا آخر.',
       'verdictImproving': 'آخر {n} ليالٍ أفضل من أول {n}: {a} نومًا مقابل {b}.',
       'spreadSteady': 'منتظم.',
       'spreadClose': 'قريب من الانتظام.',

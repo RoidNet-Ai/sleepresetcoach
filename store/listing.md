@@ -11,15 +11,17 @@
 ## العربية
 - الاسم (23/30): `إعادة النوم: مدرب الأرق`
 - العنوان الفرعي (22/30): `مفكرة ونافذة نوم للأرق`
-- الوصف القصير (66/80): `مفكرة نوم ونافذة نوم و30 درسًا للأرق، بمنهج معرفي سلوكي.`
+- الوصف القصير (66/80): `مفكرة نوم ونافذة نوم و60 درسًا للأرق، بمنهج معرفي سلوكي.`
 - كلمات iOS (67/100): `الأرق,نوم,مفكرة نوم,نافذة نوم,علاج الأرق,تنظيم النوم,الاستيقاظ ليلا`
 
 ## What is free, what is paid
 - Free: sleep window, diary, weekly review, , ,
   the facts, and lessons 1-21 (35% of 60, rounded up).
-- Paid: one payment, `pro_lifetime`, unlocks the remaining 39 lessons and
-  removes every ad. A `pro_lifetime_discount` product is wired for the second
-  paywall. No subscription, nothing renews.
+- Paid: one payment, `pro_lifetime`, unlocks the remaining 39 lessons. A
+  `pro_lifetime_discount` product is wired for the second paywall. No
+  subscription, nothing renews. No ad unit exists yet, so nothing in the app
+  or the listings may promise an ad-free app; that line goes back the day an
+  AdMob record does.
 
 ## Store images in this repo
 - Apple: `fastlane/screenshots/{en-US,ar-SA}/designed/` 9 frames at
