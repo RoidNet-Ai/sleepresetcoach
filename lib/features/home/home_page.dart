@@ -21,7 +21,16 @@ class HomePage extends ConsumerWidget {
     final next = _nextLesson(state.readLessons);
     final review = state.review;
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('appName'))),
+      appBar: AppBar(
+        title: Text(context.tr('appName')),
+        actions: [
+          IconButton(
+            tooltip: context.tr('progressOpen'),
+            icon: const Icon(Icons.insights),
+            onPressed: () => context.push('/progress'),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [

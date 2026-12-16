@@ -19,6 +19,7 @@ import 'package:sleepresetcoach/features/home/home_page.dart';
 import 'package:sleepresetcoach/features/lesson/lesson_page.dart';
 import 'package:sleepresetcoach/features/onboarding/onboarding_page.dart';
 import 'package:sleepresetcoach/features/program/program_page.dart';
+import 'package:sleepresetcoach/features/progress/progress_page.dart';
 import 'package:sleepresetcoach/features/review/review_page.dart';
 import 'package:sleepresetcoach/features/settings/settings_page.dart';
 import 'package:material_ui/material_ui.dart';
@@ -146,7 +147,7 @@ void main() {
       ('05', () => const LessonPage(index: 1)),
       ('06', () => const OnboardingPage()),
       ('07', () => const LessonPage(index: 6)),
-      ('08', () => const LessonPage(index: 12)),
+      ('08', () => const ProgressPage()),
       ('09', () => const SettingsPage()),
       ('10', () => const DisclaimerPage()),
     ];

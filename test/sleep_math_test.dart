@@ -91,4 +91,42 @@ void main() {
       expect(isLessonUnlocked(9, 21, pro: false, rewardedExtra: 1), false);
     });
   });
+
+  test('average efficiency and the best night come from the nights given', () {
+    const nights = [
+      SleepNight(
+          date: '2026-12-01',
+          bed: '23:00',
+          wake: '07:00',
+          latency: 30,
+          awakeMinutes: 30,
+          quality: 3),
+      SleepNight(
+          date: '2026-12-02',
+          bed: '23:00',
+          wake: '07:00',
+          latency: 10,
+          awakeMinutes: 10,
+          quality: 4),
+    ];
+    // 420/480 = 88% and 460/480 = 96%.
+    expect(averageEfficiency(nights), 92);
+    expect(bestNight(nights)?.date, '2026-12-02');
+    expect(averageEfficiency(const []), 0);
+    expect(bestNight(const []), isNull);
+  });
+
+  test('bedtime spread is measured across midnight, not on the clock face', () {
+    SleepNight night(String bed) => SleepNight(
+        date: '2026-12-01',
+        bed: bed,
+        wake: '07:00',
+        latency: 10,
+        awakeMinutes: 10,
+        quality: 3);
+    expect(bedtimeSpread([night('23:40'), night('00:20')]), 40);
+    expect(bedtimeSpread([night('23:00'), night('23:45')]), 45);
+    expect(bedtimeSpread([night('22:30'), night('22:30')]), 0);
+    expect(bedtimeSpread([night('22:30')]), 0);
+  });
 }

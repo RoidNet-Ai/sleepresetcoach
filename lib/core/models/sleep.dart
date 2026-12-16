@@ -167,6 +167,45 @@ int startingWindowMinutes(int averageTimeAsleep) {
   return w;
 }
 
+/// Average sleep efficiency, 0 when there are no nights.
+int averageEfficiency(List<SleepNight> nights) {
+  if (nights.isEmpty) return 0;
+  var total = 0;
+  for (final n in nights) {
+    total += n.efficiency;
+  }
+  return (total / nights.length).round();
+}
+
+/// The most efficient night, or null when the diary is empty.
+SleepNight? bestNight(List<SleepNight> nights) {
+  if (nights.isEmpty) return null;
+  var best = nights.first;
+  for (final n in nights) {
+    if (n.efficiency > best.efficiency) best = n;
+  }
+  return best;
+}
+
+/// How far lights-out moved across a set of nights, in minutes. Bedtimes cross
+/// midnight, so the spread is measured around the first bedtime rather than
+/// on the clock face: 23:40 and 00:20 are 40 minutes apart, not 23 hours.
+int bedtimeSpread(List<SleepNight> nights) {
+  if (nights.length < 2) return 0;
+  final ref = clockToMinutes(nights.first.bed) ?? 0;
+  var lo = 0;
+  var hi = 0;
+  for (final n in nights) {
+    final b = clockToMinutes(n.bed) ?? ref;
+    var delta = (b - ref) % (24 * 60);
+    if (delta > 12 * 60) delta -= 24 * 60;
+    if (delta < -12 * 60) delta += 24 * 60;
+    if (delta < lo) lo = delta;
+    if (delta > hi) hi = delta;
+  }
+  return hi - lo;
+}
+
 /// Bedtime for a window that must end at the fixed wake time.
 int bedtimeMinutes(int wakeAnchorMinutes, int windowMinutes) =>
     wakeAnchorMinutes - windowMinutes;
