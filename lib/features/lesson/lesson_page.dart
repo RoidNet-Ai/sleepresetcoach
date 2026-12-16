@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/art/sleep_art.dart';
 import '../../core/data/lessons.dart';
+import '../../core/widgets/step_deck.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
 
@@ -34,26 +36,22 @@ class LessonPage extends ConsumerWidget {
           const SizedBox(height: 6),
           Text(lesson.title(ar), style: theme.textTheme.headlineMedium),
           const SizedBox(height: 16),
-          for (final paragraph in lesson.body(ar).split('\n\n'))
-            Padding(
-              padding: const EdgeInsets.only(bottom: 14),
-              child: Text(paragraph, style: theme.textTheme.bodyLarge),
-            ),
-          const SizedBox(height: 6),
-          Card(
-            color: theme.colorScheme.primary.withValues(alpha: 0.12),
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(context.tr('lessonAction'),
-                      style: theme.textTheme.labelLarge
-                          ?.copyWith(color: theme.colorScheme.primary)),
-                  const SizedBox(height: 8),
-                  Text(lesson.action(ar), style: theme.textTheme.bodyLarge),
-                ],
+          StepDeck(
+            steps: [
+              for (final paragraph in lesson.body(ar).split('\n\n'))
+                StepItem(text: paragraph),
+              StepItem(
+                label: context.tr('lessonAction'),
+                text: lesson.action(ar),
               ),
+            ],
+            stepLabel: (a, b) => context.tr('stepOf', {'a': '$a', 'b': '$b'}),
+            backLabel: context.tr('back'),
+            nextLabel: context.tr('next'),
+            doneLabel: context.tr('done'),
+            artFor: (i) => SleepArt(
+              figure: figureForStage(lesson.stage),
+              height: 130,
             ),
           ),
           const SizedBox(height: 18),
