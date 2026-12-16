@@ -84,7 +84,7 @@ class Strings {
       // onboarding
       'welcomeTitle': 'Sleep can be rebuilt',
       'welcomeSub':
-          'A {n}-lesson programme built on CBT-I, the treatment clinical guidelines put first for chronic insomnia. No pills, no subscription required to start.',
+          'A {n}-lesson programme built on CBT‑I, the treatment clinical guidelines put first for chronic insomnia. No pills, no subscription required to start.',
       'welcomeB1': 'A sleep window built from the sleep you actually get',
       'welcomeB2': 'A two-minute diary that decides the next change',
       'welcomeB3': 'Lessons for the 3 a.m. mind, not just for bedtime',
