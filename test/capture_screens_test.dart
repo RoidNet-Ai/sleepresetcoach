@@ -144,12 +144,11 @@ void main() {
       ('02', () => const DiaryPage()),
       ('03', () => const ReviewPage()),
       ('04', () => const ProgramPage()),
-      ('05', () => const LessonPage(index: 1)),
-      ('06', () => const OnboardingPage()),
-      ('07', () => const LessonPage(index: 6)),
-      ('08', () => const ProgressPage()),
-      ('09', () => const SettingsPage()),
-      ('10', () => const DisclaimerPage()),
+      ('05', () => const OnboardingPage()),
+      ('06', () => const LessonPage(index: 6)),
+      ('07', () => const ProgressPage()),
+      ('08', () => const SettingsPage()),
+      ('09', () => const DisclaimerPage()),
     ];
 
     for (final (index, build) in screens) {
