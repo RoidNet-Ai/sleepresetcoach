@@ -299,6 +299,8 @@ class Strings {
       'disclaimerFootnote': 'This note stays in Settings, under About, so you can read it again at any time.',
       'reviewTargetBand': 'Target 85 to 90%',
       'progressChartNote': 'Each bar is one night in bed. The lit part is the sleep inside it.',
+      'progressChartTitle': 'Your last {n}',
+      'progressLegendRose': 'Rose means sleep efficiency under 85% that night.',
       'windSubShort': 'Forty-five minutes before the window',
       'thoughtSubShort': 'For the sentence at 3 a.m.',
       // plural rows
@@ -537,6 +539,8 @@ class Strings {
       'disclaimerFootnote': 'تبقى هذه الملاحظة في الإعدادات، تحت «عن التطبيق»، لتقرأها متى شئت.',
       'reviewTargetBand': 'الهدف من 85 إلى 90 بالمئة',
       'progressChartNote': 'كل عمود ليلة في السرير، والجزء المضيء هو النوم داخلها.',
+      'progressChartTitle': 'آخر {n}',
+      'progressLegendRose': 'اللون الوردي يعني كفاءة نوم أقل من 85 بالمئة تلك الليلة.',
       'windSubShort': 'خمس وأربعون دقيقة قبل النافذة',
       'thoughtSubShort': 'للجملة التي تأتي في الثالثة فجرًا',
       'nights_one': 'ليلة واحدة',

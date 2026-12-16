@@ -29,8 +29,6 @@ class ProgressPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
-          const SceneArt(scene: Scene.hypnogram, height: 148),
-          const SizedBox(height: 14),
           Text(context.tr('progressSub'), style: theme.textTheme.bodyMedium),
           const SizedBox(height: 16),
           if (nights.isEmpty)
@@ -43,7 +41,8 @@ class ProgressPage extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      context.tr('progressLast14'),
+                      context.tr('progressChartTitle',
+                          {'n': context.plural('nights', last14.length)}),
                       style: theme.textTheme.titleSmall,
                     ),
                     const SizedBox(height: 8),
@@ -52,6 +51,26 @@ class ProgressPage extends ConsumerWidget {
                     Text(
                       context.tr('progressChartNote'),
                       style: theme.textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            color: p.dawn,
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            context.tr('progressLegendRose'),
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
