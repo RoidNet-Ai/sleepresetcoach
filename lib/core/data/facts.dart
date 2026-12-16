@@ -1,5 +1,6 @@
 import '../art/scene_art.dart';
 import 'facts_deep.dart';
+import 'facts_more.dart';
 
 /// What a fact is about. The list can be filtered by it, and each one has its
 /// own drawing, so a fact is a picture as well as a sentence.
@@ -143,10 +144,11 @@ class WindStep {
   final int minutes;
 }
 
-/// Everything, in the order it is shown: the first set, then the deeper one.
+/// Everything, in the order it is shown: the core set, the deeper one, then the last.
 final List<SleepFact> facts = List<SleepFact>.unmodifiable([
   ...factsCore,
   ...factsDeep,
+  ...factsMore,
 ]);
 
 /// Facts of one kind, in list order.

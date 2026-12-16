@@ -2,7 +2,7 @@ import '../art/scene_art.dart';
 import 'lessons.dart';
 
 /// The second half of the program: nine more lessons written after the first
-/// twenty-one, so the course is a month of reading rather than three weeks, and
+/// the extra lessons, so the course is a month of reading rather than three weeks, and
 /// so the hard parts (the first week of restriction, a 4 a.m. waking, travel)
 /// each get their own lesson instead of a paragraph.
 const List<Lesson> lessonsExtra = [

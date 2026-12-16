@@ -2,8 +2,9 @@ import '../art/scene_art.dart';
 import 'lessons_deep.dart';
 import 'lessons_deep2.dart';
 import 'lessons_extra.dart';
+import 'lessons_more.dart';
 
-/// The program: sixty lessons in six stages, written for someone whose sleep
+/// The program: lessons in six stages, written for someone whose sleep
 /// has been broken for months. Each lesson says one thing to understand and
 /// one thing to do tonight, because understanding alone does not change sleep.
 /// Every lesson carries its own drawing, so a lesson is something you look at
@@ -76,9 +77,9 @@ const List<Lesson> lessonsCore = [
     titleEn: 'Sleep pressure and the body clock',
     titleAr: 'ضغط النوم وساعة الجسم',
     bodyEn:
-        'Two systems decide when you sleep. Sleep pressure builds the whole time you are awake, like a hunger that grows. The body clock decides the window in which that pressure turns into sleep.\n\nLying in bed awake does not build pressure, and it does not move the clock. That is why a long night of broken sleep leaves you tired but unable to sleep the next night: you spent ten hours in bed and built only a few hours of pressure. Time awake, out of bed, in ordinary light, is what makes the next night possible. This is the single idea the next nineteen lessons are built on.',
+        'Two systems decide when you sleep. Sleep pressure builds the whole time you are awake, like a hunger that grows. The body clock decides the window in which that pressure turns into sleep.\n\nLying in bed awake does not build pressure, and it does not move the clock. That is why a long night of broken sleep leaves you tired but unable to sleep the next night: you spent ten hours in bed and built only a few hours of pressure. Time awake, out of bed, in ordinary light, is what makes the next night possible. This is the single idea the lessons that follow are built on.',
     bodyAr:
-        'جهازان يقرران متى تنام. ضغط النوم يتراكم طوال فترة يقظتك، مثل جوع يتزايد. وساعة الجسم تقرر النافذة التي يتحول فيها هذا الضغط إلى نوم.\n\nالاستلقاء في السرير مستيقظًا لا يبني ضغطًا، ولا يحرّك الساعة. لهذا تبقى ليلة مليئة بالاستيقاظ متعبًا لكنك لا تنام في الليلة التالية: أمضيت عشر ساعات في السرير فبنيت ساعات قليلة من الضغط فقط. الوقت الذي تقضيه مستيقظًا خارج السرير، في ضوء عادي، هو ما يجعل الليلة التالية ممكنة. هذه هي الفكرة التي تُبنى عليها الدروس التسعة عشر القادمة.',
+        'جهازان يقرران متى تنام. ضغط النوم يتراكم طوال فترة يقظتك، مثل جوع يتزايد. وساعة الجسم تقرر النافذة التي يتحول فيها هذا الضغط إلى نوم.\n\nالاستلقاء في السرير مستيقظًا لا يبني ضغطًا، ولا يحرّك الساعة. لهذا تبقى ليلة مليئة بالاستيقاظ متعبًا لكنك لا تنام في الليلة التالية: أمضيت عشر ساعات في السرير فبنيت ساعات قليلة من الضغط فقط. الوقت الذي تقضيه مستيقظًا خارج السرير، في ضوء عادي، هو ما يجعل الليلة التالية ممكنة. هذه هي الفكرة التي تُبنى عليها الدروس التي تليها.',
     actionEn:
         'Keep your wake time the same tomorrow, whatever happens tonight. That is the first anchor, and it costs nothing.',
     actionAr:
@@ -406,6 +407,7 @@ List<Lesson> _program() {
     ...lessonsExtra,
     ...lessonsDeep,
     ...lessonsDeep2,
+    ...lessonsMore,
   ];
   final out = <Lesson>[];
   for (var s = 1; s <= stages.length; s++) {
