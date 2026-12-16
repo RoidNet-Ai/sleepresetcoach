@@ -190,9 +190,9 @@ class Strings {
       'reviewApply': 'Apply',
       'reviewApplied': 'Window updated',
       'reviewWhyExtend':
-          'At 90% or better, the bed is being used for sleep. The window has earned 15 more minutes.',
+          'At 90% or better, the bed is being used for sleep. The window has earned 15 more minutes, added at the bedtime end; the wake time does not move.',
       'reviewWhyShrink':
-          'Under 85%, too much of the bed is time awake. A shorter window concentrates sleep.',
+          'Under 85%, too much of the bed is time awake. Fifteen minutes come off the bedtime end, so sleep pressure concentrates; the wake time does not move.',
       'reviewWhyHold':
           'Between 85% and 90%: hold, and let another week of numbers decide.',
       'reviewNeedMore':
@@ -258,6 +258,7 @@ class Strings {
       'paywallError': 'The store is not reachable right now. Your free lessons still work.',
       // disclaimer
       'disclaimerTitle': 'Before you start',
+      'disclaimerLead': 'Read this once before your first night.',
       'disclaimerBody':
           'This app is an educational CBT-I program, not medical advice, and it does not diagnose or treat any condition. It is not a substitute for care from a doctor or a sleep specialist.\n\nDo not drive or operate machinery when you are drowsy. If you are pregnant, take medication, have a heart condition, a seizure disorder, bipolar disorder or sleep apnoea, or if your mood has been low for weeks, talk to a doctor before you restrict your sleep.\n\nSeek medical help for loud snoring with pauses in breathing, waking gasping, or falling asleep without warning during the day.',
       'disclaimerAccept': 'I understand',
@@ -446,9 +447,9 @@ class Strings {
       'reviewApply': 'نفّذ',
       'reviewApplied': 'تم تحديث النافذة',
       'reviewWhyExtend':
-          'عند 90 بالمئة أو أكثر، السرير يُستخدم للنوم. استحقّت النافذة 15 دقيقة إضافية.',
+          'عند 90 بالمئة أو أكثر، السرير يُستخدم للنوم. استحقّت النافذة 15 دقيقة إضافية تُضاف عند وقت النوم؛ وقت الاستيقاظ لا يتحرك.',
       'reviewWhyShrink':
-          'أقل من 85 بالمئة: جزء كبير من السرير يقظة. النافذة الأقصر تركّز النوم.',
+          'أقل من 85 بالمئة: جزء كبير من السرير يقظة. تُطرح 15 دقيقة من عند وقت النوم فيتركّز ضغط النوم؛ وقت الاستيقاظ لا يتحرك.',
       'reviewWhyHold':
           'بين 85 و90 بالمئة: انتظر، ودع أسبوعًا آخر من الأرقام يقرر.',
       'reviewNeedMore':
@@ -508,6 +509,7 @@ class Strings {
       'paywallLoading': 'جارٍ تحميل المتجر...',
       'paywallError': 'المتجر غير متاح الآن. دروسك المجانية تعمل كما هي.',
       'disclaimerTitle': 'قبل أن تبدأ',
+      'disclaimerLead': 'اقرأ هذا مرة واحدة قبل ليلتك الأولى.',
       'disclaimerBody':
           'هذا التطبيق برنامج تعليمي قائم على العلاج المعرفي السلوكي للأرق، وليس نصيحة طبية، ولا يشخّص أي حالة ولا يعالجها. وهو ليس بديلًا عن رعاية طبيب أو مختص نوم.\n\nلا تقُد السيارة ولا تشغّل آلات وأنت نعسان. وإن كنت حاملًا، أو تتناول دواءً، أو لديك حالة قلبية أو اضطراب صرع أو اضطراب ثنائي القطب أو انقطاع نفس نومي، أو كان مزاجك منخفضًا منذ أسابيع، فاستشر طبيبًا قبل أن تضيّق نومك.\n\nاطلب مساعدة طبية عند الشخير العالي مع توقفات في التنفس، أو الاستيقاظ بلهاث، أو النوم نهارًا دون سابق إنذار.',
       'disclaimerAccept': 'أفهم ذلك',

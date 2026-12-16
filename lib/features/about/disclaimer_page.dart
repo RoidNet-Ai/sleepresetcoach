@@ -34,7 +34,7 @@ class DisclaimerPage extends ConsumerWidget {
           const SceneArt(scene: Scene.shield, height: 150),
           const SizedBox(height: 18),
           Text(
-            context.tr('disclaimerTitle'),
+            context.tr('disclaimerLead'),
             style: AppTheme.display(28, arabic: ar, height: 1.14),
           ),
           const SizedBox(height: 14),
