@@ -46,23 +46,24 @@ class _FactsPageState extends ConsumerState<FactsPage> {
           Text(context.tr('factsSub', copyCounts),
               style: theme.textTheme.bodyMedium),
           const SizedBox(height: 12),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
+          // Every filter is on screen. A row that scrolls sideways clips the
+          // last chip, which reads as a broken layout rather than as a choice.
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _Chip(
+                label: context.tr('factKindAll'),
+                selected: _filter == null,
+                onTap: () => setState(() => _filter = null),
+              ),
+              for (final k in FactKind.values)
                 _Chip(
-                  label: context.tr('factKindAll'),
-                  selected: _filter == null,
-                  onTap: () => setState(() => _filter = null),
+                  label: context.tr(_label(k)),
+                  selected: _filter == k,
+                  onTap: () => setState(() => _filter = k),
                 ),
-                for (final k in FactKind.values)
-                  _Chip(
-                    label: context.tr(_label(k)),
-                    selected: _filter == k,
-                    onTap: () => setState(() => _filter = k),
-                  ),
-              ],
-            ),
+            ],
           ),
           const SizedBox(height: 14),
           for (final fact in shown)
