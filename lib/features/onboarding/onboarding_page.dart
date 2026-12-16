@@ -275,7 +275,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${context.clock(_windowBed)} – ${context.clock(minutesToClock(_wakeMinutes))} · ${context.duration(_window)}',
+                      context.windowLine(
+                          minutesToClock(_wakeMinutes), _window),
                       style: AppTheme.display(20, arabic: ar, color: Palette.of(context).lamp),
                     ),
                     const SizedBox(height: 10),

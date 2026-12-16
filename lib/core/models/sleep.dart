@@ -209,3 +209,22 @@ int bedtimeSpread(List<SleepNight> nights) {
 /// Bedtime for a window that must end at the fixed wake time.
 int bedtimeMinutes(int wakeAnchorMinutes, int windowMinutes) =>
     wakeAnchorMinutes - windowMinutes;
+
+/// A window as the user reads it: the two clock times and the length between
+/// them. All three come out of one computation, so a screen cannot show a
+/// duration that its own two times contradict.
+class WindowReading {
+  const WindowReading(
+      {required this.bed, required this.wake, required this.minutes});
+  final String bed;
+  final String wake;
+  final int minutes;
+}
+
+WindowReading windowReading(String wakeAnchor, int windowMinutes) {
+  final wake = clockToMinutes(wakeAnchor) ?? 7 * 60;
+  final bed = bedtimeMinutes(wake, windowMinutes);
+  final length = ((wake - bed) % (24 * 60) + 24 * 60) % (24 * 60);
+  return WindowReading(
+      bed: minutesToClock(bed), wake: minutesToClock(wake), minutes: length);
+}

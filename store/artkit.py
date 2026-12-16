@@ -272,19 +272,19 @@ def header_img(W: int, H: int, palette, lang: str, title_lines: list[str],
                anchor="mm", **_kw(lang))
         cx = cx - cwid - 22 if rtl else cx + cwid + 22
     # two phones on the other side
-    p1 = phone(screens[1], 700).rotate(3, expand=True, resample=Image.BICUBIC)
-    p2 = phone(screens[2], 700).rotate(-3, expand=True, resample=Image.BICUBIC)
+    p1 = phone(screens[1], 600).rotate(3, expand=True, resample=Image.BICUBIC)
+    p2 = phone(screens[2], 600).rotate(-3, expand=True, resample=Image.BICUBIC)
     # Both phones sit fully inside the canvas: a phone cut by the edge clips
     # the words on it, which reads as a broken header rather than a crop.
     margin = 110
     overlap = -90  # a gap: overlapping phones clipped the back one's words
     if rtl:
-        paste_shadow(img, p2, margin, 200, blur=34, dy=18)
-        paste_shadow(img, p1, margin + p2.width - overlap, 130, blur=34, dy=18)
+        paste_shadow(img, p2, margin, 240, blur=34, dy=18)
+        paste_shadow(img, p1, margin + p2.width - overlap, 170, blur=34, dy=18)
     else:
         x2 = W - margin - p2.width
-        paste_shadow(img, p2, x2, 200, blur=34, dy=18)
-        paste_shadow(img, p1, x2 - p1.width + overlap, 130, blur=34, dy=18)
+        paste_shadow(img, p2, x2, 240, blur=34, dy=18)
+        paste_shadow(img, p1, x2 - p1.width + overlap, 170, blur=34, dy=18)
     return img.convert("RGB")
 
 

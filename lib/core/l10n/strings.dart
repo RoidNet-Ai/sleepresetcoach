@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/sleep.dart';
 import 'dates.dart';
 import 'digits.dart';
 
@@ -593,6 +594,13 @@ extension Tr on BuildContext {
 
   /// "6 h 30 m" from a minute count.
   String duration(int minutes) => Strings.of(this).duration(minutes);
+
+  /// A sleep window as one line: "11:05 PM – 7:05 AM · 8h 15m". The times and
+  /// the length come from one reading, so they cannot disagree on screen.
+  String windowLine(String wakeAnchor, int windowMinutes) {
+    final r = windowReading(wakeAnchor, windowMinutes);
+    return '${clock(r.bed)} – ${clock(r.wake)} · ${duration(r.minutes)}';
+  }
 
   /// A count with its noun. See [Strings.plural].
   String plural(String key, int n, [Map<String, String> args = const {}]) =>

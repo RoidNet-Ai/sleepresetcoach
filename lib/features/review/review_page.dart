@@ -111,7 +111,9 @@ class ReviewPage extends ConsumerWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${context.clock(state.bedtimeClock)} – ${context.clock(state.wakeAnchor)} · ${context.duration(nextWindow)}',
+                      // Times and length from one reading, so this line
+                      // cannot contradict the diary one screen away.
+                      context.windowLine(state.wakeAnchor, nextWindow),
                       style: AppTheme.display(22, arabic: ar, color: p.lamp),
                     ),
                     const SizedBox(height: 12),
