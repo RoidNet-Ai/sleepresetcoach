@@ -34,3 +34,9 @@ One-time unlock, not a subscription: the competitor complaint that repeats in
 reviews is the recurring bill ($297 a month), and a 21-lesson programme is a
 finite thing to sell. `pro_lifetime` is the product; `pro_lifetime_discount`
 covers the second paywall.
+
+## Measured demand (received 2026-12-16, used for the listing)
+- No Arabic CBT-I app exists on either store. That is the white space this
+  listing is aimed at.
+- About 3,700 Arabic searches a month for الأرق and علاج الأرق together.
+- The keyword set below is built on those measured terms, not on invented ones.

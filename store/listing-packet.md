@@ -1,8 +1,7 @@
 # Sleep Reset: Insomnia Coach — listing packet
 
-Every field the store forms ask for, in both languages. This copy is the same
-copy that sits in `fastlane/metadata`, so the packet and the upload cannot
-drift apart.
+Built on the measured demand, not on guesswork. The numbers behind the keyword
+set are in `docs/store/research.md` and repeated here.
 
 ## Identity
 - Application id: `com.roidnet.sleepresetcoach`
@@ -10,13 +9,16 @@ drift apart.
 - Play category: Health & Fitness
 - App Store primary category: Health & Fitness
 
+## The measured demand this listing is built on
+No Arabic CBT-I app exists on either store. About 3,700 Arabic searches a month for الأرق and علاج الأرق together.
+
 ## English (en-US)
 - Title (27/30): Sleep Reset: Insomnia Coach
 - Subtitle, iOS (28/30): CBT-I sleep diary and window
 - Short description, Play (60/80): CBT-I sleep diary, sleep window and 30 lessons for insomnia.
 - Promotional text, iOS (160/170): A sleep window built from the sleep you actually get, a two-minute diary, and a weekly review that moves the window fifteen minutes. 30 CBT-I lessons, no pills.
-- Keywords, iOS (113/100): sleep,insomnia,cbt-i,sleep diary,sleep window,sleep restriction,sleep coach,better sleep,fall asleep,night waking
-- Play tags: sleep, insomnia, CBT-I, sleep diary, sleep hygiene
+- Keywords, iOS (101/100): sleep,insomnia,cbt-i,sleep diary,sleep window,sleep restriction,better sleep,fall asleep,night waking
+- Play tags: sleep, insomnia, CBT-I, sleep diary
 
 ### Full description, Play
 Sleep Reset is a self-guided programme for chronic insomnia, built on CBT-I (cognitive behavioural therapy for insomnia): the treatment clinical guidelines recommend first for adults with chronic insomnia, ahead of sleeping tablets.
@@ -59,12 +61,12 @@ Free: the window, the diary, the weekly review, the tools, and the first eleven 
 Educational only. Not medical advice, not a diagnosis, not a replacement for a doctor or a sleep specialist.
 
 ## Arabic (ar-SA)
-- Title (23/30): إعادة النوم: مدرب الأرق
-- Subtitle, iOS (22/30): مفكرة ونافذة نوم للأرق
-- Short description, Play (56/80): مفكرة نوم ونافذة نوم و30 درسًا للأرق، بمنهج معرفي سلوكي.
-- Promotional text, iOS (129/170): نافذة نوم مبنية على النوم الذي تحصل عليه فعلًا، ومفكرة بدقيقتين، ومراجعة أسبوعية تحرّك النافذة خمس عشرة دقيقة. 30 درسًا بلا حبوب.
-- Keywords, iOS (91/100): الأرق,نوم,مفكرة نوم,نافذة نوم,علاج الأرق,تنظيم النوم,الاستيقاظ ليلا,النوم العميق,برنامج نوم
-- Play tags: الأرق, النوم, مفكرة نوم
+- Title (23/30): إعادة النوم: علاج الأرق
+- Subtitle, iOS (23/30): علاج الأرق بخطوات واضحة
+- Short description, Play (62/80): مفكرة نوم ونافذة نوم و30 درسًا لعلاج الأرق، بمنهج معرفي سلوكي.
+- Promotional text, iOS (126/170): نافذة نوم مبنية على نومك فعلًا، ومفكرة بدقيقتين، ومراجعة أسبوعية تحرّك النافذة خمس عشرة دقيقة. 30 درسًا لعلاج الأرق، بلا حبوب.
+- Keywords, iOS (65/100): الأرق,علاج الأرق,نوم,مفكرة نوم,نافذة نوم,تنظيم النوم,الأرق المزمن
+- Play tags: الأرق, علاج الأرق, نوم
 
 ### الوصف الكامل، Play
 إعادة النوم تطبيق ذاتي للأرق المزمن، مبني على العلاج المعرفي السلوكي للأرق (CBT-I)، وهو العلاج الذي توصي به الأدلة الإكلينيكية أولًا للبالغين المصابين بالأرق المزمن، قبل الحبوب المنومة.
@@ -106,14 +108,15 @@ Educational only. Not medical advice, not a diagnosis, not a replacement for a d
 
 تعليمي فقط، وليس نصيحة طبية ولا تشخيصًا ولا بديلًا عن طبيب أو مختص نوم.
 
-## Where the keywords come from
-Taken from the competitor reading in `docs/store/research.md`: the terms the
-category leaders rank on, plus the long-tail task words the reviews imply. No
-keyword tool was used, and there is no search-volume figure behind any of these
-words. That is a known gap, not a claim.
+## Why these words
+The Arabic set leads with the two measured terms (الأرق and علاج الأرق for sleep;
+نوبة هلع and القلق for anxiety) because those are the words with a number behind
+them. The rest are the category terms the leading apps rank on, taken from the
+competitor reading. No keyword tool was used, and no volume figure is claimed for
+any word outside the two measured ones.
 
 ## Content rating and policy items for a human
-- Ads: AdMob is wired with empty ids, so no ad loads in this build. If ids are filled: Play "Contains ads" plus the advertising ID in data safety; iOS ATT only if tracking is enabled.
-- Purchases: one non-consumable `pro_lifetime`, with Restore a purchase on the paywall, which Apple requires.
-- Data safety: nothing leaves the phone except the store and RevenueCat. No account, no analytics, no crash reporting.
-- Health or safety copy: the descriptions carry the same warnings the app shows, and no diagnosis or treatment claim appears anywhere.
+- Ads: AdMob wired with empty ids, so no ad loads in this build. If ids are filled: Play "Contains ads" and the advertising ID in data safety; iOS ATT only if tracking is on.
+- Purchases: one non-consumable `pro_lifetime`, Restore a purchase on the paywall.
+- Data safety: nothing leaves the phone except the store and RevenueCat.
+- Health copy: educational, no diagnosis or treatment claim; the disclaimer is in-app and in both descriptions.

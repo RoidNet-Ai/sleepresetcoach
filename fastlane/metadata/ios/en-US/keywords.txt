@@ -1,1 +1,1 @@
-insomnia,cbt-i,sleep diary,sleep window,sleep coach,better sleep,fall asleep
+sleep,insomnia,cbt-i,sleep diary,sleep window,sleep restriction,better sleep,fall asleep,night waking
