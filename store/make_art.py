@@ -18,6 +18,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import artkit as K  # noqa: E402
+import palette as P  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -56,8 +57,10 @@ def fill(text):
 # ---------------------------------------------------------------- brand
 # The app's own palette: plum night, one apricot lamp, rose and mint for state.
 # Keep these equal to Palette.night in lib/core/theme/app_theme.dart.
-STORE = ((0x0F, 0x09, 0x17), (0x2E, 0x21, 0x40), (0xEF, 0xA9, 0x6A),
-         (0xF5, 0xF2, 0xF9))
+# Every colour below is a constant in lib/core/theme/app_theme.dart: the plum
+# night it draws on, its lamp for the pill, its deep lamp for the accent word,
+# its ink. Nothing typed here, so this sheet cannot wear another app's palette.
+STORE = P.store_palette(('bg', 'artGround', 'lamp', 'lampDeep', 'ink'))
 SCREEN_BG = (0x0F, 0x09, 0x17)
 CARD = (0x1D, 0x15, 0x27)
 CARD_SOFT = (0x29, 0x20, 0x35)
