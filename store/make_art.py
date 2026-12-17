@@ -114,7 +114,9 @@ def _bars(d, x, y, w, heights, colour):
 
 # The captured screens, in frame order, written by
 # test/capture_screens_test.dart from the real widget tree.
-CAPTURES = [f"{i:02d}" for i in range(1, 13)]
+# The two captures whose frames were cut for length are skipped here too, so
+# each frame keeps the screen it was written for.
+CAPTURES = ['01', '02', '03', '04', '05', '07', '08', '09', '11', '12']
 
 # ---------------------------------------------------------------- copy
 T = {
@@ -367,9 +369,6 @@ FRAMES = {'en': [('SLEEP WINDOW',
         ('FIRST WINDOW',
          [[('Your first night', False)], [('starts here.', True)]],
          'Two questions, then the plan'),
-        ('LESSON 6',
-         [[('Sleep is not', False)], [('a decision.', True)]],
-         '{nw} short lessons, in order'),
         ('EVERY NIGHT',
          [[('The pattern,', False)], [('not one night.', True)]],
          'Efficiency, night by night'),
@@ -379,9 +378,6 @@ FRAMES = {'en': [('SLEEP WINDOW',
         ('IN PLAIN WORDS',
          [[('Says what', False)], [('it is.', True)]],
          'Not a substitute for care'),
-        ('{f} FACTS',
-         [[('Every claim', False)], [('checkable.', True)]],
-         'Filtered by what it is about'),
         ('AWAKE AT 3',
          [[('Awake now?', False)], [('A way through.', True)]],
          'The protocol, one step at a time'),
@@ -403,9 +399,6 @@ FRAMES = {'en': [('SLEEP WINDOW',
         ('النافذة الأولى',
          [[('ليلتك الأولى', False)], [('تبدأ هنا.', True)]],
          'سؤالان ثم الخطة'),
-        ('الدرس 6',
-         [[('النوم ليس', False)], [('قرارًا.', True)]],
-         '{n} درسًا قصيرًا بالترتيب'),
         ('كل ليلة',
          [[('النمط،', False)], [('لا ليلة واحدة.', True)]],
          'الكفاءة ليلة بليلة'),
@@ -415,9 +408,6 @@ FRAMES = {'en': [('SLEEP WINDOW',
         ('بكلام واضح',
          [[('يقول ما', False)], [('هو.', True)]],
          'ليس بديلًا عن العلاج'),
-        ('{f} حقيقة',
-         [[('كل عبارة', False)], [('قابلة للتحقق.', True)]],
-         'مصنّفة بحسب موضوعها'),
         ('في الثالثة فجرًا',
          [[('مستيقظ الآن؟', False)], [('هناك طريق.', True)]],
          'الخطة، خطوة بخطوة'),
