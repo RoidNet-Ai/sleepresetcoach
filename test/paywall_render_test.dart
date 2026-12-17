@@ -14,7 +14,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// A package shaped exactly like the one RevenueCat hands the app, with the
 /// identifiers this app's RevenueCat project actually serves.
-Package _lifetime({String identifier = 'pro_lifetime'}) => Package.fromJson({
+Package _lifetime({
+  String identifier = 'pro_lifetime',
+  String price = r'$49.99',
+}) =>
+    Package.fromJson({
       'identifier': r'$rc_lifetime',
       'packageType': 'LIFETIME',
       'product': {
@@ -22,7 +26,7 @@ Package _lifetime({String identifier = 'pro_lifetime'}) => Package.fromJson({
         'description': 'Every lesson, every tool',
         'title': 'Pro Lifetime',
         'price': 49.99,
-        'priceString': r'$49.99',
+        'priceString': price,
         'currencyCode': 'USD',
         'productCategory': 'NON_SUBSCRIPTION',
       },
@@ -94,6 +98,20 @@ void main() {
       ),
     );
     expect(find.textContaining('49.99'), findsOneWidget);
+    expect(find.textContaining('not reachable'), findsNothing);
+  });
+
+  testWidgets('a long price in a wide currency still fits the button', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      BillingState(
+        configured: true,
+        current: _defaultOffering(_lifetime(price: 'SAR 1,234.00')),
+      ),
+    );
+    expect(find.textContaining('1,234.00'), findsOneWidget);
     expect(find.textContaining('not reachable'), findsNothing);
   });
 
