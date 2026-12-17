@@ -43,7 +43,10 @@ flutter run
 
 ## Store art and icons
 `python3 store/make_art.py` writes every frame in both locales (12 per
-language), using the template in `store/artkit.py`. `python3 store/make_icon.py`
+language), using the shared sheet kit in RoidNet-Ai/roidnet-workflows under
+`store-sheet` (set `STORE_SHEET_PATH` if it is not checked out beside this repo).
+This repo supplies only its palette names, copy and captures, in
+`store/sheet_config.py`. `python3 store/make_icon.py`
 draws the launcher icons for Android and iOS and the store icon, all from the
 app palette. Copy and keywords: `store/listing.md`. Research numbers:
 `docs/store/research.md`.
