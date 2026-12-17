@@ -93,7 +93,7 @@ class ProgramPage extends ConsumerWidget {
                 arabic: ar,
                 read: read.contains(lesson.index),
                 unlocked: isLessonUnlocked(
-                  lesson.index,
+                  lesson.index - 1,
                   lessonCount,
                   pro: pro,
                   rewardedExtra: state.rewardedExtra,

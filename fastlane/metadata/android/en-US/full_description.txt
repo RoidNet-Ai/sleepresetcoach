@@ -13,7 +13,7 @@ It is not a meditation library and it is not a sleep tracker. It does the three 
 
 Everything stays on your phone. No account, no sign-in, no email, and no copy of your diary on a server. The app works offline.
 
-Free: the sleep window, the diary, the weekly review, the facts, the 3 a.m. page, and the first twenty-seven lessons.
+Free: the sleep window, the diary, the weekly review, the facts, the 3 a.m. page, and the first twenty-eight lessons.
 One payment unlocks the remaining lessons. There is no subscription and nothing renews.
 
 This app is educational and is not medical advice. It does not diagnose or treat any condition, and it is not a replacement for care from a doctor or a sleep specialist. Do not drive or operate machinery when you are drowsy. If you snore loudly with pauses in breathing, wake gasping, or fall asleep without warning during the day, see a doctor: those need a clinician, not an app.
