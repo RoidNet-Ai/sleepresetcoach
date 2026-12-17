@@ -15,7 +15,7 @@ No Arabic CBT-I app exists on either store. About 3,700 Arabic searches a month 
 ## English (en-US)
 - Title (27/30): Sleep Reset: Insomnia Coach
 - Subtitle, iOS (28/30): CBT-I sleep diary and window
-- Short description, Play (61/80): CBT-I sleep diary, sleep window and 60 lessons for insomnia.
+- Short description, Play (60/80): CBT-I sleep diary, sleep window and 78 lessons for insomnia.
 - Promotional text, iOS (160/170): A sleep window built from the sleep you actually get, a two-minute diary, and a weekly review that moves the window fifteen minutes. 60 CBT-I lessons, no pills.
 - Keywords, iOS (101/100): sleep,insomnia,cbt-i,sleep diary,sleep window,sleep restriction,better sleep,fall asleep,night waking
 - Play tags: sleep, insomnia, CBT-I, sleep diary
@@ -28,7 +28,7 @@ It is not a meditation library and it is not a sleep tracker. It does the three 
 ✅ A sleep window built from the sleep you really get, not the sleep you wish for. You enter four answers once; the app works out a fixed bedtime and wake time.
 ✅ A two-minute morning diary: bedtime, getting-up time, minutes to fall asleep, minutes awake, and how it felt. That is the whole input.
 ✅ A weekly review that reads your last seven nights and moves the window fifteen minutes in one direction, with the reason in plain words: 85% sleep efficiency or below and the window comes in, 90% or above and it goes out.
-✅ 60 lessons in six stages: how sleep works, taking the bed back (stimulus control), the sleep window (restriction and efficiency), the 3 a.m. mind (worry time, thought records, letting go of effort), the day around the night (light, caffeine, alcohol, food, movement, naps), and keeping it (travel, setbacks, tapering, when to see a doctor).
+✅ 78 lessons in six stages: how sleep works, taking the bed back (stimulus control), the sleep window (restriction and efficiency), the 3 a.m. mind (worry time, thought records, letting go of effort), the day around the night (light, caffeine, alcohol, food, movement, naps), and keeping it (travel, setbacks, tapering, when to see a doctor).
 ✅ Facts about sleep you can check: caffeine half-life, what a sleep cycle is, why watching the clock makes a waking longer.
 
 Everything stays on your phone. No account, no sign-in, no email, and no copy of your diary on a server. The app works offline.
@@ -50,7 +50,7 @@ Bedtime, getting-up time, minutes to fall asleep, minutes awake, and how it felt
 A WEEKLY REVIEW THAT MOVES ONE THING
 At 85% sleep efficiency or below, the window comes in fifteen minutes. At 90% or above, it goes out. In between, hold another week.
 
-60 LESSONS IN SIX STAGES
+78 LESSONS IN SIX STAGES
 How sleep works. Taking the bed back. The sleep window. The 3 a.m. mind. Keeping it.
 
 ON YOUR PHONE ONLY
@@ -63,8 +63,8 @@ Educational only. Not medical advice, not a diagnosis, not a replacement for a d
 ## Arabic (ar-SA)
 - Title (23/30): إعادة النوم: علاج الأرق
 - Subtitle, iOS (23/30): علاج الأرق بخطوات واضحة
-- Short description, Play (62/80): مفكرة نوم ونافذة نوم و60 درسًا لعلاج الأرق، بمنهج معرفي سلوكي.
-- Promotional text, iOS (126/170): نافذة نوم مبنية على نومك فعلًا، ومفكرة بدقيقتين، ومراجعة أسبوعية تحرّك النافذة خمس عشرة دقيقة. 60 درسًا لعلاج الأرق، بلا حبوب.
+- Short description, Play (62/80): مفكرة نوم ونافذة نوم و78 درسًا لعلاج الأرق، بمنهج معرفي سلوكي.
+- Promotional text, iOS (126/170): نافذة نوم مبنية على نومك فعلًا، ومفكرة بدقيقتين، ومراجعة أسبوعية تحرّك النافذة خمس عشرة دقيقة. 78 درسًا لعلاج الأرق، بلا حبوب.
 - Keywords, iOS (65/100): الأرق,علاج الأرق,نوم,مفكرة نوم,نافذة نوم,تنظيم النوم,الأرق المزمن
 - Play tags: الأرق, علاج الأرق, نوم
 
@@ -76,7 +76,7 @@ Educational only. Not medical advice, not a diagnosis, not a replacement for a d
 ✅ نافذة نوم مبنية على النوم الذي تحصل عليه فعلًا، لا الذي تتمناه. تُدخل أربع إجابات مرة واحدة، فيحسب التطبيق وقت نوم ووقت استيقاظ ثابتين.
 ✅ مفكرة صباحية بدقيقتين: وقت النوم، وقت النهوض، دقائق حتى النوم، دقائق الاستيقاظ، وكيف كانت الليلة. هذا كل المدخلات.
 ✅ مراجعة أسبوعية تقرأ لياليك السبع الأخيرة وتحرّك النافذة خمس عشرة دقيقة في اتجاه واحد، مع السبب بكلمات واضحة: كفاءة 85% أو أقل فتُقلَّص النافذة، و90% أو أكثر فتتوسع.
-✅ 60 درسًا في ست مراحل: كيف يعمل النوم، استعادة السرير (التحكم بالمثيرات)، نافذة النوم (التضييق والكفاءة)، عقل الثالثة فجرًا (موعد القلق وسجل الأفكار وترك الجهد)، والنهار حول الليل (الضوء والكافيين والكحول والطعام والحركة والقيلولة)، والحفاظ عليه (السفر والانتكاسات والتخفيف ومتى تراجع طبيبًا).
+✅ 78 درسًا في ست مراحل: كيف يعمل النوم، استعادة السرير (التحكم بالمثيرات)، نافذة النوم (التضييق والكفاءة)، عقل الثالثة فجرًا (موعد القلق وسجل الأفكار وترك الجهد)، والنهار حول الليل (الضوء والكافيين والكحول والطعام والحركة والقيلولة)، والحفاظ عليه (السفر والانتكاسات والتخفيف ومتى تراجع طبيبًا).
 ✅ حقائق عن النوم يمكنك التحقق منها: عمر النصف للكافيين، ما هي دورة النوم، ولماذا تجعل مراقبة الساعة الاستيقاظ أطول.
 
 كل شيء يبقى على هاتفك. لا حساب، ولا تسجيل دخول، ولا بريد، ولا نسخة من مفكرتك على خادم. والتطبيق يعمل دون إنترنت.
@@ -98,7 +98,7 @@ Educational only. Not medical advice, not a diagnosis, not a replacement for a d
 مراجعة أسبوعية تحرّك شيئًا واحدًا
 كفاءة 85% أو أقل: تدخل النافذة خمس عشرة دقيقة. و90% أو أكثر: تتوسع. وبينهما: انتظر أسبوعًا آخر.
 
-60 درسًا في ست مراحل
+78 درسًا في ست مراحل
 كيف يعمل النوم. استعادة السرير. نافذة النوم. عقل الثالثة فجرًا. الحفاظ عليه.
 
 على هاتفك فقط

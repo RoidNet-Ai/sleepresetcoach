@@ -22,6 +22,7 @@ import 'package:sleepresetcoach/features/onboarding/onboarding_page.dart';
 import 'package:sleepresetcoach/features/program/facts_page.dart';
 import 'package:sleepresetcoach/features/awake/awake_page.dart';
 import 'package:sleepresetcoach/features/tools/caffeine_page.dart';
+import 'package:sleepresetcoach/features/tools/sleep_visit_page.dart';
 import 'package:sleepresetcoach/features/tools/thoughts_page.dart';
 import 'package:sleepresetcoach/features/program/program_page.dart';
 import 'package:sleepresetcoach/features/progress/progress_page.dart';
@@ -184,6 +185,7 @@ void main() {
       ('11', () => const AwakePage()),
       ('12', () => const CaffeinePage()),
       ('13', () => const ThoughtsPage()),
+      ('14', () => const SleepVisitPage()),
     ];
 
     for (final (index, build) in screens) {

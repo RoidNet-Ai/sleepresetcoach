@@ -56,28 +56,20 @@ class HomePage extends ConsumerWidget {
               style: theme.textTheme.bodyMedium?.copyWith(color: p.muted),
             ),
           ],
-          const SizedBox(height: 18),
-          Row(
-            children: [
-              Expanded(
-                child: _QuickTile(
-                  scene: Scene.bed,
-                  title: context.tr('diaryCta'),
-                  sub: context.tr(logged ? 'diaryDone' : 'diarySubShort'),
-                  done: logged,
-                  onTap: () => context.go('/diary'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _QuickTile(
-                  scene: Scene.clockThree,
-                  title: context.tr('awakeTitle'),
-                  sub: context.tr('awakeSubShort'),
-                  onTap: () => context.push('/awake'),
-                ),
-              ),
-            ],
+          const SizedBox(height: 16),
+          const _NightEntry(),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              onPressed: () => context.push('/sleep-visit'),
+              child: Text(context.tr('nightHelpLink')),
+            ),
+          ),
+          _ToolRow(
+            scene: Scene.bed,
+            title: context.tr('diaryCta'),
+            sub: context.tr(logged ? 'diaryDone' : 'diarySubShort'),
+            onTap: () => context.go('/diary'),
           ),
           const SizedBox(height: 22),
           _SectionTitle(
@@ -147,6 +139,12 @@ class HomePage extends ConsumerWidget {
             title: context.tr('thoughtTitle'),
             sub: context.tr('thoughtSubShort'),
             onTap: () => context.push('/thoughts'),
+          ),
+          _ToolRow(
+            scene: Scene.shield,
+            title: context.tr('visitTitle'),
+            sub: context.tr('visitSubtitle'),
+            onTap: () => context.push('/sleep-visit'),
           ),
           _ToolRow(
             scene: Scene.moonPhases,
@@ -321,53 +319,40 @@ class _BigTime extends StatelessWidget {
   }
 }
 
-class _QuickTile extends StatelessWidget {
-  const _QuickTile({
-    required this.scene,
-    required this.title,
-    required this.sub,
-    required this.onTap,
-    this.done = false,
-  });
-
-  final Scene scene;
-  final String title;
-  final String sub;
-  final VoidCallback onTap;
-  final bool done;
+/// An easy way to reach the night-time guide without hunting through tools.
+class _NightEntry extends StatelessWidget {
+  const _NightEntry();
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final p = Palette.of(context);
-    return Card(
+    return Material(
+      color: p.artGround,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
+        onTap: () => context.push('/awake'),
         child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.all(12),
+          child: Row(
             children: [
-              Row(
-                children: [
-                  SceneMark(scene: scene, size: 46),
-                  const Spacer(),
-                  if (done)
-                    Icon(Icons.check_circle_rounded, size: 18, color: p.mint)
-                  else
-                    Icon(Icons.arrow_forward_rounded, size: 18, color: p.muted),
-                ],
+              const SizedBox(
+                width: 92,
+                child: SceneArt(scene: Scene.clockThree, height: 82, radius: 10),
               ),
-              const SizedBox(height: 12),
-              Text(title, style: theme.textTheme.titleSmall),
-              const SizedBox(height: 3),
-              Text(
-                sub,
-                style: theme.textTheme.bodySmall,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(context.tr('awakeTitle'), style: theme.textTheme.titleLarge),
+                    const SizedBox(height: 4),
+                    Text(context.tr('nightQuick'), style: theme.textTheme.bodySmall),
+                  ],
+                ),
               ),
+              Icon(Icons.arrow_forward_ios_rounded, color: p.ink, size: 15),
             ],
           ),
         ),

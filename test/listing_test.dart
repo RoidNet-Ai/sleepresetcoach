@@ -26,7 +26,7 @@ const Map<int, String> _en = {
   10: 'ten',
   20: 'twenty',
   21: 'twenty-one',
-  26: 'twenty-six',
+  28: 'twenty-eight',
   30: 'thirty',
   40: 'forty',
   50: 'fifty',
@@ -52,7 +52,7 @@ const Map<int, String> _arStages = {
 };
 
 /// The ordinal the Arabic listing uses for the free-lesson count.
-const Map<int, String> _arFree = {26: 'السادسة والعشرين'};
+const Map<int, String> _arFree = {28: 'الثامنة والعشرين'};
 
 String _word(int n) {
   final w = _en[n];
@@ -72,10 +72,10 @@ void main() {
   String read(String path) => File(path).readAsStringSync();
 
   test('the numbers the app shows are the numbers the listing claims', () {
-    expect(lessonsTotal, 72, reason: 'the program changed; the listings below');
+    expect(lessonsTotal, 78, reason: 'the program changed; the listings below');
     expect(stagesTotal, 6);
-    expect(freeTotal, 26);
-    expect(factsTotal, 105);
+    expect(freeTotal, 28);
+    expect(factsTotal, 111);
     expect(windTotal, 21);
   });
 

@@ -24,6 +24,7 @@ import 'features/settings/settings_page.dart';
 import 'features/awake/awake_page.dart';
 import 'features/tools/caffeine_page.dart';
 import 'features/tools/thoughts_page.dart';
+import 'features/tools/sleep_visit_page.dart';
 
 final _router = GoRouter(
   initialLocation: '/home',
@@ -56,6 +57,7 @@ final _router = GoRouter(
     GoRoute(path: '/review', builder: (_, _) => const ReviewPage()),
     GoRoute(path: '/facts', builder: (_, _) => const FactsPage()),
     GoRoute(path: '/awake', builder: (_, _) => const AwakePage()),
+    GoRoute(path: '/sleep-visit', builder: (_, _) => const SleepVisitPage()),
     GoRoute(path: '/caffeine', builder: (_, _) => const CaffeinePage()),
     GoRoute(path: '/thoughts', builder: (_, _) => const ThoughtsPage()),
     GoRoute(

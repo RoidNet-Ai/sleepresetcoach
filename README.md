@@ -7,10 +7,10 @@ GoRouter, English and Arabic (RTL, Latin digits in both).
 - Sleep window built from the sleep a person actually gets (`lib/core/models/sleep.dart`).
 - Two-minute diary, one row per night, stored on the device.
 - Weekly review: 85/90 sleep-efficiency rule, fifteen-minute change, with the reason.
-- 60 lessons in six stages (`lib/core/data/lessons*.dart`): how sleep works,
+- 78 lessons in six stages (`lib/core/data/lessons*.dart`): how sleep works,
   taking the bed back, the sleep window, the 3 a.m. mind, the day around the
   night, and keeping it.
-- 85 sleep facts with six kinds and filters (`lib/core/data/facts*.dart`), 21
+- 111 sleep facts with six kinds and filters (`lib/core/data/facts*.dart`), 21
   wind-down steps, a thought record with a library of night sentences, an
   "Awake now" protocol for a night that has already gone wrong, and a caffeine
   cutoff calculator.

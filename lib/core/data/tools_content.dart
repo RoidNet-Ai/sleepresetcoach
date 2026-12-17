@@ -14,8 +14,8 @@ class AwakeStep {
 
 const List<AwakeStep> awakeSteps = [
   AwakeStep(
-    'You are awake. That is not an emergency, and nothing has gone wrong.',
-    'أنت مستيقظ. هذا ليس طارئًا، ولم يحدث أي خطأ.',
+    'Being awake can be frustrating. If you feel unwell or unsafe, get help instead of following the routine.',
+    'قد يكون الاستيقاظ مزعجًا. إذا شعرت بتوعّك أو لم تكن بأمان، فاطلب المساعدة بدل اتباع الروتين.',
     Scene.moonrise,
   ),
   AwakeStep(
@@ -24,8 +24,8 @@ const List<AwakeStep> awakeSteps = [
     Scene.phone,
   ),
   AwakeStep(
-    'If you are awake and frustrated, get up. Roughly twenty minutes is the guide, and you will learn to feel it without a clock.',
-    'إن كنت مستيقظًا ومحبَطًا، انهض. الدليل نحو عشرين دقيقة، وستتعلم الإحساس بها دون ساعة.',
+    'If you feel frustrated and can move safely, try getting up for a quiet activity. Use enough light to see where you are going.',
+    'إذا شعرت بالضيق وكنت تستطيع التحرك بأمان، فجرّب النهوض لنشاط هادئ. استخدم ضوءًا يكفي لرؤية طريقك.',
     Scene.bed,
   ),
   AwakeStep(
@@ -34,8 +34,8 @@ const List<AwakeStep> awakeSteps = [
     Scene.laundry,
   ),
   AwakeStep(
-    'No food, no alcohol, no news, no argument, no bill paying. Nothing that can start the day early.',
-    'لا طعام، لا كحول، لا أخبار، لا جدال، لا دفع فواتير. لا شيء يمكن أن يبدأ النهار مبكرًا.',
+    'Leave work and news for later if you can. Take care of anything you need for your health.',
+    'اترك العمل والأخبار لوقت لاحق إن استطعت، واعتنِ بما تحتاج إليه لصحتك.',
     Scene.nightstand,
   ),
   AwakeStep(
@@ -44,8 +44,8 @@ const List<AwakeStep> awakeSteps = [
     Scene.curtain,
   ),
   AwakeStep(
-    'Tomorrow the wake time stays the same, whatever tonight did. That is what makes the next night different.',
-    'غدًا يبقى وقت الاستيقاظ كما هو، أيًّا فعلت الليلة. هذا ما يجعل الليلة القادمة مختلفة.',
+    'Try to keep your usual wake time when practical. If you are too sleepy to drive or work safely, put safety before the schedule.',
+    'حاول أن تحافظ على وقت استيقاظك المعتاد ما أمكن. وإذا منعك النعاس من القيادة أو العمل بأمان، فضع سلامتك قبل الجدول.',
     Scene.alarm,
   ),
 ];

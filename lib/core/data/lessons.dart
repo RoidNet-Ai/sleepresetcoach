@@ -3,6 +3,7 @@ import 'lessons_deep.dart';
 import 'lessons_deep2.dart';
 import 'lessons_extra.dart';
 import 'lessons_more.dart';
+import 'practical_sleep.dart';
 
 /// The program: lessons in six stages, written for someone whose sleep
 /// has been broken for months. Each lesson says one thing to understand and
@@ -414,6 +415,11 @@ List<Lesson> _program() {
     for (final lesson in all.where((l) => l.stage == s)) {
       out.add(lesson.at(out.length + 1));
     }
+  }
+  // Append new material after the core IDs; saved progress is keyed by ID.
+  // Each stage still shows its own practical lesson after its core lessons.
+  for (final lesson in practicalSleepLessons) {
+    out.add(lesson.at(out.length + 1));
   }
   return List<Lesson>.unmodifiable(out);
 }

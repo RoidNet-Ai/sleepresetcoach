@@ -1,6 +1,7 @@
 import '../art/scene_art.dart';
 import 'facts_deep.dart';
 import 'facts_more.dart';
+import 'practical_sleep.dart';
 
 /// What a fact is about. The list can be filtered by it, and each one has its
 /// own drawing, so a fact is a picture as well as a sentence.
@@ -149,6 +150,7 @@ final List<SleepFact> facts = List<SleepFact>.unmodifiable([
   ...factsCore,
   ...factsDeep,
   ...factsMore,
+  ...practicalSleepFacts,
 ]);
 
 /// Facts of one kind, in list order.
