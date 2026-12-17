@@ -1,3 +1,4 @@
-// The AdMob application id for this app, from its own record on account
-// pub-1953373847953177. Committed, so every configuration builds the same id.
-ADMOB_APP_ID = ca-app-pub-1953373847953177~4188421663
+// The AdMob application id for this app. Empty until it has its own AdMob
+// record: the id that used to sit here was walkingplan's and was removed on
+// 2026-12-17 so this app cannot serve into that app's account.
+ADMOB_APP_ID = 
