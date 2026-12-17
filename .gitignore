@@ -1,12 +1,14 @@
 # Flutter build output
-/build/
+# Local secrets
+*.iml
+*.jks
+*.keystore
+*.pyc
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
-*.iml
 .idea/
-# Local secrets
+/build/
+__pycache__/
 android/key.properties
-*.jks
-*.keystore
 play-sa.json
