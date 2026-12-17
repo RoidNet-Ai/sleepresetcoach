@@ -114,11 +114,10 @@ def _bars(d, x, y, w, heights, colour):
 
 # The captured screens, in frame order, written by
 # test/capture_screens_test.dart from the real widget tree.
-# The captures are named in the order the frames read, not by file number: the
-# raw set carries a duplicate awake-now screen (09 and 11) and a duplicate
-# caffeine screen (10 and 12), so position alone would put the wrong screen
-# under the wrong copy.
-CAPTURES = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '12']
+# Each frame names the capture it shows, because the capture set is bigger than
+# the frame set: the lesson, facts and thoughts screens are captured but not
+# used, and pairing by position would put the wrong screen under the copy.
+CAPTURES = ['01', '02', '03', '04', '05', '07', '08', '09', '11', '12']
 
 # ---------------------------------------------------------------- copy
 T = {
@@ -468,8 +467,6 @@ def main():
         raw[lang] = shots
         loc = "en-US" if lang == "en" else "ar-SA"
         play = "en-US" if lang == "en" else "ar"
-        for i, shot in enumerate(shots, start=1):
-            save(shot, f"{ROOT}/fastlane/screenshots/{loc}/raw/{i:02d}.png")
 
         frames = FRAMES[lang]
         for i, shot in enumerate(shots):
@@ -488,7 +485,7 @@ def main():
                 save(K.compose(shot, 1080, 1920, STORE, pill, runs, sub, lang,
                                bleed=0.78),
                      f"{ROOT}/fastlane/metadata/android/{play}/images/"
-                     f"phoneScreenshots/designed/{i + 1:02d}.png")
+                     f"phoneScreenshots/{i + 1:02d}.png")
 
         brand, tagline, chips = SUBS[lang]
         save(K.header_img(3840, 1646, STORE, lang,
