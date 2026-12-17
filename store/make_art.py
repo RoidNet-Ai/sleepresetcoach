@@ -114,9 +114,11 @@ def _bars(d, x, y, w, heights, colour):
 
 # The captured screens, in frame order, written by
 # test/capture_screens_test.dart from the real widget tree.
-# The two captures whose frames were cut for length are skipped here too, so
-# each frame keeps the screen it was written for.
-CAPTURES = ['01', '02', '03', '04', '05', '07', '08', '09', '11', '12']
+# The captures are named in the order the frames read, not by file number: the
+# raw set carries a duplicate awake-now screen (09 and 11) and a duplicate
+# caffeine screen (10 and 12), so position alone would put the wrong screen
+# under the wrong copy.
+CAPTURES = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '12']
 
 # ---------------------------------------------------------------- copy
 T = {
