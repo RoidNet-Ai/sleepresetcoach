@@ -5,16 +5,28 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 
 import '../state/app_state.dart';
 
-/// RevenueCat public SDK keys are passed at build time, for example
-/// `--dart-define=RC_ANDROID_KEY=goog_xxx --dart-define=RC_IOS_KEY=appl_xxx`.
-/// Fail-closed: without a key, or when RevenueCat init fails, the free
-/// tier stays open and paid days stay locked for non-subscribers. A cached
-/// entitlement still unlocks. Billing failure must never unlock everything.
+/// RevenueCat public SDK keys. They ship in the app (see below); a build can
+/// still override them with `--dart-define=RC_ANDROID_KEY=goog_xxx`.
+/// Fail-closed: when RevenueCat init fails the free tier stays open and paid
+/// days stay locked for non-subscribers. A cached entitlement still unlocks.
+/// Billing failure must never unlock everything.
 class BillingConfig {
   BillingConfig._();
 
-  static const String androidKey = String.fromEnvironment('RC_ANDROID_KEY');
-  static const String iosKey = String.fromEnvironment('RC_IOS_KEY');
+  /// This app's own RevenueCat project (RoidNet, read 2026-12-17). A public
+  /// SDK key is made to ship inside the app: it can only read this project's
+  /// offerings, never the account. So a build needs no extra input and no
+  /// secret, and `--dart-define` still overrides it for a test-store build.
+  static const String _androidDefine = String.fromEnvironment('RC_ANDROID_KEY');
+  static const String _iosDefine = String.fromEnvironment('RC_IOS_KEY');
+  static const String _androidBuiltIn = 'goog_YAugLNHCdOEKcoNejloWaVHOBWy';
+  static const String _iosBuiltIn = 'appl_wewtvmGQzBnUQPeKimEtcCXioBt';
+
+  /// An empty `--dart-define` (a workflow passing an unset secret) must not
+  /// blank the key: it falls back to the built-in one.
+  static const String androidKey =
+      _androidDefine == '' ? _androidBuiltIn : _androidDefine;
+  static const String iosKey = _iosDefine == '' ? _iosBuiltIn : _iosDefine;
 
   /// Entitlement identifier configured in RevenueCat.
   static const String entitlement = 'pro';
@@ -67,7 +79,11 @@ class BillingState {
         final id = pkg.storeProduct.identifier;
         // Apple identifiers carry the bundle prefix
         // (com.roidnet.sleepresetcoach.pro_lifetime); Play ones do not.
-        if (id == productId || id.endsWith('.$productId')) return pkg;
+        if (id == productId ||
+            id.startsWith('$productId:') ||
+            id.endsWith('.$productId')) {
+          return pkg;
+        }
       }
     }
     return null;
