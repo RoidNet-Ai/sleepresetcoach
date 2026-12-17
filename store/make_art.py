@@ -26,6 +26,28 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COUNTS = json.load(open(f"{ROOT}/store/counts.json", encoding="utf-8"))
 
 
+_ONES = ("zero one two three four five six seven eight nine ten eleven twelve "
+         "thirteen fourteen fifteen sixteen seventeen eighteen nineteen").split()
+_TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+
+
+def spell(n):
+    """The count in words, for the one sentence that reads as prose."""
+    n = int(n)
+    if n < 20:
+        return _ONES[n]
+    if n < 100:
+        t, o = divmod(n, 10)
+        return _TENS[t] + ("-" + _ONES[o] if o else "")
+    h, r = divmod(n, 100)
+    return _ONES[h] + " hundred" + (" and " + spell(r) if r else "")
+
+
+# A number spelled out in a frame drifts the moment the app changes; the one
+# prose count in the set is therefore spelled from the same asset as the digits.
+COUNTS["nw"] = spell(COUNTS["n"]).capitalize()
+
+
 def fill(text):
     """Formats {n}-style placeholders in a frame line from COUNTS."""
     return text.format(**COUNTS) if isinstance(text, str) else text
@@ -344,7 +366,7 @@ FRAMES = {'en': [('SLEEP WINDOW',
          'Two questions, then the plan'),
         ('LESSON 6',
          [[('Sleep is not', False)], [('a decision.', True)]],
-         'Sixty short lessons, in order'),
+         '{nw} short lessons, in order'),
         ('EVERY NIGHT',
          [[('The pattern,', False)], [('not one night.', True)]],
          'Efficiency, night by night'),
@@ -380,7 +402,7 @@ FRAMES = {'en': [('SLEEP WINDOW',
          'سؤالان ثم الخطة'),
         ('الدرس 6',
          [[('النوم ليس', False)], [('قرارًا.', True)]],
-         'ستون درسًا قصيرًا بالترتيب'),
+         '{n} درسًا قصيرًا بالترتيب'),
         ('كل ليلة',
          [[('النمط،', False)], [('لا ليلة واحدة.', True)]],
          'الكفاءة ليلة بليلة'),
