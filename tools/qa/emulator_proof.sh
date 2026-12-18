@@ -212,13 +212,13 @@ swipe_down() {
 swipe_small_up() {
   local size w h
   size="$(screen_size)"; w="${size%x*}"; h="${size#*x}"
-  adb shell input swipe $((w / 2)) $((h * 3 / 5)) $((w / 2)) $((h * 2 / 5)) 1200
+  adb shell input swipe $((w / 2)) $((h * 3 / 5)) $((w / 2)) $((h * 2 / 5)) 600
   sleep 1
 }
 swipe_small_down() {
   local size w h
   size="$(screen_size)"; w="${size%x*}"; h="${size#*x}"
-  adb shell input swipe $((w / 2)) $((h * 2 / 5)) $((w / 2)) $((h * 3 / 5)) 1200
+  adb shell input swipe $((w / 2)) $((h * 2 / 5)) $((w / 2)) $((h * 3 / 5)) 600
   sleep 1
 }
 
@@ -227,13 +227,13 @@ swipe_small_down() {
 swipe_tiny_up() {
   local size w h
   size="$(screen_size)"; w="${size%x*}"; h="${size#*x}"
-  adb shell input swipe $((w / 2)) $((h * 56 / 100)) $((w / 2)) $((h * 44 / 100)) 1200
+  adb shell input swipe $((w / 2)) $((h * 56 / 100)) $((w / 2)) $((h * 44 / 100)) 600
   sleep 1
 }
 swipe_tiny_down() {
   local size w h
   size="$(screen_size)"; w="${size%x*}"; h="${size#*x}"
-  adb shell input swipe $((w / 2)) $((h * 44 / 100)) $((w / 2)) $((h * 56 / 100)) 1200
+  adb shell input swipe $((w / 2)) $((h * 44 / 100)) $((w / 2)) $((h * 56 / 100)) 600
   sleep 1
 }
 
@@ -311,7 +311,7 @@ scroll_to_top() { # scroll_to_top <dump-name> [max-swipes]
   xml="$(dump_ui "$name")"
   prev="$(ui_signature "$xml")"
   while [ "$i" -lt "$max" ]; do
-    swipe_small_down; i=$((i + 1))
+    swipe_down; i=$((i + 1))
     xml="$(dump_ui "$name")"
     sig="$(ui_signature "$xml")"
     if [ "$sig" = "$prev" ]; then
