@@ -212,13 +212,13 @@ swipe_down() {
 swipe_small_up() {
   local size w h
   size="$(screen_size)"; w="${size%x*}"; h="${size#*x}"
-  adb shell input swipe $((w / 2)) $((h * 3 / 5)) $((w / 2)) $((h * 2 / 5)) 600
+  adb shell input swipe $((w / 2)) $((h * 55 / 100)) $((w / 2)) $((h * 45 / 100)) 600
   sleep 1
 }
 swipe_small_down() {
   local size w h
   size="$(screen_size)"; w="${size%x*}"; h="${size#*x}"
-  adb shell input swipe $((w / 2)) $((h * 2 / 5)) $((w / 2)) $((h * 3 / 5)) 600
+  adb shell input swipe $((w / 2)) $((h * 45 / 100)) $((w / 2)) $((h * 55 / 100)) 600
   sleep 1
 }
 
@@ -227,13 +227,13 @@ swipe_small_down() {
 swipe_tiny_up() {
   local size w h
   size="$(screen_size)"; w="${size%x*}"; h="${size#*x}"
-  adb shell input swipe $((w / 2)) $((h * 56 / 100)) $((w / 2)) $((h * 44 / 100)) 600
+  adb shell input swipe $((w / 2)) $((h * 52 / 100)) $((w / 2)) $((h * 48 / 100)) 600
   sleep 1
 }
 swipe_tiny_down() {
   local size w h
   size="$(screen_size)"; w="${size%x*}"; h="${size#*x}"
-  adb shell input swipe $((w / 2)) $((h * 44 / 100)) $((w / 2)) $((h * 56 / 100)) 600
+  adb shell input swipe $((w / 2)) $((h * 48 / 100)) $((w / 2)) $((h * 52 / 100)) 600
   sleep 1
 }
 
