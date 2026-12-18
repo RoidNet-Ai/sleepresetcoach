@@ -1091,7 +1091,23 @@ if ! has_text "$xml" "lessons free" contains; then
   fi
 fi
 # Return to the very top of the program list (signature-confirmed, not
-# a fixed swipe count).
+# a fixed swipe count). The interstitial dismiss can land on home or
+# leave an ad activity in focus, so re-open the Program tab and verify
+# lesson rows are really visible before the native/lesson29 scroll.
+for attempt in 1 2 3; do
+  ensure_no_fullscreen_ad
+  xml="$(dump_ui 11-back-in-program)"
+  numbers="$(lesson_numbers "$xml")"
+  if [ -n "$numbers" ]; then break; fi
+  echo "program rows not visible after interstitial (attempt $attempt); re-opening Program tab"
+  open_bottom_tab 2 "Program" "البرنامج" 11-back-in-program \
+    "lessons free" "How the program works" || true
+  xml="$(dump_ui 11-back-in-program)"
+  if has_text "$xml" "How the program works" contains && has_text "$xml" "Got it" exact; then
+    tap_text "Got it" exact 11-back-in-program || true
+    sleep 1
+  fi
+done
 scroll_to_top 11-back-in-program 12 || true
 
 # Native ad (after stage 2) on the way down to lesson 29, then lesson 29.
