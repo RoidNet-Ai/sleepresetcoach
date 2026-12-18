@@ -112,7 +112,7 @@ void main() {
     final freeWord = _arFree[freeTotal];
     expect(stagesWord, isNotNull);
     expect(freeWord, isNotNull);
-    expect(t, contains('$lessonsTotal درسًا بمنهج CBT-I في $stagesWord مراحل'));
+    expect(t, contains('$lessonsTotal درسًا في $stagesWord مراحل'));
     expect(t, contains('$freeTotal درسًا من $lessonsTotal'));
   });
 
