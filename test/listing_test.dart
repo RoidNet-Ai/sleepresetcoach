@@ -81,8 +81,8 @@ void main() {
 
   test('Google Play, English', () {
     final t = read('fastlane/metadata/android/en-US/full_description.txt');
-    expect(t, contains('$lessonsTotal lessons in ${_word(stagesTotal)} stages'));
-    expect(t, contains('first ${_word(freeTotal)} lessons'));
+    expect(t, contains('$lessonsTotal CBT-I lessons in ${_word(stagesTotal)} stages'));
+    expect(t, contains('$freeTotal of the $lessonsTotal lessons'));
     expect(t, contains('$factsTotal facts'));
     expect(t, contains('$windTotal steps'));
   });
@@ -93,8 +93,8 @@ void main() {
     final freeWord = _arFree[freeTotal];
     expect(stagesWord, isNotNull, reason: 'add the word to _arStages');
     expect(freeWord, isNotNull, reason: 'add the ordinal to _arFree');
-    expect(t, contains('$lessonsTotal درسًا في $stagesWord مراحل'));
-    expect(t, contains('الدروس $freeWord الأولى'));
+    expect(t, contains('$lessonsTotal درسًا بمنهج CBT-I في $stagesWord مراحل'));
+    expect(t, contains('$freeTotal درسًا من $lessonsTotal'));
   });
 
   test('App Store, English', () {
@@ -103,7 +103,7 @@ void main() {
         t,
         contains(
             '$lessonsTotal LESSONS IN ${_word(stagesTotal).toUpperCase()} STAGES'));
-    expect(t, contains('first ${_word(freeTotal)} lessons'));
+    expect(t, contains('$freeTotal of the $lessonsTotal lessons'));
   });
 
   test('App Store, Arabic', () {
@@ -112,8 +112,8 @@ void main() {
     final freeWord = _arFree[freeTotal];
     expect(stagesWord, isNotNull);
     expect(freeWord, isNotNull);
-    expect(t, contains('$lessonsTotal درسًا في $stagesWord مراحل'));
-    expect(t, contains('الدروس $freeWord الأولى'));
+    expect(t, contains('$lessonsTotal درسًا بمنهج CBT-I في $stagesWord مراحل'));
+    expect(t, contains('$freeTotal درسًا من $lessonsTotal'));
   });
 
   // Ads: a promise that the unlock removes ads is only allowed once an ad unit

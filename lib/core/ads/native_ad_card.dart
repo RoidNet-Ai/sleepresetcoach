@@ -10,7 +10,7 @@ import 'ads_init.dart';
 /// Rendered by the app's own platform factory (id `listTile`, Android
 /// ListTileNativeAdFactory / iOS ListTileNativeAdFactory) so the main
 /// image/video asset shows in a real MediaView bound to the ad's
-/// mediaContent, as Google requires — not a NativeTemplateStyle.
+/// mediaContent, as Google requires — not a the plugin template.
 /// Collapses to nothing until loaded, on failure, or for Pro users.
 class NativeAdCard extends StatefulWidget {
   const NativeAdCard({super.key});
