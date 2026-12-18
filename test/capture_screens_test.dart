@@ -58,6 +58,8 @@ String _seed() => jsonEncode({
       'windSteps': [1, 3],
       'thoughts': [],
       'windowHistory': [],
+      // Captures show the screens, not first-entry explanation dialogs.
+      'seenHelp': ['diary', 'program', 'thoughts'],
     });
 
 /// Material icons are not in the test bundle, so a capture without this draws

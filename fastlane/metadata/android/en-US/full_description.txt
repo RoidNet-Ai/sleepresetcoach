@@ -1,19 +1,31 @@
-Sleep Reset is a self-guided program for chronic insomnia, built on CBT-I (cognitive behavioral therapy for insomnia): the treatment clinical guidelines recommend first for adults with chronic insomnia, ahead of sleeping tablets.
+🌙 Sleep Reset: Insomnia Coach — a CBT-I sleep program for insomnia
 
-It is not a meditation library and it is not a sleep tracker. It does the three things CBT-I actually does, in order, and shows you the numbers behind each one.
+Sleep Reset is a self-guided, educational sleep program for adults who live with insomnia. It is built on the principles of CBT-I (cognitive behavioral therapy for insomnia), the approach clinical guidelines recommend first for chronic insomnia in adults. This insomnia program teaches the method step by step; it does not diagnose or treat you, and it never replaces a doctor or a sleep specialist.
 
-✅ A sleep window built from the sleep you really get, not the sleep you wish for. You enter four answers once; the app works out a fixed bedtime and wake time.
-✅ A two-minute morning diary: bedtime, getting-up time, minutes to fall asleep, minutes awake, and how it felt. That is the whole input.
-✅ A weekly review that reads your last seven nights and moves the window fifteen minutes in one direction, with the reason in plain words: 85% sleep efficiency or below and the window comes in, 90% or above and it goes out.
-✅ 78 lessons in six stages: how sleep works, taking the bed back (stimulus control), the sleep window (restriction and efficiency), the 3 a.m. mind (worry time, thought records, letting go of effort), the day around the night (light, caffeine, alcohol, food, movement, naps), and keeping it (travel, setbacks, tapering, when to see a doctor).
-✅ 111 facts about sleep you can check, each sorted by what it is about, from caffeine half-life to why watching the clock makes a waking longer.
-✅ An "Awake now" page: the protocol for a night that has already gone wrong, one step at a time, for the hour when nobody can think.
-✅ A caffeine cutoff tool: pick what you drank and when, and see roughly what is still in your body at lights out.
-✅ A wind-down list of 21 steps, and a thought library of the sentences that arrive at night with a fairer one beside each.
+It is not a meditation library and it is not a sleep tracker. Sleep Reset gives you a sleep window, a sleep diary, a weekly review and 78 insomnia lessons, and it shows you the sleep numbers behind every change.
 
-Everything stays on your phone. No account, no sign-in, no email, and no copy of your diary on a server. The app works offline.
+✅ A sleep window built from the sleep you really get, not the sleep you wish for. You enter four answers once; the app works out a fixed bedtime and wake time for your sleep window.
+✅ A two-minute morning sleep diary: bedtime, getting-up time, minutes to fall asleep, minutes awake in the night, nap minutes, and how the night felt. That sleep diary is the whole input.
+✅ A weekly sleep review that reads your last seven nights and moves the sleep window fifteen minutes in one direction, with the reason in plain words: 85% sleep efficiency or below and the window comes in, 90% or above and it goes out.
+✅ 78 CBT-I lessons in six stages: how sleep works, taking the bed back (stimulus control), the sleep window (restriction and efficiency), the 3 a.m. mind (worry time, thought records, letting go of effort), the day around the night (light, caffeine, alcohol, food, movement, naps), and keeping it (travel, setbacks, tapering, when to see a doctor).
+✅ 111 sleep facts you can check, each sorted by what it is about, from caffeine half-life to why watching the clock makes a night waking longer.
 
-Free: the sleep window, the diary, the weekly review, the facts, the 3 a.m. page, and the first twenty-eight lessons.
-One payment unlocks the remaining lessons. There is no subscription and nothing renews.
+🌙 Tools for the night itself
+✅ An "Awake now" page: a calm protocol for a night that has already gone wrong, one step at a time, for the hour when nobody can think clearly.
+✅ A caffeine cutoff tool: pick what you drank and when, and see roughly how much caffeine is still in your body at lights out.
+✅ A wind-down list of 21 steps to build your own evening routine, and a thought library with the sentences that arrive at night and a fairer sentence beside each one.
+✅ A progress page that shows your sleep pattern night by night, so one bad night never decides anything on its own.
 
-This app is educational and is not medical advice. It does not diagnose or treat any condition, and it is not a replacement for care from a doctor or a sleep specialist. Do not drive or operate machinery when you are drowsy. If you snore loudly with pauses in breathing, wake gasping, or fall asleep without warning during the day, see a doctor: those need a clinician, not an app.
+🌙 Private by design
+Everything stays on your phone. No account, no sign-in, no email, and no copy of your sleep diary on a server. The app works offline, in English and Arabic, with Latin digits in both languages.
+
+🌙 Free and Pro
+Free: the sleep window, the sleep diary, the weekly review, the tools, the 111 facts, and the first 28 of the 78 lessons (35%).
+Pro: one payment unlocks the remaining 50 lessons and removes all ads. There is no subscription and nothing renews. A discounted one-time offer may appear if you close the first offer; it unlocks exactly the same Pro content.
+
+🌙 Please read this once
+This app is educational and is not medical advice. It does not diagnose or treat any condition, and it is not a replacement for care from a doctor or a sleep specialist. Do not drive or operate machinery when you are drowsy. If you are pregnant, take medication, have a heart condition, a seizure disorder, bipolar disorder or sleep apnoea, or your mood has been low for weeks, talk to a doctor before you narrow your sleep window. If you snore loudly with pauses in breathing, wake gasping, or fall asleep without warning during the day, see a doctor: those need a clinician, not an app.
+
+Download Sleep Reset, set your first sleep window tonight, and let your own sleep diary decide the next small change, one week at a time.
+
+For support and inquiries: info@roidnet.com

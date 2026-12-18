@@ -26,7 +26,7 @@ class _BannerAdBarState extends State<BannerAdBar> {
   Timer? _retry;
 
   Future<void> _load() async {
-    if (_requested || !mounted || kIsWeb) return;
+    if (_requested || !mounted || kIsWeb || AdsInit.pro) return;
     _requested = true;
     try {
       // A fixed 320x50 banner, not an anchored adaptive one. The adaptive size

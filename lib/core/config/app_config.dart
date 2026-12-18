@@ -7,7 +7,7 @@ class AppConfig {
   static const String packageName = 'com.roidnet.sleepresetcoach';
   static const String packageSuffix = 'sleepresetcoach';
   static const String appNameEn = 'Sleep Reset: Insomnia Coach';
-  static const String appNameAr = 'إعادة النوم: علاج الأرق';
+  static const String appNameAr = 'إعادة النوم: مدرب الأرق';
   static const String developerName = 'RoidNet';
 
   /// Health app: the disclaimer screen is required before first use.
@@ -39,9 +39,12 @@ class AppConfig {
   static String getWhatsappUrl(String languageCode) {
     final isArabic = languageCode == 'ar';
     final appName = isArabic ? appNameAr : appNameEn;
+    // Approved wording, verbatim from the RoidNet flutter skill
+    // (reference/roidnet-standards.md). Do not reword: the guard test
+    // checks for exactly this app-development message.
     final message = isArabic
-        ? 'السلام عليكم، أرغب بتطوير تطبيق خاص بي، وأود الاستفسار عن التفاصيل والتكلفة. وصلت إليكم من تطبيق $appName.'
-        : 'Hello, I would like to develop my own app and ask about the details and cost. I found you through the $appName app.';
+        ? 'السلام عليكم، أنا قادم من تطبيق ($appName) وأرغب في الاستفسار عن خدمات تطوير التطبيقات مخصصة.'
+        : 'Hello, I am coming from ($appName) app and I want to inquire about custom app development services.';
     return 'https://wa.me/$whatsappNumber?text=${Uri.encodeComponent(message)}';
   }
 }

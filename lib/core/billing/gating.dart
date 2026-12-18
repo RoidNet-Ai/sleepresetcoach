@@ -15,8 +15,12 @@ int unlockedLessonsFor(
   required bool pro,
   required int rewardedExtra,
 }) {
+  if (total <= 0) return 0;
   if (pro) return total;
-  final open = freeStepsFor(total) + rewardedExtra;
+  // A negative or corrupt rewarded count must never shrink the free tier,
+  // and earned lessons can never open more than the whole programme.
+  final extra = rewardedExtra < 0 ? 0 : rewardedExtra;
+  final open = freeStepsFor(total) + extra;
   return open > total ? total : open;
 }
 
@@ -29,4 +33,5 @@ bool isLessonUnlocked(
   required bool pro,
   required int rewardedExtra,
 }) =>
+    index >= 0 &&
     index < unlockedLessonsFor(total, pro: pro, rewardedExtra: rewardedExtra);

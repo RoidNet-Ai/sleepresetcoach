@@ -8,7 +8,7 @@ import '../state/app_state.dart';
 /// RevenueCat public SDK keys. They ship in the app (see below); a build can
 /// still override them with `--dart-define=RC_ANDROID_KEY=goog_xxx`.
 /// Fail-closed: when RevenueCat init fails the free tier stays open and paid
-/// days stay locked for non-subscribers. A cached entitlement still unlocks.
+/// lessons stay locked for non-subscribers. A cached entitlement still unlocks.
 /// Billing failure must never unlock everything.
 class BillingConfig {
   BillingConfig._();
@@ -39,7 +39,7 @@ class BillingConfig {
     return defaultTargetPlatform == TargetPlatform.iOS ? iosKey : androidKey;
   }
 
-  /// This app sells one thing: a one-time unlock of every plan day
+  /// This app sells one thing: a one-time unlock of every lesson
   /// (and removal of all ads).
   /// Product id (Play, App Store and RevenueCat must match):
   static const String lifetime = 'pro_lifetime';
@@ -55,6 +55,7 @@ class BillingState {
     this.pro = false,
     this.current,
     this.welcome,
+    this.allPackages = const [],
     this.loading = false,
     this.error,
   });
@@ -63,6 +64,10 @@ class BillingState {
   final bool pro;
   final Offering? current;
   final Offering? welcome;
+
+  /// Every package in every offering, so a product is found wherever the
+  /// store setup placed it (current, welcome, or a later offering).
+  final List<Package> allPackages;
   final bool loading;
   final String? error;
 
@@ -74,8 +79,13 @@ class BillingState {
   /// welcome offerings so the discount product is found wherever the
   /// store setup placed it. Null means the price is not available yet.
   Package? packageFor(String productId) {
-    for (final offering in [current, welcome]) {
-      for (final pkg in offering?.availablePackages ?? const <Package>[]) {
+    final pools = <List<Package>>[
+      current?.availablePackages ?? const [],
+      welcome?.availablePackages ?? const [],
+      allPackages,
+    ];
+    for (final pool in pools) {
+      for (final pkg in pool) {
         final id = pkg.storeProduct.identifier;
         // Apple identifiers carry the bundle prefix
         // (com.roidnet.sleepresetcoach.pro_lifetime); Play ones do not.
@@ -94,6 +104,7 @@ class BillingState {
     bool? pro,
     Offering? current,
     Offering? welcome,
+    List<Package>? allPackages,
     bool? loading,
     String? error,
     bool clearError = false,
@@ -103,6 +114,7 @@ class BillingState {
         pro: pro ?? this.pro,
         current: current ?? this.current,
         welcome: welcome ?? this.welcome,
+        allPackages: allPackages ?? this.allPackages,
         loading: loading ?? this.loading,
         error: clearError ? null : (error ?? this.error),
       );
@@ -122,7 +134,7 @@ class BillingNotifier extends Notifier<BillingState> {
     final key = BillingConfig.apiKey;
     if (key.isEmpty) return;
     try {
-      await Purchases.setLogLevel(LogLevel.debug);
+      await Purchases.setLogLevel(kDebugMode ? LogLevel.debug : LogLevel.warn);
       await Purchases.configure(PurchasesConfiguration(key));
       debugPrint('Billing: configured keyPrefix=${key.substring(0, 5)}');
       state = state.copyWith(configured: true);
@@ -159,6 +171,9 @@ class BillingNotifier extends Notifier<BillingState> {
       state = state.copyWith(
         current: offerings.current,
         welcome: offerings.all[BillingConfig.welcomeOffering],
+        allPackages: [
+          for (final o in offerings.all.values) ...o.availablePackages,
+        ],
         loading: false,
       );
     } catch (e) {
@@ -184,6 +199,9 @@ class BillingNotifier extends Notifier<BillingState> {
             : 'purchase',
       );
       return false;
+    } catch (_) {
+      state = state.copyWith(loading: false, error: 'purchase');
+      return false;
     }
   }
 
@@ -194,7 +212,7 @@ class BillingNotifier extends Notifier<BillingState> {
       _apply(await Purchases.restorePurchases());
       state = state.copyWith(loading: false);
       return state.pro;
-    } on PlatformException {
+    } catch (_) {
       state = state.copyWith(loading: false, error: 'restore');
       return false;
     }

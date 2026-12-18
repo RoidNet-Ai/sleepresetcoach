@@ -1,1 +1,1 @@
-sleep,insomnia,cbt-i,sleep diary,sleep window,sleep restriction,better sleep,fall asleep,night waking
+restriction,better,fall,asleep,night,waking,efficiency,hygiene,program,help,chronic,awake,bedtime

@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ads/ad_config.dart';
 import '../../core/art/scene_art.dart';
 import '../../core/billing/billing.dart';
 import '../../core/l10n/strings.dart';
@@ -162,7 +164,7 @@ class SettingsPage extends ConsumerWidget {
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => _privacy(context),
                 ),
-                const RoidnetSettingsSection(skip: {'privacy', 'terms'}),
+                const RoidnetSettingsSection(),
               ],
             ),
           ),
@@ -173,14 +175,7 @@ class SettingsPage extends ConsumerWidget {
             label: Text(context.tr('settingsReset'),
                 style: TextStyle(color: p.dawn)),
           ),
-          const SizedBox(height: 6),
-          Center(
-            child: Text(
-              '${context.tr('developedBy')} · v1.1.0',
-              style: theme.textTheme.bodySmall,
-              textAlign: TextAlign.center,
-            ),
-          ),
+          const _ConsentOptionsTile(),
         ],
       ),
     );
@@ -355,6 +350,48 @@ class _Choice extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// UMP privacy options (ads skill): shown only when ads are configured
+/// and the consent SDK says a privacy-options entry is required, so the
+/// user can change or withdraw ad consent after first launch.
+class _ConsentOptionsTile extends StatefulWidget {
+  const _ConsentOptionsTile();
+
+  @override
+  State<_ConsentOptionsTile> createState() => _ConsentOptionsTileState();
+}
+
+class _ConsentOptionsTileState extends State<_ConsentOptionsTile> {
+  bool _required = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!AdConfig.isConfigured) return;
+    ConsentInformation.instance
+        .getPrivacyOptionsRequirementStatus()
+        .then((status) {
+      if (mounted) {
+        setState(() =>
+            _required = status == PrivacyOptionsRequirementStatus.required);
+      }
+    }).catchError((_) {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_required) return const SizedBox.shrink();
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.privacy_tip_outlined),
+        title: Text(context.tr('consentOptions')),
+        subtitle: Text(context.tr('consentOptionsSub')),
+        trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: () => ConsentForm.showPrivacyOptionsForm((_) {}),
       ),
     );
   }
