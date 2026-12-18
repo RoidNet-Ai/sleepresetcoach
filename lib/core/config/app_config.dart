@@ -29,8 +29,11 @@ class AppConfig {
       'https://roidnet.com/links/apps.html?utm_source=$packageSuffix';
   static String get whatsappChannelUrl =>
       'https://roidnet.com/l/wa-channel/?utm_source=$packageSuffix';
-  /// In-app contact: WhatsApp button only, on the owner's Syrian number.
-  /// The number is never displayed as text in the UI (owner rule 2026-12-15).
+  /// Contact by market (owner rule 2026-12-18): Arabic UI = WhatsApp
+  /// button on the owner's Syrian number with the development-services
+  /// message; English UI = support email first, WhatsApp secondary in
+  /// settings with an app-support message. The number is never displayed
+  /// as text in the UI.
   static String get whatsapp => 'https://wa.me/$whatsappNumber';
   static const String roidnetUrl = 'https://roidnet.com/';
   static const String supportEmail = 'info@roidnet.com';
@@ -39,12 +42,13 @@ class AppConfig {
   static String getWhatsappUrl(String languageCode) {
     final isArabic = languageCode == 'ar';
     final appName = isArabic ? appNameAr : appNameEn;
-    // Approved wording, verbatim from the RoidNet flutter skill
-    // (reference/roidnet-standards.md). Do not reword: the guard test
-    // checks for exactly this app-development message.
+    // Arabic wording verbatim from the RoidNet flutter skill
+    // (reference/roidnet-standards.md). English is app support only,
+    // never selling development services (owner rule 2026-12-18).
+    // The guard test checks both exactly.
     final message = isArabic
         ? 'السلام عليكم، أنا قادم من تطبيق ($appName) وأرغب في الاستفسار عن خدمات تطوير التطبيقات مخصصة.'
-        : 'Hello, I am coming from ($appName) app and I want to inquire about custom app development services.';
+        : 'Hello, I need help with the ($appName) app.';
     return 'https://wa.me/$whatsappNumber?text=${Uri.encodeComponent(message)}';
   }
 }

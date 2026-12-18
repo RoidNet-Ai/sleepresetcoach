@@ -22,6 +22,7 @@ const Map<String, Map<String, String>> _roidnetStrings = {
     'terms': 'Terms of Use',
     'dev': 'Developed by RoidNet',
     'contact': 'Contact us on WhatsApp',
+    'emailSupport': 'Email support',
     'website': 'Website',
     'version': 'Version',
   },
@@ -131,6 +132,18 @@ class RoidnetSettingsSection extends StatelessWidget {
         () => _roidnetLaunch(AppConfig.termsOfUseUrl));
     if (!skip.contains('developer')) {
       tiles.add(const Divider(height: 1));
+      // Contact by market (owner rule 2026-12-18): English UI gets the
+      // support-email button first and WhatsApp secondary; Arabic UI
+      // keeps WhatsApp as the contact button.
+      if (code != 'ar') {
+        tiles.add(ListTile(
+          leading: const Icon(Icons.mail_outline),
+          title: Text(t('emailSupport')),
+          subtitle: const Text(AppConfig.supportEmail),
+          onTap: () => _roidnetLaunch(
+              'mailto:${AppConfig.supportEmail}?subject=${Uri.encodeComponent('${AppConfig.appNameEn} support')}'),
+        ));
+      }
       tiles.add(ListTile(
         leading: const Icon(Icons.chat_outlined),
         title: Text(t('contact')),

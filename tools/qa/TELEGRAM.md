@@ -49,13 +49,13 @@ Notes that matter:
 - The workflow rewrites `pubspec.yaml` version from the inputs, builds the
   signed arm64 release APK, creates a GitHub Release `v1.0.0-5`, then sends
   `build/app/outputs/flutter-apk/app-release.apk` with caption
-  `🚀 sleepresetcoach v1.0.0+5 <telegram_note>`.
+  `🚀 sleepresetcoach v1.0.0+6 <telegram_note>`.
 - The caption is load-bearing: the organizer groups APKs by the
   `🚀 <app>` caption prefix. An APK sent without it (filename
   `app-release.apk`) groups as `unknown-<message-id>` and will never be
   matched as this app's old build. Never send this app's APK with a
   different caption shape.
-- Keep `version_name`/`version_code` equal to `pubspec.yaml` (`1.0.0+5`)
+- Keep `version_name`/`version_code` equal to `pubspec.yaml` (`1.0.0+6`)
   unless deliberately bumping; the inputs win over the file.
 
 ## 2. List, delete this app's old APKs, verify one remains
@@ -90,7 +90,7 @@ Order (owner rule: only the newest APK of the app stays in the group):
    prints `DELETED <ids>` and `RESULT ok` (delete is revoke-for-everyone).
 4. **Verify**: dispatch `mode=list` again. Done means the log shows
    `APP sleepresetcoach count=1 keep=<the new message id>` with a single
-   `KEEP` line for `v1.0.0+5` and no `DELETE_CANDIDATE` under this app.
+   `KEEP` line for `v1.0.0+6` and no `DELETE_CANDIDATE` under this app.
 
 Failure lines to recognise in the log: `RESULT not_authorized` (the CI
 user session is no longer logged in — owner action, do not re-enter

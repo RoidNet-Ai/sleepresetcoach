@@ -50,7 +50,9 @@ void main() {
     expect(
         en,
         contains(
-            'I am coming from (${AppConfig.appNameEn}) app and I want to inquire about custom app development services.'));
+            'I need help with the (${AppConfig.appNameEn}) app.'));
+    expect(en, isNot(contains('development services')),
+        reason: 'English WhatsApp is app support only (owner rule 2026-12-18)');
     final turkish = RegExp(r'\+90[\s\-]?5|9055\d|0090');
     final rendered = RegExp(r'Text\([^)]*(whatsappNumber|contactPhone)');
     for (final f in files) {
