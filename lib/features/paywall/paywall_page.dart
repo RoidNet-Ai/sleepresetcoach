@@ -115,7 +115,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
               ? null
               : () => setState(() => _selectedId = plan.productId),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
@@ -132,7 +132,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                   color: selected ? p.primary : p.muted,
                   size: 26,
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,7 +174,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 8),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
