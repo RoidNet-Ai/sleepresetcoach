@@ -13,7 +13,7 @@
 - الاسم (23/30): `إعادة النوم: مدرب الأرق`
 - العنوان الفرعي iOS (28/30): `مفكرة ونافذة ومراجعة أسبوعية`
 - الوصف القصير Play (56/80): `مفكرة نوم ونافذة نوم و78 درسًا للأرق، بمنهج معرفي سلوكي.`
-- النص الترويجي iOS (130/170): `78 درسًا بمنهج CBT-I، ونافذة نوم من لياليك الحقيقية، ومفكرة بدقيقتين ومراجعة أسبوعية. أول 28 درسًا مجانًا. دفعة واحدة، بلا اشتراك.`
+- النص الترويجي iOS: انظر `fastlane/metadata/ios/ar-SA/promotional_text.txt` (خطط أسبوعية وشهرية وسنوية ومدى الحياة).
 - كلمات iOS (67/100): `علاج,تنظيم,استيقاظ,ليلًا,كفاءة,عادات,برنامج,مزمن,نعاس,يقظة,سرير,قلق` (لا كلمة مكررة من الاسم/العنوان الفرعي)
 
 ## Categories and tags (official lists only)
@@ -24,8 +24,7 @@
 
 ## What is free, what is paid
 - Free: sleep window, diary, weekly review, tools (Awake now, caffeine cutoff, wind-down, thought library), the 111 facts, and lessons 1-28 (35% of 78).
-- Paid: one payment, `pro_lifetime`, unlocks the remaining 50 lessons and removes all ads. A `pro_lifetime_discount` product (same unlock, lower one-time price) is shown when the first paywall is closed. No subscription, nothing renews.
-- AD GATE: AdMob ids are still empty in code, so no ad loads today. The "removes all ads" line in the listings is correct only for the planned build with real AdMob ids filled. Do NOT submit this copy with a build whose AdMob ids are empty; either fill the ids first or delete that line.
+- Paid (unified model, 2026-12-18): `pro_weekly` USD 4.99/week, `pro_monthly` USD 12.99/month, `pro_yearly` USD 39.99/year, `pro_lifetime` USD 49.99 once; discount page `pro_yearly_discount` USD 24.99/year and `pro_lifetime_discount` USD 29.99 once (Apple: `pro_lifetime_offer`). Every plan unlocks the remaining 50 lessons and removes all ads. Competitor/pricing study: `docs/store/research.md`.
 
 ## Store images in this repo
 - Apple: `fastlane/screenshots/{en-US,ar-SA}/designed/` 10 frames at 1320x2868, `designed-1179x2556/` 10 frames at 1179x2556, `ipad13/` 10 frames at 2064x2752, plus `header-3840x1646.png` and `search-3840x2560.png` inside `designed/`.
