@@ -121,6 +121,7 @@
 			isa = PBXGroup;
 			children = (
 				A1B2C3D41E00000000000002 /* PrivacyInfo.xcprivacy */,
+				AD9F1C0000000000000000A2 /* InfoPlist.strings */,
 				97C146FA1CF9000F007C117D /* Main.storyboard */,
 				97C146FD1CF9000F007C117D /* Assets.xcassets */,
 				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
