@@ -132,7 +132,7 @@ echo "$CERTS" | grep -E "certificate SHA-256 digest" | head -1 || true
 # on the launcher; this only proves the resource shipped).
 # Resource names are shrunk/obfuscated in release, so prove the icon via
 # aapt badging (application-icon line) instead of the zip listing.
-if "$AAPT" dump badging "$OUTPUT_APK" | grep -q "^application-icon"; then
+if echo "$BADGING" | grep -q "^application-icon"; then
   echo "Launcher icon present in APK (aapt badging)."
 else
   echo "::error::No application icon in APK badging."
