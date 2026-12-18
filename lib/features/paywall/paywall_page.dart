@@ -137,17 +137,17 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Flexible(
-                            child: Text(
-                              context.tr(plan.titleKey),
-                              style: theme.textTheme.titleLarge
-                                  ?.copyWith(fontWeight: FontWeight.w700),
-                            ),
+                          Text(
+                            context.tr(plan.titleKey),
+                            style: theme.textTheme.titleLarge
+                                ?.copyWith(fontWeight: FontWeight.w700),
                           ),
-                          if (plan.bestValue) ...[
-                            const SizedBox(width: 8),
+                          if (plan.bestValue)
                             Container(
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 8, vertical: 3),
@@ -163,7 +163,6 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                                 ),
                               ),
                             ),
-                          ],
                         ],
                       ),
                       const SizedBox(height: 4),
