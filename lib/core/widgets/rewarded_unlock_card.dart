@@ -81,7 +81,7 @@ class _RewardedUnlockCardState extends ConsumerState<RewardedUnlockCard> {
                             .read(sleepProvider.notifier)
                             .addRewardedLesson();
                       }
-                      if (!mounted) return;
+                      if (!context.mounted) return;
                       setState(() => _busy = false);
                       messenger.showSnackBar(
                         SnackBar(

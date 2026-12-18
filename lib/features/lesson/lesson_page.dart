@@ -202,7 +202,7 @@ class _LockedLessonState extends ConsumerState<_LockedLesson> {
                           .read(sleepProvider.notifier)
                           .addRewardedLesson();
                     }
-                    if (!mounted) return;
+                    if (!context.mounted) return;
                     setState(() => _busy = false);
                     if (!earned) {
                       messenger.showSnackBar(

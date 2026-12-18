@@ -154,7 +154,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                         final ok = await ref
                             .read(billingProvider.notifier)
                             .buy(package);
-                        if (!mounted) return;
+                        if (!context.mounted) return;
                         setState(() => _busy = false);
                         if (ok) context.go('/home');
                       },
