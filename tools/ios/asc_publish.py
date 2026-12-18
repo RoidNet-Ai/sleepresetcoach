@@ -152,7 +152,13 @@ def replace_creative(c, st):
         loc = st["vlocs"].get(locale)
         if not loc:
             continue
+        # Only header/search placements are replaced here. APP_SCREENSHOT
+        # placements ARE the screenshots in Apple's asset-library model:
+        # deleting them empties the screenshot sets (learned run
+        # 50396611800, screenshots read back 0/0).
         for p in ap.placements(c, loc["id"]):
+            if p["attributes"].get("placementType") not in ap.CREATIVE:
+                continue
             code, _ = c.call(
                 "DELETE", f"/v1/appAssetLibraryPlacements/{p['id']}")
             print("DELETED placement", locale,
@@ -240,11 +246,13 @@ def check_assets(st):
         for (loc2, dtype) in st["shots"]:
             if loc2 == locale and "IPAD" in dtype:
                 fail(f"read-back {locale} iPad set {dtype} still present")
-        types = {p["attributes"].get("placementType")
-                 for p in st["placements"].get(locale, [])}
-        if types != set(ap.CREATIVE):
-            fail(f"read-back {locale} placements {types}, "
-                 f"want {set(ap.CREATIVE)}")
+        types = [p["attributes"].get("placementType")
+                 for p in st["placements"].get(locale, [])]
+        if not set(ap.CREATIVE) <= set(types):
+            fail(f"read-back {locale} placements {sorted(set(types))}, "
+                 f"want header+search present")
+        print("PLACEMENT_COUNT", locale, len(types),
+              "screenshots=", types.count("APP_SCREENSHOT"), flush=True)
 
 
 def product_items(c, st):
