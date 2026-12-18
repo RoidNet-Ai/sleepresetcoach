@@ -44,7 +44,7 @@ The proof APK is the same signed release build (same version, signing and
 dart-defines) carrying **arm64-v8a + x86_64**, because an arm64-only APK
 cannot install on the x86_64 emulator image. CI's artifact is arm64-only.
 
-Flow, all by uiautomator text matching (no fixed coordinates):
+Flow, by uiautomator text matching:
 clean install -> launcher label/icon screenshot -> onboarding (welcome,
 intake, window result) -> disclaimer -> paywall -> close -> discount
 offer -> close -> home (banner position vs bottom bar, rewarded entry) ->
@@ -53,26 +53,46 @@ finished-lesson break, native ad with `Ad` label, lesson 29 locked with
 rewarded entry) -> settings English -> Arabic -> English -> HOME 20s ->
 warm resume (app-open) -> final pid/FATAL/ANR checks.
 
+Bottom tabs (Tonight/Diary/Program/Settings) are tapped by the
+bottom-most label match inside the bottom-bar strip — never a first match
+in page content (home carries a `The program` action and a `Tonight`
+kicker; tab semantics may also merge the label, e.g. `Program, tab 3 of
+4`). If no label matches, the tap falls back to bar coordinates for the
+tab index (mirrored in RTL), the destination screen is verified by
+markers the previous screen does not carry, and a failed verification
+retries once by coordinates. The summary detail names the route used
+(`label-exact` / `label-contains` / `coords` / `coords-rtl`). Launch is
+proved by the rendered onboarding plus no FATAL; pid/focus are retried
+(pidof can read empty for a moment after launch) and reported as
+evidence, not as a single-shot gate.
+
 Verdicts in `proof-output/summary.txt` (also the run's step summary):
 
 - **PASS** — proved on screen or in logcat.
 - **NOTE** — not shown, but the reason is documented from evidence: an ad
   format no-filled (logcat `AdsInit: banner/native/interstitial/appOpen
-  <code> ...`, placement collapsed with no placeholder), or the paywall
-  showed the explicit in-app store-unreachable state instead of a price
-  (normal on an emulator with no Play account/products).
+  <code> ...`, placement collapsed with no placeholder), a native request
+  proved in logcat (`AdsInit: native requesting ...`) with no fill/result
+  inside the wait, or the paywall showed the explicit in-app
+  store-unreachable state instead of a price (normal on an emulator with
+  no Play account/products).
 - **FAIL** — not proved and no documented reason, a silent ads path (no
   `AdsInit` log line at all), a loaded ad that never rendered, or any
-  FATAL/ANR. Any FAIL fails the workflow; install/launch failure exits
-  immediately.
+  FATAL/ANR. For a missing native ad the script first searches logcat
+  more widely (GMA SDK `Ads`/`MobileAds` failed-to-load and no-fill
+  lines, saved redacted to `logs/native-ad-search.txt`); an unattributed
+  SDK failure still FAILs, because banner/interstitial/app-open log the
+  same lines and it does not prove the native placement ever requested.
+  Any FAIL fails the workflow; install/launch failure exits immediately.
 
 Dispatch input `strict_ads=true` turns ad no-fill NOTEs into FAILs (use it
 once the AdMob app is linked/published and fill is expected).
 
 Evidence artifact: `screenshots/` (numbered, in flow order), `ui/`
 (uiautomator dumps), `logs/` (logcat + AdsInit excerpts with ad-unit/SDK
-keys redacted, dumpsys package/activity, install output, device info),
-`summary.txt`, and the proof APK itself.
+keys redacted, `native-ad-search.txt` when the native ad never rendered,
+dumpsys package/activity, install output, device info), `summary.txt`,
+and the proof APK itself.
 
 Ads are never tapped, and the rewarded button is proved **visible**, not
 clicked — clicking real ads from CI would be invalid traffic. The
@@ -90,8 +110,12 @@ the APK.
    it. Do not ship that artifact.
 3. **Emulator boot timeout / KVM** — runner/image issue, not the app;
    re-dispatch. The summary step says no `summary.txt` was produced.
-4. **`[FAIL] launch`** — open `screenshots/02-launch-failure.png` and
-   `logs/logcat-launch-failure.txt` (FATAL lines first).
+4. **`[FAIL] launch`** — the onboarding never rendered in 60s, or it
+   rendered with a FATAL in logcat. Open
+   `screenshots/02-launch-failure.png` and
+   `logs/logcat-launch-failure.txt` (FATAL lines first). A pid/focus
+   reading that stays unreadable after retries is reported in the launch
+   detail but does not fail a rendered, FATAL-free launch.
 5. **A `[FAIL]` mid-flow** — the matching numbered screenshot + `ui/*.xml`
    show what was actually on screen; usually a copy change in
    `lib/core/l10n/strings.dart` (the script matches exact EN/AR strings:
@@ -101,7 +125,8 @@ the APK.
    (new/unlinked AdMob app, emulator traffic), `unconfigured` means the
    AdMob app id did not reach the build, `consentDenied` means the UMP
    form was refused. A silent ads path (no line at all) is a FAIL, by
-   design.
+   design. For `native_ad`, `logs/native-ad-search.txt` holds the wider
+   AdMob/native logcat search behind the verdict.
 7. **Paywall NOTE** — store-unreachable on the emulator; a real price
    needs Play products reachable from a signed-in device. A paywall FAIL
    means neither price nor the explicit error state appeared.

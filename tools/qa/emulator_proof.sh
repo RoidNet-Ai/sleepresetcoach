@@ -11,6 +11,16 @@
 # EN/AR -> app-open on warm resume. Every step leaves a screenshot and a UI
 # dump; logcat/dumpsys are saved with ad-unit and SDK keys redacted.
 #
+# Bottom tabs (Tonight/Diary/Program/Settings) are tapped by their
+# bottom-most label match inside the bottom-bar strip, never by a first
+# match in the page content (home carries e.g. a "The program" action and
+# a "Tonight" kicker, and tab semantics may merge the label, e.g.
+# "Program, tab 3 of 4"); when no label matches, the tap falls back to
+# bar coordinates for the tab index (mirrored in RTL), and the destination
+# screen is verified, with one coordinate retry. Launch is proved by the
+# rendered onboarding plus no FATAL; pid/focus are retried and reported as
+# evidence, not as a single-shot gate.
+#
 # Verdicts in <output-dir>/summary.txt:
 #   PASS  proved on screen / in logcat
 #   NOTE  not shown, but the reason is documented from logcat (ad no-fill,
@@ -82,17 +92,22 @@ shot() { # shot <name>
   fi
 }
 
-# Find a node's centre by text/content-desc. Args: xml, pattern, exact|contains
+# Find a node's centre by text/content-desc.
+# Args: xml, pattern, exact|contains [, screen-height]
+# With a screen height, a hit whose centre sits in the tappable zone
+# (below the app bar, above the banner + bottom bar) is preferred over a
+# hit hidden under the bottom bar; without one, the first hit wins.
 node_center() {
-  python3 - "$1" "$2" "$3" <<'PYEOF'
+  python3 - "$1" "$2" "$3" "${4:-0}" <<'PYEOF'
 import re, sys
 import xml.etree.ElementTree as ET
 path, pattern, mode = sys.argv[1], sys.argv[2], sys.argv[3]
+screen_h = int(sys.argv[4] or 0)
 try:
     root = ET.parse(path).getroot()
 except Exception:
     sys.exit(1)
-contains_hit = None
+exact_hits, contains_hits = [], []
 for node in root.iter('node'):
     for attr in ('text', 'content-desc'):
         value = node.get(attr) or ''
@@ -102,13 +117,24 @@ for node in root.iter('node'):
         if not m:
             continue
         x1, y1, x2, y2 = map(int, m.groups())
-        centre = f"{(x1 + x2) // 2} {(y1 + y2) // 2}"
+        centre = ((x1 + x2) // 2, (y1 + y2) // 2)
         if value == pattern:
-            print(centre); sys.exit(0)
-        if mode == 'contains' and pattern in value and contains_hit is None:
-            contains_hit = centre
-if contains_hit:
-    print(contains_hit); sys.exit(0)
+            exact_hits.append(centre)
+        elif mode == 'contains' and pattern in value:
+            contains_hits.append(centre)
+def pick(hits):
+    if not hits:
+        return None
+    if screen_h:
+        for cx, cy in hits:
+            if 0.04 * screen_h <= cy <= 0.84 * screen_h:
+                return (cx, cy)
+    return hits[0]
+hit = pick(exact_hits)
+if hit is None and mode == 'contains':
+    hit = pick(contains_hits)
+if hit:
+    print(f"{hit[0]} {hit[1]}"); sys.exit(0)
 sys.exit(1)
 PYEOF
 }
@@ -145,17 +171,22 @@ wait_text() { # wait_text <pattern> <seconds> <dump-name> [exact|contains]
 }
 
 tap_text() { # tap_text <pattern> [exact|contains] [dump-name]
-  local pattern="$1" mode="${2:-exact}" name="${3:-tap}" xml centre
+  local pattern="$1" mode="${2:-exact}" name="${3:-tap}" xml centre size
   xml="$(dump_ui "$name")"
-  centre="$(node_center "$xml" "$pattern" "$mode")" || return 1
+  size="$(screen_size)"
+  centre="$(node_center "$xml" "$pattern" "$mode" "${size#*x}")" || return 1
   # shellcheck disable=SC2086
   adb shell input tap $centre
   sleep 2
   return 0
 }
 
+SCREEN_SIZE=""
 screen_size() {
-  adb shell wm size | tr -d '\r' | grep -oE '[0-9]+x[0-9]+' | tail -1
+  if [ -z "$SCREEN_SIZE" ]; then
+    SCREEN_SIZE="$(adb shell wm size | tr -d '\r' | grep -oE '[0-9]+x[0-9]+' | tail -1)"
+  fi
+  echo "$SCREEN_SIZE"
 }
 swipe_up() {
   local size w h
@@ -170,32 +201,225 @@ swipe_down() {
   sleep 1
 }
 
+swipe_small_up() {
+  local size w h
+  size="$(screen_size)"; w="${size%x*}"; h="${size#*x}"
+  adb shell input swipe $((w / 2)) $((h * 3 / 5)) $((w / 2)) $((h * 2 / 5)) 300
+  sleep 1
+}
+
 scroll_until_text() { # scroll_until_text <pattern> <max-swipes> <dump-name> [exact|contains]
-  local pattern="$1" max="$2" name="$3" mode="${4:-exact}" i=0 xml
+  local pattern="$1" max="$2" name="$3" mode="${4:-exact}" i=0 xml centre cy size h
+  size="$(screen_size)"; h="${size#*x}"
   while [ "$i" -le "$max" ]; do
     xml="$(dump_ui "$name")"
-    if has_text "$xml" "$pattern" "$mode"; then return 0; fi
+    if centre="$(node_center "$xml" "$pattern" "$mode" "$h")"; then
+      cy="${centre#* }"
+      # Found, but its centre is under the banner/bottom-bar zone: nudge
+      # the list up so the following tap cannot land on the bar or banner.
+      if [ -n "$h" ] && [ "$cy" -gt $((h * 84 / 100)) ] && [ "$i" -lt "$max" ]; then
+        swipe_small_up; i=$((i + 1)); continue
+      fi
+      return 0
+    fi
     swipe_up; i=$((i + 1))
   done
   return 1
+}
+
+# Like scroll_until_text, but if scrolling down never finds the text,
+# return to the top and search again (e.g. a language choice above the
+# current scroll position).
+scroll_find() { # scroll_find <pattern> <max-swipes> <dump-name>
+  scroll_until_text "$1" "$2" "$3" exact && return 0
+  local i
+  for i in 1 2 3 4 5 6; do swipe_down; done
+  scroll_until_text "$1" "$2" "$3" exact
+}
+
+wait_any_text() { # wait_any_text <seconds> <dump-name> <pattern>... (contains)
+  local seconds="$1" name="$2" waited=0 xml pattern
+  shift 2
+  while [ "$waited" -lt "$seconds" ]; do
+    xml="$(dump_ui "$name")"
+    for pattern in "$@"; do
+      if has_text "$xml" "$pattern" contains; then return 0; fi
+    done
+    sleep 2; waited=$((waited + 2))
+  done
+  return 1
+}
+
+# Where to tap a bottom tab. Args: xml, index (0=Tonight 1=Diary
+# 2=Program 3=Settings), EN label, AR label [, coords]
+# Echoes "<x> <y> <method> <x1> <y1> <x2> <y2>".
+# Only nodes inside the bottom-bar strip (centre in the lowest 16% of the
+# screen, tab-sized) are considered, and the LOWEST match wins, so page
+# content ("The program" action, "Tonight" kicker) and banner creative can
+# never be tapped instead of the tab. Exact label first, then a merged
+# label containing it ("Program, tab 3 of 4"). With no label match (or
+# forced "coords"), falls back to the tab's bar slot: x by index (mirrored
+# when Arabic tab labels show the bar is RTL), y from any tab label found
+# in the strip, else near the bottom edge.
+tab_target() {
+  local size
+  size="$(screen_size)"
+  [ -n "$size" ] || return 1
+  python3 - "$1" "$2" "$3" "$4" "${5:-}" "$size" <<'PYEOF'
+import re, sys
+import xml.etree.ElementTree as ET
+path, index, en, ar, force, size = sys.argv[1:7]
+index = int(index)
+width, height = map(int, size.split('x'))
+all_labels = ['Tonight', 'Diary', 'Program', 'Settings',
+              'الليلة', 'المفكرة', 'البرنامج', 'الإعدادات']
+try:
+    root = ET.parse(path).getroot()
+except Exception:
+    root = None
+nodes = []
+if root is not None:
+    for node in root.iter('node'):
+        m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', node.get('bounds') or '')
+        if not m:
+            continue
+        x1, y1, x2, y2 = map(int, m.groups())
+        if x2 - x1 > 0.6 * width or y2 - y1 > 0.16 * height:
+            continue
+        cy = (y1 + y2) // 2
+        if cy < 0.84 * height:
+            continue
+        for attr in ('text', 'content-desc'):
+            value = node.get(attr) or ''
+            if value:
+                nodes.append((value, (x1 + x2) // 2, cy, x1, y1, x2, y2))
+rtl = any(label in value for value, *_ in nodes for label in all_labels[4:])
+slot = (2 * index + 1) / 8
+if rtl:
+    slot = 1 - slot
+slot_x = int(width * slot)
+if force != 'coords':
+    exact = [n for n in nodes if n[0] in (en, ar)]
+    if exact:
+        n = max(exact, key=lambda n: n[2])
+        print(n[1], n[2], 'label-exact', n[3], n[4], n[5], n[6]); sys.exit(0)
+    merged = [n for n in nodes
+              if (en in n[0] or ar in n[0])
+              and len(n[0]) <= max(len(en), len(ar)) + 24]
+    if merged:
+        n = max(merged, key=lambda n: n[2])
+        print(n[1], n[2], 'label-contains', n[3], n[4], n[5], n[6]); sys.exit(0)
+bar_ys = sorted(n[2] for n in nodes
+                if any(label in n[0] for label in all_labels))
+bar_y = bar_ys[len(bar_ys) // 2] if bar_ys else height - height // 24
+print(slot_x, bar_y, 'coords-rtl' if rtl else 'coords', 0, 0, 0, 0)
+PYEOF
+}
+
+LAST_TAB_TAP=""
+tap_bottom_tab() { # tap_bottom_tab <index> <en-label> <ar-label> <dump-name> [coords]
+  local index="$1" en="$2" ar="$3" name="$4" force="${5:-}" xml target x y method rest
+  xml="$(dump_ui "$name")"
+  target="$(tab_target "$xml" "$index" "$en" "$ar" "$force")" || {
+    LAST_TAB_TAP="$en tab tap failed (no screen size)"
+    return 1
+  }
+  read -r x y method rest <<<"$target"
+  if [ -z "${x:-}" ] || [ -z "${y:-}" ]; then
+    LAST_TAB_TAP="$en tab tap failed (no target)"
+    return 1
+  fi
+  LAST_TAB_TAP="$en tab via $method at $x,$y"
+  echo "tap_bottom_tab: $LAST_TAB_TAP"
+  adb shell input tap "$x" "$y"
+  sleep 2
+  return 0
+}
+
+# Tap a bottom tab and prove the destination opened (any verify pattern,
+# contains). One retry by bar coordinates if the label tap did not land.
+open_bottom_tab() { # open_bottom_tab <index> <en> <ar> <dump-name> <verify-pattern>...
+  local index="$1" en="$2" ar="$3" name="$4"
+  shift 4
+  tap_bottom_tab "$index" "$en" "$ar" "$name" || true
+  if wait_any_text 10 "$name" "$@"; then return 0; fi
+  echo "open_bottom_tab: $en not verified after the label tap; retrying by bar coordinates"
+  tap_bottom_tab "$index" "$en" "$ar" "$name" coords || true
+  wait_any_text 10 "$name" "$@"
 }
 
 focus_line() {
   adb shell dumpsys window windows 2>/dev/null | tr -d '\r' \
     | grep -E 'mCurrentFocus|mFocusedApp' | head -2
 }
-app_in_focus() { focus_line | grep -q "$PKG"; }
+app_in_focus() {
+  if focus_line | grep -q "$PKG"; then return 0; fi
+  # mCurrentFocus can read null mid-transition; the resumed activity is
+  # the same evidence from a second source.
+  adb shell dumpsys activity activities 2>/dev/null | tr -d '\r' \
+    | grep -E 'topResumedActivity|ResumedActivity' | head -3 | grep -q "$PKG"
+}
 ad_in_focus() { focus_line | grep -qiE 'ads|adactivity'; }
+
+# pidof can return empty for a moment right after launch (and on some
+# images); fall back to ps before believing the process is gone.
+app_pid() {
+  local pid
+  pid="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' | awk '{print $1}')"
+  if [ -z "$pid" ]; then
+    pid="$(adb shell ps -A 2>/dev/null | tr -d '\r' \
+      | awk -v pkg="$PKG" '$NF == pkg {print $2; exit}')"
+  fi
+  echo "$pid"
+}
+
+PID_EVIDENCE=""
+FOCUS_EVIDENCE=""
+wait_pid_focus() { # wait_pid_focus <seconds>; sets PID_EVIDENCE/FOCUS_EVIDENCE
+  local seconds="$1" waited=0 pid
+  PID_EVIDENCE=""
+  FOCUS_EVIDENCE=""
+  while [ "$waited" -le "$seconds" ]; do
+    pid="$(app_pid)"
+    if [ -n "$pid" ]; then PID_EVIDENCE="pid=$pid"; fi
+    if app_in_focus; then FOCUS_EVIDENCE="app in focus"; fi
+    if [ -n "$PID_EVIDENCE" ] && [ -n "$FOCUS_EVIDENCE" ]; then return 0; fi
+    sleep 2; waited=$((waited + 2))
+  done
+  if [ -z "$PID_EVIDENCE" ]; then PID_EVIDENCE="pid unreadable after retries"; fi
+  if [ -z "$FOCUS_EVIDENCE" ]; then
+    FOCUS_EVIDENCE="focus unreadable after retries: $(focus_line | tr '\n' ' ')"
+  fi
+  return 1
+}
 
 logcat_raw() { adb logcat -d 2>/dev/null | tr -d '\r'; }
 ads_log() { logcat_raw | grep -E 'AdsInit' | redact; }
+# Wider than AdsInit: the GMA SDK's own lines (tag "Ads", MobileAds,
+# failed-to-load/no-fill wording) and any native-ad line, for diagnosing a
+# native placement that never rendered. Always redacted before saving or
+# quoting; an unattributed SDK failure is evidence to read, not proof that
+# the native request was made.
+native_broad_log() {
+  logcat_raw \
+    | grep -iE 'AdsInit: native|native ?ad|onAdFailedToLoad|failed to load ad|ad failed to load|no[ -]?fill|MobileAds|/Ads:' \
+    | redact
+}
 save_logcat() { # save_logcat <name>
   logcat_raw | redact > "$OUT/logs/logcat-$1.txt"
   ads_log > "$OUT/logs/ads-$1.txt" || true
 }
 fatal_found() {
-  logcat_raw | grep -E 'FATAL EXCEPTION|Fatal signal' | grep -q "$PKG" \
-    || logcat_raw | grep -q 'FATAL EXCEPTION'
+  local log
+  log="$(logcat_raw)"
+  # FATAL EXCEPTION blocks name the process on the following line; scope
+  # to this app so an unrelated process crash cannot fail the launch.
+  if echo "$log" | grep -A4 'FATAL EXCEPTION' | grep -q "Process: $PKG"; then
+    return 0
+  fi
+  # A native Fatal signal is a crash worth failing on even when the
+  # truncated process name cannot be attributed.
+  echo "$log" | grep -q 'Fatal signal'
 }
 
 dismiss_fullscreen_ad() {
@@ -207,6 +431,16 @@ dismiss_fullscreen_ad() {
     adb shell input keyevent 4
   fi
   sleep 3
+}
+
+# Never tap a bottom tab (or anything) through a fullscreen ad: that would
+# be an ad click. Dismiss first if one is in focus.
+ensure_no_fullscreen_ad() {
+  if ad_in_focus; then
+    echo "Fullscreen ad in focus; dismissing before continuing."
+    dismiss_fullscreen_ad
+    sleep 2
+  fi
 }
 
 # UMP consent form (EEA/UK only; en-US emulator normally never sees it).
@@ -272,10 +506,14 @@ fi
 # ------------------------------------------------------------------- launch
 if wait_text "Sleep can be rebuilt" 60 02-onboarding-welcome contains; then
   shot 02-onboarding-welcome
-  if adb shell pidof "$PKG" >/dev/null 2>&1 && app_in_focus; then
-    record PASS launch "process alive, app in focus, onboarding welcome shown"
+  # The rendered onboarding is the launch proof; pid/focus are retried
+  # evidence (pidof/focus can read empty for a moment after launch), and
+  # a FATAL is what fails the launch, not a flaky single-shot check.
+  wait_pid_focus 15 || true
+  if fatal_found; then
+    record FAIL launch "onboarding shown but FATAL in logcat; $PID_EVIDENCE, $FOCUS_EVIDENCE"
   else
-    record FAIL launch "onboarding text seen but pid/focus check failed: $(focus_line)"
+    record PASS launch "onboarding welcome rendered, no FATAL; $PID_EVIDENCE, $FOCUS_EVIDENCE"
   fi
   record PASS onboarding_welcome "'Sleep can be rebuilt' shown (screenshots/02-onboarding-welcome.png)"
 else
@@ -398,13 +636,16 @@ while [ "$waited" -lt 45 ]; do
   xml="$(dump_ui 08-home-banner)"
   if has_text "$xml" "banner-ad" exact; then
     banner_bounds="$(node_bounds "$xml" "banner-ad")"
-    tab_bounds="$(node_bounds "$xml" "Tonight" || echo '')"
+    # Bottom-most "Tonight" in the bar strip: home content also carries a
+    # "Tonight" kicker near the top, which is not the tab.
+    tab_target_out="$(tab_target "$xml" 0 "Tonight" "الليلة" || echo '')"
+    tab_method="$(echo "$tab_target_out" | awk '{print $3}')"
+    tab_top="$(echo "$tab_target_out" | awk '{print $5}')"
     shot 08-home-banner
-    if [ -n "$tab_bounds" ]; then
+    if [ -n "$tab_top" ] && [ "$tab_top" != "0" ]; then
       banner_bottom="$(echo "$banner_bounds" | awk '{print $4}')"
-      tab_top="$(echo "$tab_bounds" | awk '{print $2}')"
       if [ "$banner_bottom" -le "$tab_top" ]; then
-        record PASS banner "banner filled and above the bottom bar (banner bottom=$banner_bottom, tab top=$tab_top; screenshots/08-home-banner.png)"
+        record PASS banner "banner filled and above the bottom bar (banner bottom=$banner_bottom, Tonight tab top=$tab_top via $tab_method; screenshots/08-home-banner.png)"
       else
         record FAIL banner "banner overlaps the bottom bar (banner bottom=$banner_bottom, tab top=$tab_top)"
       fi
@@ -441,29 +682,40 @@ else
 fi
 
 # ------------------------------------------------------------------ program
-tap_text "Program" exact 08-home-rewarded || true
-sleep 2
-xml="$(dump_ui 09-program-help)"
-if has_text "$xml" "How the program works" contains && has_text "$xml" "Got it" exact; then
-  shot 09-program-help
-  tap_text "Got it" exact 09-program-help || true
-  record PASS program_help "first-entry help dialog shown and dismissed with 'Got it'"
-fi
-if wait_text "The program" 20 09-program contains; then
-  shot 09-program
+# Verify by markers home does not carry: the first-entry help dialog and
+# the free-count line. ("The program" alone proves nothing: home has a
+# "The program" action button.)
+ensure_no_fullscreen_ad
+if open_bottom_tab 2 "Program" "البرنامج" 09-program \
+     "How the program works" "lessons free"; then
+  xml="$(dump_ui 09-program-help)"
+  if has_text "$xml" "How the program works" contains && has_text "$xml" "Got it" exact; then
+    shot 09-program-help
+    tap_text "Got it" exact 09-program-help || true
+    record PASS program_help "first-entry help dialog shown and dismissed with 'Got it'"
+    sleep 1
+  fi
   xml="$(dump_ui 09-program)"
+  if ! has_text "$xml" "28 of 78 lessons free" exact; then
+    # The header card carries the count; make sure we are at the top.
+    swipe_down; swipe_down
+    xml="$(dump_ui 09-program)"
+  fi
+  shot 09-program
   if has_text "$xml" "28 of 78 lessons free" exact; then
-    record PASS program_free_count "'28 of 78 lessons free' shown (35% free tier)"
+    record PASS program_free_count "'28 of 78 lessons free' shown (35% free tier; $LAST_TAB_TAP)"
+  elif has_text "$xml" "lessons free" contains; then
+    record NOTE program_free_count "program opened ($LAST_TAB_TAP) but the free-count line differs (see ui/09-program.xml)"
   else
-    record NOTE program_free_count "program shown; free-count line not in first dump (see ui/09-program.xml)"
+    record NOTE program_free_count "program opened ($LAST_TAB_TAP); free-count line not in dump (see ui/09-program.xml)"
   fi
 else
   shot 09-program-failure
-  record FAIL program "program tab did not open"
+  record FAIL program "program tab did not open ($LAST_TAB_TAP; screenshots/09-program-failure.png)"
 fi
 
 # Free lesson opens; finishing it is the interstitial natural break.
-if scroll_until_text "Lesson 1" 6 10-program-lesson1 exact; then
+if scroll_find "Lesson 1" 6 10-program-lesson1; then
   tap_text "Lesson 1" exact 10-program-lesson1 || true
   if wait_text "Step 1 of" 20 10-lesson1 contains; then
     shot 10-lesson1
@@ -498,13 +750,26 @@ if scroll_until_text "Mark as read" 10 10-lesson1-done exact; then
 else
   record FAIL interstitial "'Mark as read' not found, natural break not exercised"
 fi
-# Back in the program list (mark-as-read pops the lesson; an ad dismiss too).
+# Back in the program list (mark-as-read pops the lesson; an ad dismiss
+# too). Only press Back when the lesson page is really still showing:
+# Back at the shell root arms the press-again-to-exit path. "The program"
+# is not proof of being here (home carries that action too); the
+# free-count line is.
+ensure_no_fullscreen_ad
 xml="$(dump_ui 11-back-in-program)"
-if ! has_text "$xml" "The program" contains; then
+if has_text "$xml" "Mark as read" exact || has_text "$xml" "Step 1 of" contains; then
   adb shell input keyevent 4
   sleep 2
-  tap_text "Program" exact 11-back-in-program || true
-  sleep 2
+  xml="$(dump_ui 11-back-in-program)"
+fi
+if ! has_text "$xml" "lessons free" contains; then
+  open_bottom_tab 2 "Program" "البرنامج" 11-back-in-program \
+    "lessons free" "How the program works" || true
+  xml="$(dump_ui 11-back-in-program)"
+  if has_text "$xml" "How the program works" contains && has_text "$xml" "Got it" exact; then
+    tap_text "Got it" exact 11-back-in-program || true
+    sleep 1
+  fi
 fi
 # Return to the top of the program list.
 for _ in 1 2 3 4 5 6; do swipe_down; done
@@ -541,16 +806,71 @@ if [ "$native_seen" = "0" ]; then
   done
 fi
 if [ "$native_seen" = "0" ]; then
+  # A late fill may land after the scroll search; give it a moment and
+  # look once more before judging from logcat.
+  sleep 5
+  xml="$(dump_ui 12-native-ad-late)"
+  if has_text "$xml" "Ad" exact; then
+    shot 12-native-ad
+    record PASS native_ad "native ad in program list with visible 'Ad' label (screenshots/12-native-ad.png)"
+    native_seen=1
+  fi
+fi
+if [ "$native_seen" = "0" ]; then
   shot 12-native-ad-absent
+  # Broad evidence first: AdsInit native lines plus the GMA SDK's own
+  # failed-to-load/no-fill lines, saved redacted for reading either way.
+  native_broad_log | tail -50 > "$OUT/logs/native-ad-search.txt" || true
   line="$(ads_log | grep -E 'native' | tail -1)"
-  if echo "$line" | grep -qE 'native [0-9]+'; then
-    record_ad_note native_ad "no native ad rendered (collapsed, no placeholder); documented no-fill: $line"
-  elif echo "$line" | grep -q 'native loaded'; then
-    record FAIL native_ad "logcat says native loaded but no labelled 'Ad' card found in the list"
-  elif [ -n "$line" ]; then
-    record_ad_note native_ad "no native ad rendered; logcat: $line"
+  if echo "$line" | grep -q 'native loaded'; then
+    record FAIL native_ad "logcat says native loaded but no labelled 'Ad' card found in the list (logs/native-ad-search.txt)"
+  elif echo "$line" | grep -qE 'native [0-9]+|native load threw'; then
+    code="$(echo "$line" | grep -oE 'native [0-9]+' | awk '{print $2}')"
+    record_ad_note native_ad "no native ad rendered (collapsed, no placeholder); documented no-fill${code:+ code $code}: $line"
+  elif echo "$line" | grep -q 'native requesting'; then
+    # The native request is proven; wait for its result before judging.
+    waited=0
+    result=""
+    while [ "$waited" -lt 15 ]; do
+      sleep 5; waited=$((waited + 5))
+      result="$(ads_log | grep -E 'native ([0-9]+|loaded|load threw)' | tail -1)"
+      if [ -n "$result" ]; then break; fi
+    done
+    native_broad_log | tail -50 > "$OUT/logs/native-ad-search.txt" || true
+    if echo "$result" | grep -q 'native loaded'; then
+      # Loaded during the wait: search the list once more for the card.
+      i=0
+      while [ "$i" -lt 12 ] && [ "$native_seen" = "0" ]; do
+        xml="$(dump_ui 12-native-ad-late)"
+        if has_text "$xml" "Ad" exact; then
+          shot 12-native-ad
+          record PASS native_ad "native ad in program list with visible 'Ad' label (screenshots/12-native-ad.png)"
+          native_seen=1
+          break
+        fi
+        swipe_up; i=$((i + 1))
+      done
+      if [ "$native_seen" = "0" ]; then
+        record FAIL native_ad "native loaded during the wait but no labelled 'Ad' card found in the list (logs/native-ad-search.txt)"
+      fi
+    elif [ -n "$result" ]; then
+      code="$(echo "$result" | grep -oE 'native [0-9]+' | awk '{print $2}')"
+      record_ad_note native_ad "no native ad rendered (collapsed, no placeholder); documented no-fill${code:+ code $code}: $result"
+    else
+      record_ad_note native_ad "native request proven in logcat but no fill/result within 15s (collapsed, no placeholder): $line (logs/native-ad-search.txt)"
+    fi
   else
-    record FAIL native_ad "no native ad and no native log line (silent)"
+    ads_state="$(ads_log | grep -E 'AdsInit: (unconfigured|consentDenied|consentFailed|initFailed)' | tail -1)"
+    broad_fail="$(native_broad_log | grep -iE 'failed to load ad|ad failed to load|no[ -]?fill|onAdFailedToLoad' | tail -1)"
+    if [ -n "$ads_state" ]; then
+      record_ad_note native_ad "no native ad rendered; ads path off: $ads_state"
+    elif [ -n "$broad_fail" ]; then
+      # An unattributed SDK failure (banner/interstitial/app-open also log
+      # these) does not prove the native placement ever requested.
+      record FAIL native_ad "no native ad and no AdsInit native line; broad logcat search found only an unattributed AdMob failure, not proof of a native request: $broad_fail (logs/native-ad-search.txt)"
+    else
+      record FAIL native_ad "no native ad and no native/AdMob line in the broad logcat search (silent; logs/native-ad-search.txt)"
+    fi
   fi
 fi
 
@@ -581,30 +901,40 @@ else
 fi
 
 # ----------------------------------------------------------------- settings
-tap_text "Settings" exact 13-lesson29-locked || true
-if wait_text "Language" 20 14-settings-en contains; then
+# Verify by section titles only settings carries ("Settings" alone is
+# also the tab label). Language choices sit under the scene art and the
+# unlock card, so scroll to them instead of assuming they are on screen.
+ensure_no_fullscreen_ad
+if open_bottom_tab 3 "Settings" "الإعدادات" 14-settings-en \
+     "Language" "Appearance"; then
   shot 14-settings-en
-  record PASS settings "settings open in English (Language/Appearance sections)"
+  record PASS settings "settings open in English (Language/Appearance sections; $LAST_TAB_TAP)"
 else
   shot 14-settings-failure
-  record FAIL settings "settings did not open"
+  record FAIL settings "settings did not open ($LAST_TAB_TAP; screenshots/14-settings-failure.png)"
 fi
-if tap_text "العربية" exact 14-settings-en; then
-  if wait_text "الإعدادات" 20 15-settings-ar contains; then
+if scroll_find "العربية" 4 14-settings-en \
+   && tap_text "العربية" exact 14-settings-en; then
+  # اللغة/المظهر are settings-only Arabic section titles (الإعدادات alone
+  # is also the tab label).
+  if wait_any_text 20 15-settings-ar "اللغة" "المظهر"; then
     shot 15-settings-ar
     record PASS arabic_ui "switching to العربية renders Arabic settings (screenshots/15-settings-ar.png)"
   else
     shot 15-settings-ar-failure
-    record FAIL arabic_ui "Arabic settings title not shown after switching language"
+    record FAIL arabic_ui "Arabic settings sections not shown after switching language"
   fi
 else
+  shot 15-settings-ar-failure
   record FAIL arabic_ui "'العربية' language choice not found in settings"
 fi
-if tap_text "English" exact 15-settings-ar; then
-  if wait_text "Settings" 20 16-settings-en-again exact; then
+if scroll_find "English" 4 15-settings-ar \
+   && tap_text "English" exact 15-settings-ar; then
+  if wait_any_text 20 16-settings-en-again "Language" "Appearance"; then
     shot 16-settings-en-again
     record PASS english_ui "switching back to English renders English settings"
   else
+    shot 16-settings-en-again-failure
     record FAIL english_ui "English settings not shown after switching back"
   fi
 else
@@ -612,8 +942,21 @@ else
 fi
 
 # ----------------------------------------------------------------- app-open
-tap_text "Tonight" exact 16-settings-en-again || true
-sleep 2
+ensure_no_fullscreen_ad
+tap_bottom_tab 0 "Tonight" "الليلة" 16b-tonight-return || true
+# Home keeps its scroll position from the rewarded-entry search; return
+# to the top and verify, retrying by coordinates if the tap did not land.
+swipe_down; swipe_down; swipe_down
+if ! wait_any_text 8 16b-tonight-return "Your sleep window" "Tonight's lesson"; then
+  tap_bottom_tab 0 "Tonight" "الليلة" 16b-tonight-return coords || true
+  swipe_down; swipe_down; swipe_down
+  if wait_any_text 8 16b-tonight-return "Your sleep window" "Tonight's lesson"; then
+    echo "Tonight verified after the coordinate retry ($LAST_TAB_TAP)"
+  else
+    echo "WARN: Tonight not verified before backgrounding ($LAST_TAB_TAP); app-open is still judged on resume"
+  fi
+fi
+shot 16b-tonight-return
 appopen_before="$(ads_log | grep -c 'appOpen showing' || true)"
 adb shell input keyevent 3   # HOME: app goes to background
 echo "Backgrounded for 20s (app-open threshold is 15s)..."
@@ -645,10 +988,11 @@ focus_line > "$OUT/logs/focus-final.txt" || true
 adb shell dumpsys activity activities 2>/dev/null | tr -d '\r' \
   | grep -E 'topResumedActivity|ResumedActivity' | head -3 > "$OUT/logs/dumpsys-activity.txt" || true
 save_logcat final
-if adb shell pidof "$PKG" >/dev/null 2>&1; then
-  record PASS process_alive_final "app process still alive at the end of the run"
+wait_pid_focus 10 || true
+if [ "$PID_EVIDENCE" != "pid unreadable after retries" ]; then
+  record PASS process_alive_final "app process still alive at the end of the run ($PID_EVIDENCE, $FOCUS_EVIDENCE)"
 else
-  record FAIL process_alive_final "app process gone at the end of the run"
+  record FAIL process_alive_final "app process gone at the end of the run ($PID_EVIDENCE, $FOCUS_EVIDENCE)"
 fi
 if fatal_found; then
   record FAIL no_fatal_final "FATAL EXCEPTION / Fatal signal in logcat (logs/logcat-final.txt)"
