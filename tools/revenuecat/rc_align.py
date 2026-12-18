@@ -317,6 +317,25 @@ def apply(apps, products, entitlements, offering_packages):
                 {"lookup_key": package_key, "display_name": suf})
             pkg = data if status < 300 else None
         if pkg and ids:
+            # Detach stale same-app products (e.g. the burned Apple
+            # pro_lifetime_discount) that block attaching the current ids.
+            attached = list_all(
+                f"/projects/{PROJECT}/packages/{pkg['id']}/products")
+            wanted_apps = {prod_by_id.get(i, {}).get("app_id")
+                           for i in ids}
+            stale = []
+            for x in attached:
+                pid = (x.get("product_id") or x.get("id")
+                       or (x.get("product") or {}).get("id"))
+                prod = prod_by_id.get(pid, {})
+                if pid not in ids and prod.get("app_id") in wanted_apps:
+                    stale.append(pid)
+            if stale:
+                write(f"detach stale {stale} from {offering_key}",
+                      "POST",
+                      f"/projects/{PROJECT}/packages/{pkg['id']}"
+                      "/actions/detach_products",
+                      {"product_ids": stale})
             write(f"attach {suf} to {offering_key}/{pkg.get('lookup_key')}",
                   "POST",
                   f"/projects/{PROJECT}/packages/{pkg['id']}"
