@@ -21,6 +21,9 @@ name: Store prepare (inspect / apply, no review submission)
 #
 # mode=inspect (default) is read-only everywhere. mode=apply is idempotent
 # and safe to re-run; each job fails loudly with the API error.
+# target selects which jobs run (all default). Use target=apple to redo
+# Apple alone without touching Play (Play is on auto-send; nothing may
+# send it for review before Muhammad's APK test).
 # Submission stays a separate decision after Muhammad's APK test.
 
 on:
@@ -31,6 +34,11 @@ on:
         type: choice
         options: [inspect, apply]
         default: inspect
+      target:
+        description: 'which store(s) to run: all, play, apple, or revenuecat'
+        type: choice
+        options: [all, play, apple, revenuecat]
+        default: all
 
 permissions:
   contents: read
@@ -52,6 +60,7 @@ env:
 jobs:
   play:
     name: Google Play ${{ inputs.mode }}
+    if: inputs.target == 'all' || inputs.target == 'play'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -75,6 +84,7 @@ jobs:
 
   apple:
     name: App Store Connect ${{ inputs.mode }}
+    if: inputs.target == 'all' || inputs.target == 'apple'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -96,6 +106,7 @@ jobs:
 
   revenuecat:
     name: RevenueCat ${{ inputs.mode }}
+    if: inputs.target == 'all' || inputs.target == 'revenuecat'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

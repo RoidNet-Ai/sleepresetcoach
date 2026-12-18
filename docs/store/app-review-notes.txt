@@ -1,77 +1,67 @@
-APP REVIEW NOTES — Sleep Reset: Insomnia Coach (com.roidnet.sleepresetcoach)
-[Paste into App Store Connect > App Review Information > Notes. Verify the
-two bracketed items against the exact submitted build before sending.]
+APP REVIEW NOTES - Sleep Reset: Insomnia Coach (com.roidnet.sleepresetcoach)
 
 PURPOSE AND AUDIENCE
-Sleep Reset is a self-guided, educational sleep program for adults who live
-with chronic insomnia. It teaches the principles of CBT-I (cognitive
-behavioral therapy for insomnia) step by step: a fixed sleep window built
-from the user's own reported sleep, a two-minute morning sleep diary, a
-weekly review that adjusts the window by fifteen minutes based on sleep
-efficiency (85% / 90% rule, reason always shown in plain words), 78 short
-lessons in six stages, 111 checkable sleep facts, and tools (Awake now
-steps for a bad night, caffeine cutoff estimate, wind-down list, thought
-library). The app is in English and Arabic; language follows the device and
-can be changed in Settings.
+Self-guided, educational sleep program for adults with chronic insomnia.
+It teaches CBT-I principles step by step: a fixed sleep window from the
+user's own reported sleep, a two-minute morning diary, a weekly review
+adjusting the window by 15 minutes via the 85% / 90% sleep-efficiency
+rule (reason shown in plain words), 78 lessons in 6 stages, 111 sleep
+facts, and tools (Awake now, caffeine cutoff, wind-down list, thought
+library). English/Arabic; language follows device, changeable in Settings.
 
 NO ACCOUNT / DEMO ACCESS
-There is no account, no sign-in, and no demo credentials are needed. On
-first launch the reviewer sees a short onboarding and a safety page
-("Before you start"), then the home screen with the sleep window. All
-content and diary data stay on the device; the app works fully offline.
+No account, no sign-in, no demo credentials needed. First launch shows a
+short onboarding and a safety page ("Before you start"), then the home
+screen with the sleep window. All content and diary data stay on the
+device; the app works fully offline.
 
-FREE VS PAID CONTENT — HOW TO REACH IT
-Free without any purchase: the sleep window, the diary, the weekly review,
-all tools, all 111 facts, and lessons 1-28 of 78 (the program screen shows
-"28 of 78 lessons free"). Lessons 29-78 are locked and marked as such.
-Tapping a locked lesson, or Settings > "Unlock the whole program", opens
-the paywall. Closing the first paywall shows a second, discounted one-time
-offer; closing that returns to the app. Restore Purchases is on the
-paywall. Paid content fails closed: if the store is unreachable, lessons
-29-78 stay locked and the free 28 remain open.
+FREE VS PAID - HOW TO REACH IT
+Free without purchase: sleep window, diary, weekly review, all tools, all
+111 facts, and lessons 1-28 of 78 ("28 of 78 lessons free" on the program
+screen). Lessons 29-78 are locked and marked. Tapping a locked lesson, or
+Settings > "Unlock the whole program", opens the paywall. Closing the
+first paywall shows a second, discounted one-time offer; closing that
+returns to the app. Restore Purchases is on the paywall. Paid content
+fails closed: if the store is unreachable, lessons 29-78 stay locked and
+the free 28 remain open.
 
-IN-APP PURCHASES (both non-consumable, no subscription, nothing renews)
-1. com.roidnet.sleepresetcoach.pro_lifetime — "Pro Lifetime" — one-time
-   unlock of lessons 29-78 (the remaining 50 lessons) and removal of all
-   ads. Price: USD 49.99 (verified live on Google Play 2026-12-18; Apple price set to match).
-2. com.roidnet.sleepresetcoach.pro_lifetime_discount — "Pro Lifetime
-   Discount" — exactly the same unlock at a lower one-time price, offered
-   only after the first paywall is closed. Price: USD 29.99 (verified live on Google Play 2026-12-18; Apple price set to match).
-There are no subscriptions, no trials, and no other purchases.
+IN-APP PURCHASES (both non-consumable; no subscription, nothing renews)
+1. com.roidnet.sleepresetcoach.pro_lifetime - "Pro Lifetime" - USD 49.99
+   one-time. Unlocks lessons 29-78 (remaining 50) and removes all ads.
+2. com.roidnet.sleepresetcoach.pro_lifetime_discount - "Pro Lifetime
+   Discount" - USD 29.99 one-time. Exactly the same unlock at a lower
+   price, offered only after the first paywall is closed.
+No subscriptions, trials, or other purchases.
 
 EXTERNAL SERVICES
 - Apple In-App Purchase for the two products above.
-- RevenueCat (purchases_flutter) to validate purchases and manage the Pro
-  entitlement. No user account is created; RevenueCat receives only the
-  anonymous app-user id and purchase receipts.
-- Google AdMob for ads in the free tier (banner above the bottom bar,
+- RevenueCat (purchases_flutter) validates purchases and manages the Pro
+  entitlement. No user account; it receives only the anonymous app-user
+  id and purchase receipts.
+- Google AdMob ads in the free tier: banner above the bottom bar,
   interstitial at natural breaks, app-open on warm resume, native ads
-  labelled "Ad" in the program list, and a rewarded ad that can open one
-  more lesson). Pro removes every ad format. AdMob ids are wired in this build (verified live 2026-12-18).
-- App Tracking Transparency: on iOS the ATT prompt is shown before any
-  personalised ad request, followed by Google UMP consent where required
-  (EEA/UK). If tracking is denied, only non-personalised ads are requested.
-  No other tracking, analytics, backend, or AI service is used. The sleep
-  diary is never uploaded.
+  labelled "Ad", rewarded ad to open one more lesson. Pro removes all.
+- App Tracking Transparency: ATT prompt before any personalised ad
+  request, then Google UMP consent where required (EEA/UK). If denied,
+  only non-personalised ads. No other tracking, analytics, backend, or
+  AI service. The diary is never uploaded.
 
 REGIONAL DIFFERENCES
-The app, content, free/paid split and prices' structure are the same in
-every region. Only the interface language (English/Arabic) and the store's
-localised price differ. No region-specific content is unlocked or hidden.
+Same app, content, free/paid split, and price structure in every region.
+Only interface language (English/Arabic) and the store's localised price
+differ. No region-specific content is unlocked or hidden.
 
 MEDICAL / REGULATED POSITION
-This is an educational wellness app, not a medical device and not a
-treatment service. It does not diagnose, treat, or monitor any condition,
-and it is not affiliated with any clinic, guideline body, or CBT-I
-provider. The description and an in-app safety page state this clearly,
-warn against driving or operating machinery while drowsy, advise users who
-are pregnant, taking medication, or living with a heart condition, seizure
-disorder, bipolar disorder, sleep apnoea, or weeks of low mood to talk to a
-doctor before narrowing their sleep window, and direct users with loud
-snoring with breathing pauses, waking gasping, or unannounced daytime sleep
-to a clinician. Sleep-window changes are small (fifteen minutes, at most
-once a week, only after at least five logged nights) and always explained.
-No health data leaves the device, and nothing is written to HealthKit.
+Educational wellness app, not a medical device or treatment service; it
+does not diagnose, treat, or monitor any condition, and is not affiliated
+with any clinic, guideline body, or CBT-I provider. The description and
+safety page say this, warn against driving/machinery while drowsy, advise
+users who are pregnant, on medication, or have a heart condition, seizure
+disorder, bipolar disorder, sleep apnoea, or weeks of low mood to see a
+doctor before narrowing their window, and direct loud snoring with
+breathing pauses, waking gasping, or unannounced daytime sleep to a
+clinician. Window changes: 15 minutes, at most weekly, after 5+ logged
+nights, always explained. No health data leaves the device; no HealthKit.
 
 CONTACT
 Support: info@roidnet.com

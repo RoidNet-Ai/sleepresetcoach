@@ -64,7 +64,11 @@ COPYRIGHT = os.environ.get("ASC_COPYRIGHT", "2026 RoidNet")
 LOCALES = ("en-US", "ar-SA")
 FOOTER = ("\n\nTerms of Use (EULA): https://roidnet.com/links/app-terms.html"
           "\nPrivacy Policy: https://roidnet.com/links/app-privacy.html")
+# Fleet contact (walkingplan template constants + fleet last name; Apple
+# requires contactLastName when creating the review detail). Existing
+# live values always win over these fallbacks.
 CONTACT = {"contactFirstName": "Muhammad",
+           "contactLastName": "Ramadan",
            "contactEmail": "info@roidnet.com",
            "contactPhone": "+905510185488"}
 # display type -> (repo subdir, width, height)
@@ -91,18 +95,19 @@ IAPS = {
                 "ar-SA": ("خصم Pro مدى الحياة",
                           "فتح Pro نفسه بسعر أقل.")}},
 }
-# Age rating: every content answer None. Enum fields take "NONE";
-# boolean fields take False. Only fields Apple actually returns on the
-# live declaration are written (see ensure_age_rating).
+# Age rating: every answer None/false (4+). The two sets MUST stay
+# disjoint: content-frequency fields are enums taking "NONE", capability
+# fields are booleans taking False. Sending "NONE" for a boolean field
+# (messagingAndChat, gambling, parentalControls, advertising, ...) is a
+# 409. A live non-null value also reveals its type and wins over these
+# sets (see ensure_age_rating).
 AGE_ENUM_NONE = (
     "alcoholTobaccoOrDrugUseOrReferences", "contests", "gamblingSimulated",
-    "horrorOrFearThemes", "matureOrSuggestiveThemes", "medicalOrTreatmentInformation",
-    "profanityOrCrudeHumor", "sexualContentGraphicAndNudity",
-    "sexualContentOrNudity", "violenceCartoonOrFantasy",
-    "violenceRealistic", "violenceRealisticProlongedGraphicOrSadistic",
-    "gunsOrOtherWeapons", "advertising", "ageAssurance", "healthOrWellnessTopics",
-    "lootBox", "messagingAndChat", "parentalControls", "userGeneratedContent",
-    "webAccess", "gambling", "unrestrictedWebAccess",
+    "horrorOrFearThemes", "matureOrSuggestiveThemes",
+    "medicalOrTreatmentInformation", "profanityOrCrudeHumor",
+    "sexualContentGraphicAndNudity", "sexualContentOrNudity",
+    "violenceCartoonOrFantasy", "violenceRealistic",
+    "violenceRealisticProlongedGraphicOrSadistic", "gunsOrOtherWeapons",
 )
 AGE_BOOL_FALSE = (
     "gamblingAndContests", "unrestrictedWebAccess", "lootBox",
@@ -110,8 +115,10 @@ AGE_BOOL_FALSE = (
     "ageAssurance", "healthOrWellnessTopics", "parentalControls",
     "webAccess", "gambling",
 )
+assert not set(AGE_ENUM_NONE) & set(AGE_BOOL_FALSE)
 FAILURES = []
 WARNINGS = []
+NOTES = []
 
 
 def fail(msg):
@@ -122,6 +129,13 @@ def fail(msg):
 def warn(msg):
     print("WARN", msg, flush=True)
     WARNINGS.append(msg)
+
+
+def note(msg):
+    """Expected, non-actionable Apple behaviour (e.g. whatsNew locked on
+    a first version). Printed as NOTE, never counted as a failure."""
+    print("NOTE", msg, flush=True)
+    NOTES.append(msg)
 
 
 class Client:
@@ -353,14 +367,27 @@ def review_detail(c, ver):
     return detail
 
 
-def iap_state(c, app):
+def list_all_iaps(c, app):
+    """Every IAP on the app, any state, no state filter, limit=200 with
+    pagination (c.all). Always prints id/productId/state so a product
+    that exists in an unexpected state is visible before any create is
+    attempted (a blind create then 409s DUPLICATE productId)."""
     iaps = {}
     for iap in c.all(f"/v1/apps/{app['id']}/inAppPurchasesV2"):
         a = iap["attributes"]
         iaps[a["productId"]] = iap
-        print("IAP", a.get("productId"), a.get("state"),
-              a.get("inAppPurchaseType"), a.get("name"), "id=", iap["id"],
+        print("IAP_LIST id=", iap["id"], "productId=", a.get("productId"),
+              "state=", a.get("state"), "type=",
+              a.get("inAppPurchaseType"), "name=", a.get("name"),
               flush=True)
+    print("IAP_LIST total=", len(iaps), flush=True)
+    return iaps
+
+
+def iap_state(c, app):
+    iaps = list_all_iaps(c, app)
+    for iap in iaps.values():
+        a = iap["attributes"]
         for loc in c.all(f"/v2/inAppPurchases/{iap['id']}"
                          "/inAppPurchaseLocalizations"):
             la = loc["attributes"]
@@ -496,41 +523,48 @@ def ensure_age_rating(c, info):
         if field in ("ageRatingOverride", "koreaAgeRatingOverride",
                      "ageRatingOverrideV2"):
             continue
-        if isinstance(value, bool):
-            if value is not False:
-                attrs[field] = False
-        elif field in AGE_ENUM_NONE:
-            if value not in (None, "NONE"):
-                attrs[field] = "NONE"
-            elif value is None:
-                attrs[field] = "NONE"
-        elif value not in (None, "NONE", False):
-            warn(f"age rating field {field}={value!r} is not a known "
-                 "None-answer field; left untouched, check manually")
-    # Also set known fields Apple did not return yet (unset = missing).
-    for field in AGE_ENUM_NONE:
-        if field not in live and field not in AGE_BOOL_FALSE:
-            attrs.setdefault(field, "NONE")
-    if not attrs:
-        print("age rating already all None (4+)", flush=True)
-        return
-    st, _ = c.call("PATCH", f"/v1/ageRatingDeclarations/{decl['id']}",
-                   {"data": {"type": "ageRatingDeclarations",
-                             "id": decl["id"], "attributes": attrs}})
-    if st >= 300:
-        # Apple rejects unknown/renamed fields wholesale; retry with only
-        # the fields the live declaration actually carries.
-        retry = {k: v for k, v in attrs.items() if k in live}
-        print("age rating full PATCH failed; retrying with live fields "
-              f"only: {sorted(retry)}", flush=True)
-        if retry:
-            st, _ = c.call(
-                "PATCH", f"/v1/ageRatingDeclarations/{decl['id']}",
-                {"data": {"type": "ageRatingDeclarations", "id": decl["id"],
-                          "attributes": retry}})
+        # Type per field: a live boolean stays boolean, a live string
+        # stays enum; only a null live value falls back to the known
+        # sets. (Null boolean fields must get False, never "NONE".)
+        if isinstance(value, bool) or field in AGE_BOOL_FALSE:
+            want = False
+        elif isinstance(value, str) or field in AGE_ENUM_NONE:
+            want = "NONE"
+        else:
+            if value is not None:
+                warn(f"age rating field {field}={value!r} is not a known "
+                     "None-answer field; left untouched, check manually")
+            continue
+        if value != want:
+            attrs[field] = want
+    # Known fields Apple did not return: try them in a separate PATCH so
+    # an unknown/renamed field cannot sink the live-field answers.
+    missing = {f: False for f in AGE_BOOL_FALSE if f not in live}
+    missing.update({f: "NONE" for f in AGE_ENUM_NONE if f not in live})
+    print("AGE_RATING_PATCH live_fields=", sorted(attrs.items()),
+          "not_returned_by_apple=", sorted(missing), flush=True)
+    if attrs:
+        st, _ = c.call("PATCH", f"/v1/ageRatingDeclarations/{decl['id']}",
+                       {"data": {"type": "ageRatingDeclarations",
+                                 "id": decl["id"], "attributes": attrs}})
         if st >= 300:
             fail(f"age rating PATCH -> {st}; answers must be set to None "
                  "in App Store Connect (App Information > Age Rating)")
+            return
+    else:
+        print("age rating live fields already all None/false (4+)",
+              flush=True)
+    if missing:
+        st, _ = c.call("PATCH", f"/v1/ageRatingDeclarations/{decl['id']}",
+                       {"data": {"type": "ageRatingDeclarations",
+                                 "id": decl["id"], "attributes": missing}})
+        if st >= 300:
+            note("age rating fields not returned by Apple could not be "
+                 f"written either ({sorted(missing)} -> {st}); they are "
+                 "not part of this declaration, live fields are set")
+        else:
+            print("age rating extra fields set:", sorted(missing),
+                  flush=True)
 
 
 def ensure_free_price(c, app):
@@ -562,8 +596,15 @@ def ensure_free_price(c, app):
                       "relationships": {"appPricePoint": {
                           "data": {"type": "appPricePoints",
                                    "id": free_pp}}}}]})
-    if st >= 300:
-        fail(f"free app price schedule POST -> {st}")
+    st2, d2 = c.call("GET", f"/v1/apps/{app['id']}/appPriceSchedule",
+                     include="manualPrices,automaticPrices,baseTerritory")
+    has_price = bool((d2.get("data") or {}).get("id")) and any(
+        i["type"] == "appPrices" for i in d2.get("included", []))
+    print("APP_PRICE_SCHEDULE after POST ->", st, "read-back ->", st2,
+          "has_price=", has_price, flush=True)
+    if not has_price:
+        fail(f"free app price schedule POST -> {st}; read-back shows "
+             "no price schedule")
 
 
 def ensure_availability(c, app):
@@ -582,6 +623,9 @@ def ensure_availability(c, app):
             "attributes": {"available": True, "preOrderEnabled": False},
             "relationships": {"territory": {
                 "data": {"type": "territories", "id": t}}}})
+    # A 404 on the earlier GET just means "not created yet". POST
+    # creates/replaces it; success is judged by the read-back, so a
+    # POST error with a complete read-back is a NOTE, not a FAIL.
     st, _ = c.call("POST", "/v2/appAvailabilities", {
         "data": {"type": "appAvailabilities",
                  "attributes": {"availableInNewTerritories": True},
@@ -589,8 +633,17 @@ def ensure_availability(c, app):
                      "app": {"data": {"type": "apps", "id": app["id"]}},
                      "territoryAvailabilities": {"data": rels}}},
         "included": included})
-    if st >= 300:
-        fail(f"availability POST -> {st}")
+    av, total, avail = availability(c, app)
+    print("APP_AVAILABILITY after POST ->", st, "territories total=",
+          total, "available=", avail, "want=", len(territories),
+          flush=True)
+    if av.get("id") and avail >= len(territories):
+        if st >= 300:
+            note(f"availability POST -> {st} but read-back shows all "
+                 f"{avail} territories available; treating as done")
+    else:
+        fail(f"availability POST -> {st}; read-back available="
+             f"{avail}/{len(territories)}")
 
 
 def ensure_localizations(c, ver, info, vlocs, ilocs):
@@ -603,8 +656,14 @@ def ensure_localizations(c, ver, info, vlocs, ilocs):
             # Repo release notes currently headline a different version
             # (1.3.0) than the ASC version (1.0); never stamp a wrong
             # version headline onto the store. Fix the file to re-enable.
-            warn(f"{locale} release_notes.txt headline does not name "
+            note(f"{locale} release_notes.txt headline does not name "
                  f"version {VERSION}; whatsNew skipped")
+            whats_new = None
+        if whats_new and VERSION in ("1.0", "1.0.0"):
+            # First version: Apple locks whatsNew (409 STATE_ERROR
+            # "cannot be edited"). Do not even attempt the write.
+            note(f"{locale} whatsNew not written: first version "
+                 f"{VERSION}, Apple does not allow editing it")
             whats_new = None
         version_attrs = {
             "description": desc,
@@ -642,28 +701,33 @@ def ensure_localizations(c, ver, info, vlocs, ilocs):
             live = loc.get("attributes") or {}
             changed = {k: v for k, v in attrs.items()
                        if v is not None and (live.get(k) or "") != v}
-            if not changed:
-                print("loc unchanged", kind, locale, flush=True)
-                continue
-            st, d = c.call("PATCH", f"/v1/{kind}/{loc['id']}",
-                           {"data": {"type": kind, "id": loc["id"],
-                                     "attributes": changed}})
-            if st < 300:
-                print("loc updated", kind, locale, sorted(changed),
-                      flush=True)
-                continue
-            # whatsNew cannot be edited on a first version; retry without
-            # it so the rest of the localization still lands.
-            if "whatsNew" in changed and len(changed) > 1:
-                retry = {k: v for k, v in changed.items() if k != "whatsNew"}
-                warn(f"{locale} whatsNew not editable in this state "
-                     "(first version); retrying without it")
-                st, _ = c.call("PATCH", f"/v1/{kind}/{loc['id']}",
+            # whatsNew goes in its own PATCH, last: if Apple locks it in
+            # this state (409 STATE_ERROR) that is a NOTE, never a FAIL,
+            # and it must not block the rest of the localization.
+            whats_new_change = changed.pop("whatsNew", None)
+            if changed:
+                st, d = c.call("PATCH", f"/v1/{kind}/{loc['id']}",
                                {"data": {"type": kind, "id": loc["id"],
-                                         "attributes": retry}})
+                                         "attributes": changed}})
                 if st < 300:
-                    continue
-            fail(f"loc PATCH {kind} {locale} {sorted(changed)} -> {st}")
+                    print("loc updated", kind, locale, sorted(changed),
+                          flush=True)
+                else:
+                    fail(f"loc PATCH {kind} {locale} {sorted(changed)} "
+                         f"-> {st}")
+            elif whats_new_change is None:
+                print("loc unchanged", kind, locale, flush=True)
+            if whats_new_change is not None:
+                st, d = c.call("PATCH", f"/v1/{kind}/{loc['id']}",
+                               {"data": {"type": kind, "id": loc["id"],
+                                         "attributes": {
+                                             "whatsNew": whats_new_change}}})
+                if st < 300:
+                    print("loc whatsNew updated", kind, locale, flush=True)
+                else:
+                    note(f"{locale} whatsNew rejected by Apple (-> {st}, "
+                         "STATE_ERROR on a first/locked version); left "
+                         "as-is, not retried, not a failure")
     return vlocs, ilocs
 
 
@@ -847,14 +911,19 @@ def ensure_review_notes(c, ver):
     path = "docs/store/app-review-notes.txt"
     with open(path, encoding="utf-8") as fh:
         notes = fh.read().strip()
-    print("NOTES_CHARS", len(notes), "from", path, flush=True)
+    print("NOTES_CHARS", len(notes), "from", path, "(Apple limit 4000)",
+          flush=True)
+    if len(notes) > 4000:
+        fail(f"review notes {len(notes)} chars exceeds Apple's 4000 "
+             "limit; shorten docs/store/app-review-notes.txt")
+        return
     detail = review_detail(c, ver)
     attrs = detail.get("attributes") or {}
+    # All four contact fields, always: Apple requires contactLastName
+    # (and the rest) when creating the detail. Live values win.
     want = {"notes": notes, "demoAccountRequired": False}
     for field, fallback in CONTACT.items():
         want[field] = attrs.get(field) or fallback
-    if attrs.get("contactLastName"):
-        want["contactLastName"] = attrs["contactLastName"]
     if detail.get("id"):
         if (attrs.get("notes") or "").strip() == notes and \
                 all(attrs.get(k) == v for k, v in want.items()
@@ -874,17 +943,36 @@ def ensure_review_notes(c, ver):
         fail(f"review notes write -> {st}")
 
 
+REVIEW_SHOT_SIZES = {(1320, 2868), (1290, 2796), (1179, 2556),
+                     (1284, 2778), (1242, 2688), (2064, 2752)}
+
+
+def png_size(path):
+    with open(path, "rb") as fh:
+        head = fh.read(24)
+    if head[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    return (int.from_bytes(head[16:20], "big"),
+            int.from_bytes(head[20:24], "big"))
+
+
 def review_screenshot_path():
-    """Paywall/program image for the IAP review screenshot. Prefer a raw
-    capture; fall back to the first designed screenshot."""
-    for pattern in ("fastlane/screenshots/en-US/raw/*.png",
-                    "fastlane/screenshots/en-US/designed/[0-9]*.png"):
-        files = sorted(glob.glob(pattern))
-        if files:
-            # A mid-list raw capture is likelier program/paywall than the
-            # hero shot; either is acceptable to Apple as the review image.
-            return files[min(4, len(files) - 1)] if "raw" in pattern \
-                else files[0]
+    """Designed screenshot for the IAP review screenshot. Raw captures
+    (1080x2290) fail Apple's IMAGE_INCORRECT_DIMENSIONS, so only an
+    image whose real PNG size is an accepted store size is used:
+    designed/01.png (1320x2868) first, then the other designed sets."""
+    candidates = ["fastlane/screenshots/en-US/designed/01.png"]
+    candidates += sorted(glob.glob(
+        "fastlane/screenshots/en-US/designed/[0-9]*.png"))
+    candidates += sorted(glob.glob(
+        "fastlane/screenshots/en-US/designed-1179x2556/[0-9]*.png"))
+    candidates += sorted(glob.glob(
+        "fastlane/screenshots/en-US/ipad13/[0-9]*.png"))
+    for path in candidates:
+        if os.path.exists(path) and png_size(path) in REVIEW_SHOT_SIZES:
+            print("IAP review screenshot candidate", path,
+                  png_size(path), flush=True)
+            return path
     return None
 
 
@@ -892,8 +980,17 @@ def ensure_iaps(c, app, iaps):
     territories = [t["id"] for t in c.all("/v1/territories")]
     shot_path = review_screenshot_path()
     print("IAP review screenshot source:", shot_path, flush=True)
+    # Fresh full list (any state, no filter) right before creating
+    # anything: the BEFORE snapshot may be stale or state-filtered, and
+    # creating an existing productId 409s DUPLICATE. Match by productId
+    # and complete the existing IAP instead of creating a second one.
+    iaps = list_all_iaps(c, app)
     for pid, spec in IAPS.items():
         iap = iaps.get(pid)
+        if iap is not None:
+            print("IAP exists, completing it (no create):", pid,
+                  "id=", iap["id"], "state=",
+                  iap["attributes"].get("state"), flush=True)
         if iap is None:
             st, d = c.call("POST", "/v2/inAppPurchases", {"data": {
                 "type": "inAppPurchases",
@@ -903,11 +1000,23 @@ def ensure_iaps(c, app, iaps):
                 "relationships": {"app": {"data": {"type": "apps",
                                                    "id": app["id"]}}}}})
             if st >= 300:
-                fail(f"create IAP {pid} -> {st}")
-                continue
-            iap = d["data"]
-            iaps[pid] = iap
-            print("created IAP", pid, iap["id"], flush=True)
+                # 409 DUPLICATE productId: it exists after all (state
+                # the list did not surface). Re-list and complete it.
+                print("IAP create failed; re-listing all IAPs to find",
+                      pid, flush=True)
+                iaps = list_all_iaps(c, app)
+                iap = iaps.get(pid)
+                if iap is None:
+                    fail(f"create IAP {pid} -> {st} and productId still "
+                         "not found in full IAP list")
+                    continue
+                note(f"IAP {pid} already existed (create -> {st}); "
+                     f"completing existing id={iap['id']} state="
+                     f"{iap['attributes'].get('state')}")
+            else:
+                iap = d["data"]
+                iaps[pid] = iap
+                print("created IAP", pid, iap["id"], flush=True)
         # Localizations EN/AR.
         have = {l["attributes"]["locale"]: l for l in c.all(
             f"/v2/inAppPurchases/{iap['id']}/inAppPurchaseLocalizations")}
@@ -979,7 +1088,9 @@ def ensure_iaps(c, app, iaps):
                           "(equalized elsewhere)", flush=True)
         else:
             print("IAP price already USA", usa, pid, flush=True)
-        # Availability: all territories.
+        # Availability: all territories. A 404 here just means "not
+        # created yet"; create, then read back and only fail if the
+        # read-back still shows nothing.
         st, d = c.call("GET", f"/v2/inAppPurchases/{iap['id']}"
                               "/inAppPurchaseAvailability")
         if st >= 300 or not d.get("data"):
@@ -995,14 +1106,41 @@ def ensure_iaps(c, app, iaps):
                                    "availableTerritories": {"data": [
                                        {"type": "territories", "id": t}
                                        for t in territories]}}}})
-            if st >= 300:
-                fail(f"IAP availability {pid} -> {st}")
-        # Review screenshot.
+            st2, d2 = c.call("GET", f"/v2/inAppPurchases/{iap['id']}"
+                                    "/inAppPurchaseAvailability")
+            if st2 < 300 and d2.get("data"):
+                print("IAP availability verified", pid,
+                      d2["data"]["id"], flush=True)
+            else:
+                fail(f"IAP availability {pid}: POST -> {st}, read-back "
+                     f"-> {st2} with no availability")
+        else:
+            print("IAP availability already present", pid, flush=True)
+        # Review screenshot. An existing FAILED asset (e.g.
+        # IMAGE_INCORRECT_DIMENSIONS from a raw 1080x2290 upload) must
+        # be deleted and replaced, not treated as "already has one".
         st, d = c.call("GET", f"/v2/inAppPurchases/{iap['id']}"
                               "/appStoreReviewScreenshot")
-        if st >= 300 or not d.get("data"):
+        shot = d.get("data") or {}
+        shot_state = ((shot.get("attributes") or {})
+                      .get("assetDeliveryState") or {})
+        print("IAP review screenshot existing", pid, shot.get("id"),
+              shot_state, flush=True)
+        if shot.get("id") and shot_state.get("state") == "FAILED":
+            st, _ = c.call(
+                "DELETE",
+                f"/v1/inAppPurchaseAppStoreReviewScreenshots/{shot['id']}")
+            print("deleted FAILED review screenshot", pid, "->", st,
+                  flush=True)
+            if st >= 300:
+                fail(f"IAP {pid}: could not delete FAILED review "
+                     f"screenshot {shot_state} -> {st}")
+            else:
+                shot = {}
+        if not shot.get("id"):
             if not shot_path:
-                fail(f"IAP {pid}: no repo image for review screenshot")
+                fail(f"IAP {pid}: no designed image with accepted "
+                     "dimensions for review screenshot")
             else:
                 with open(shot_path, "rb") as fh:
                     data = fh.read()
@@ -1011,10 +1149,13 @@ def ensure_iaps(c, app, iaps):
                     "inAppPurchaseAppStoreReviewScreenshots",
                     "inAppPurchaseV2", "inAppPurchases", iap["id"],
                     os.path.basename(shot_path), data)
-                print("IAP review screenshot", pid, shot_path, "ok=", ok,
-                      flush=True)
+                print("IAP review screenshot", pid, shot_path,
+                      png_size(shot_path), "ok=", ok, flush=True)
                 if not ok:
                     fail(f"IAP review screenshot upload {pid}")
+        else:
+            print("IAP review screenshot kept", pid,
+                  shot_state.get("state"), flush=True)
 
 
 def main():
@@ -1042,6 +1183,8 @@ def main():
     ensure_review_notes(c, ver)
     ensure_iaps(c, app, iaps)
     report_all(c, "AFTER")
+    for n in NOTES:
+        print("NOTE:", n)
     for w in WARNINGS:
         print("WARNING:", w)
     if FAILURES:
