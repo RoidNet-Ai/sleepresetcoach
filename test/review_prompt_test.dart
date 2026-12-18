@@ -24,6 +24,13 @@ void main() {
         isTrue);
   });
 
+  test('not before 3 finished lessons', () {
+    expect(
+        ReviewPrompt.eligible(
+            askCount: 0, lastAsk: null, now: now, finishedLessons: 2),
+        isFalse);
+  });
+
   test('hard cap of 3 asks ever', () {
     expect(
         ReviewPrompt.eligible(

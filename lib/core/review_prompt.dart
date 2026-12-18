@@ -17,6 +17,10 @@ class ReviewPrompt {
   ReviewPrompt._();
 
   static const int maxAsks = 3;
+
+  /// A value moment worth asking about: at least this many finished
+  /// lessons, so the first lesson's break stays the interstitial's.
+  static const int minFinishedLessons = 3;
   static const Duration minInterval = Duration(days: 90);
   static const Duration timeout = Duration(seconds: 3);
 
@@ -28,7 +32,9 @@ class ReviewPrompt {
     required int askCount,
     required DateTime? lastAsk,
     required DateTime now,
+    int finishedLessons = minFinishedLessons,
   }) {
+    if (finishedLessons < minFinishedLessons) return false;
     if (askCount >= maxAsks) return false;
     if (lastAsk != null && now.difference(lastAsk) < minInterval) {
       return false;
@@ -39,8 +45,9 @@ class ReviewPrompt {
   /// Call only from a value moment while that screen is still current.
   /// Fire-and-forget safe: every failure is silent.
   static Future<bool> maybeAskAfterValueMoment(
-    SharedPreferences prefs,
-  ) async {
+    SharedPreferences prefs, {
+    required int finishedLessons,
+  }) async {
     try {
       final count = prefs.getInt(_countKey) ?? 0;
       final lastMs = prefs.getInt(_lastKey);
@@ -48,7 +55,13 @@ class ReviewPrompt {
           ? null
           : DateTime.fromMillisecondsSinceEpoch(lastMs);
       final now = DateTime.now();
-      if (!eligible(askCount: count, lastAsk: lastAsk, now: now)) return false;
+      if (!eligible(
+          askCount: count,
+          lastAsk: lastAsk,
+          now: now,
+          finishedLessons: finishedLessons)) {
+        return false;
+      }
       // Persist before requesting, so we never ask twice by accident.
       await prefs.setInt(_countKey, count + 1);
       await prefs.setInt(_lastKey, now.millisecondsSinceEpoch);

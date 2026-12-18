@@ -291,7 +291,9 @@ except Exception:
 found = set()
 for node in root.iter('node'):
     for attr in ('text', 'content-desc'):
-        found.update(int(n) for n in re.findall(r'Lesson\s+(\d+)', node.get(attr) or ''))
+        # Practical lessons 73-78 sit inside stages 1-6, so they appear
+        # early in the list and must not fake an overshoot past 29.
+        found.update(int(n) for n in re.findall(r'Lesson\s+(\d+)', node.get(attr) or '') if int(n) <= 72)
 print(' '.join(str(n) for n in sorted(found)))
 PYEOF
 }
