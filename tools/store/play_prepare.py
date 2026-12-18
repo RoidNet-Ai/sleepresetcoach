@@ -310,7 +310,7 @@ def read_subscriptions(s, tag):
     not an error: inspect must show what apply-products would create)."""
     found = {}
     for pid, spec in SUBSCRIPTIONS.items():
-        r = s.get(f"{BASE}/monetization/subscriptions/{pid}")
+        r = s.get(f"{BASE}/subscriptions/{pid}")
         if r.status_code == 404:
             print(tag, "SUBSCRIPTION", pid, "MISSING want period=",
                   spec["period"], "usd=", spec["usd"], "basePlan=",
@@ -349,7 +349,7 @@ def regions_version(s, existing):
 def converted_prices(s, usd):
     """Regional prices for a USD base price via Play's own conversion,
     so every region is priced (not US-only)."""
-    r = s.post(f"{BASE}/monetization/convertRegionPrices",
+    r = s.post(f"{BASE}/pricing:convertRegionPrices",
                json={"price": money("USD", usd)})
     show(f"CONVERT_PRICES usd={usd}", r)
     if not r.ok:
@@ -427,7 +427,7 @@ def ensure_subscription(s, pid, spec, existing, version):
             return
         body = {"packageName": PKG, "productId": pid,
                 "listings": sub_listings(spec), "basePlans": [bp]}
-        r = s.post(f"{BASE}/monetization/subscriptions",
+        r = s.post(f"{BASE}/subscriptions",
                    params={"productId": pid,
                            "regionsVersion.version": version}, json=body)
         show(f"SUBSCRIPTION CREATE {pid}", r)
@@ -476,7 +476,7 @@ def ensure_subscription(s, pid, spec, existing, version):
         if changed:
             for b in bps:
                 b.pop("state", None)
-            r = s.patch(f"{BASE}/monetization/subscriptions/{pid}",
+            r = s.patch(f"{BASE}/subscriptions/{pid}",
                         params={"updateMask": "listings,basePlans",
                                 "regionsVersion.version": version},
                         json=sub)
@@ -495,7 +495,7 @@ def ensure_subscription(s, pid, spec, existing, version):
              "after create/patch")
         return
     if "ACTIVE" not in str(bp.get("state")):
-        r = s.post(f"{BASE}/monetization/subscriptions/{pid}"
+        r = s.post(f"{BASE}/subscriptions/{pid}"
                    f"/basePlans/{spec['base_plan']}:activate", json={})
         show(f"BASE_PLAN ACTIVATE {pid}/{spec['base_plan']}", r)
         if not r.ok:
