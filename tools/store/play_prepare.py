@@ -564,9 +564,10 @@ def inspect(s):
     return 0
 
 
-def apply(s):
+def apply(s, listings_only=False):
     listings = {lang: repo_listing(lang) for lang in LOCALES}
-    images = {lang: repo_images(lang) for lang in LOCALES}
+    images = {} if listings_only else {
+        lang: repo_images(lang) for lang in LOCALES}
     notes = release_notes()
     eid = new_edit(s)
     try:
@@ -578,8 +579,18 @@ def apply(s):
             show(f"LISTING PUT {lang}", r)
             if not r.ok:
                 fail(f"listing PUT {lang} -> {r.status_code}")
+        # Details (contact/default language), API-fillable fields.
+        r = s.put(f"{BASE}/edits/{eid}/details", json={
+            "defaultLanguage": "en-US",
+            "contactEmail": "info@roidnet.com",
+            "contactPhone": "+905510185488",
+            "contactWebsite": "https://roidnet.com"})
+        show("DETAILS PUT", r)
+        if not r.ok:
+            fail(f"details PUT -> {r.status_code}")
         # Images: delete the type, then upload the repo set, same edit.
-        for lang in LOCALES:
+        # listings_only never touches images (separate owner).
+        for lang in ([] if listings_only else LOCALES):
             for kind in IMAGE_TYPES:
                 r = s.delete(f"{BASE}/edits/{eid}/listings/{lang}/{kind}")
                 show(f"IMAGES DELETE {lang} {kind}", r)
@@ -645,6 +656,16 @@ def apply(s):
         s.delete(f"{BASE}/edits/{eid}")
     read_subscriptions(s, "AFTER")
     read_products(s, "AFTER")
+    if listings_only:
+        if FAILURES:
+            print("RESULT apply-listings committed but read-back "
+                  "short:", FAILURES)
+            return 1
+        print("RESULT Play listings prepared: title/short/full + "
+              "details + internal release notes committed with "
+              "changesNotSentForReview=true. Images untouched, "
+              "nothing sent for review.")
+        return 0
     want = {("en-US", "icon"): 1, ("en-US", "featureGraphic"): 1,
             ("en-US", "phoneScreenshots"): 8,
             ("ar", "icon"): 1, ("ar", "featureGraphic"): 1,
@@ -663,15 +684,16 @@ def apply(s):
 
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "inspect"
-    if mode not in ("inspect", "apply", "apply-products"):
+    if mode not in ("inspect", "apply", "apply-products",
+                    "apply-listings"):
         raise SystemExit("usage: play_prepare.py "
-                         "inspect|apply|apply-products")
+                         "inspect|apply|apply-products|apply-listings")
     s = session()
     if mode == "inspect":
         return inspect(s)
     if mode == "apply-products":
         return apply_products(s)
-    return apply(s)
+    return apply(s, listings_only=(mode == "apply-listings"))
 
 
 if __name__ == "__main__":
