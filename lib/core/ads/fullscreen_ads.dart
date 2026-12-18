@@ -99,16 +99,26 @@ class FullscreenAds {
 
   /// Warm resume only; [backgroundFor] is how long the app was away.
   static void maybeShowAppOpen(Duration backgroundFor) {
-    if (!_eligible || _showing) return;
-    if (backgroundFor < const Duration(seconds: 15)) return;
+    if (!_eligible || _showing) {
+      debugPrint('${AdsInit.logTag}: appOpen skipped '
+          'eligible=$_eligible showing=$_showing');
+      return;
+    }
+    if (backgroundFor < const Duration(seconds: 15)) {
+      debugPrint('${AdsInit.logTag}: appOpen skipped short background '
+          '${backgroundFor.inSeconds}s');
+      return;
+    }
     final dismissed = AdsInit.lastFullscreenDismissedAt;
     if (dismissed != null &&
         DateTime.now().difference(dismissed) < const Duration(seconds: 30)) {
+      debugPrint('${AdsInit.logTag}: appOpen cooldown after fullscreen ad');
       return;
     }
     final ad = _appOpen;
     final loadedAt = _appOpenLoadedAt;
     if (ad == null || loadedAt == null) {
+      debugPrint('${AdsInit.logTag}: appOpen not loaded yet, loading');
       _loadAppOpen();
       return;
     }

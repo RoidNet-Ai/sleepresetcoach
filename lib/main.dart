@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:in_app_review/in_app_review.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -10,20 +9,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
 
-  // Smart review prompt: on the 2nd open, 3 seconds after launch.
-  final opens = (prefs.getInt('open_count') ?? 0) + 1;
-  await prefs.setInt('open_count', opens);
-  if (opens == 2) {
-    Future.delayed(const Duration(seconds: 3), () async {
-      try {
-        final r = InAppReview.instance;
-        if (await r.isAvailable()) await r.requestReview();
-      } catch (_) {
-        // Review prompt is best-effort only.
-      }
-    });
-  }
-
+  // No rating request at launch (owner rule 2026-12-18): the prompt
+  // fires only after a value moment, see core/review_prompt.dart.
   // Ads (consent, ATT, SDK) start from the app shell after onboarding and
   // the health note, never over the first run and never for Pro users.
   runApp(ProviderScope(

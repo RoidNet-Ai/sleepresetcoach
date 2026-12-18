@@ -9,6 +9,7 @@ class AppConfig {
   static const String appNameEn = 'Sleep Reset: Insomnia Coach';
   static const String appNameAr = 'إعادة النوم: مدرب الأرق';
   static const String developerName = 'RoidNet';
+  static const String appStoreId = '6848824992';
 
   /// Health app: the disclaimer screen is required before first use.
   static const bool isHealthApp = true;

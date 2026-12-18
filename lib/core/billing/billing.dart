@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -193,19 +195,31 @@ class BillingNotifier extends Notifier<BillingState> {
     return BillingState(pro: prefs.getBool(_proKey) ?? false);
   }
 
+  bool _initializing = false;
+
   Future<void> _init() async {
+    if (_initializing) return;
     final key = BillingConfig.apiKey;
-    if (key.isEmpty) return;
+    if (key.isEmpty) {
+      state = state.copyWith(error: 'init');
+      return;
+    }
+    _initializing = true;
     try {
       await Purchases.setLogLevel(kDebugMode ? LogLevel.debug : LogLevel.warn);
-      await Purchases.configure(PurchasesConfiguration(key));
+      await Purchases.configure(PurchasesConfiguration(key))
+          .timeout(const Duration(seconds: 15));
       debugPrint('Billing: configured keyPrefix=${key.substring(0, 5)}');
-      state = state.copyWith(configured: true);
+      state = state.copyWith(configured: true, clearError: true);
       Purchases.addCustomerInfoUpdateListener(_apply);
-      _apply(await Purchases.getCustomerInfo());
+      _apply(await Purchases.getCustomerInfo()
+          .timeout(const Duration(seconds: 15)));
       await refreshOfferings();
-    } catch (_) {
-      state = state.copyWith(error: 'init');
+    } catch (e) {
+      debugPrint('Billing: init failed $e');
+      state = state.copyWith(configured: false, error: 'init');
+    } finally {
+      _initializing = false;
     }
   }
 
@@ -216,11 +230,17 @@ class BillingNotifier extends Notifier<BillingState> {
     state = state.copyWith(pro: pro);
   }
 
+  /// The paywall Retry button lands here: when init never succeeded it
+  /// re-runs init instead of returning silently (owner rule 2026-12-18).
   Future<void> refreshOfferings() async {
-    if (!state.configured) return;
+    if (!state.configured) {
+      await _init();
+      return;
+    }
     state = state.copyWith(loading: true, clearError: true);
     try {
-      final offerings = await Purchases.getOfferings();
+      final offerings = await Purchases.getOfferings()
+          .timeout(const Duration(seconds: 15));
       for (final o in offerings.all.values) {
         for (final pkg in o.availablePackages) {
           debugPrint('Billing: offering=${o.identifier} '
@@ -271,7 +291,10 @@ class BillingNotifier extends Notifier<BillingState> {
   }
 
   Future<bool> restore() async {
-    if (!state.configured) return false;
+    if (!state.configured) {
+      await _init();
+      if (!state.configured) return false;
+    }
     state = state.copyWith(loading: true, clearError: true);
     try {
       _apply(await Purchases.restorePurchases());

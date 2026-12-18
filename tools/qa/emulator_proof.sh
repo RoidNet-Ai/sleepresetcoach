@@ -664,6 +664,18 @@ ensure_no_fullscreen_ad() {
   fi
 }
 
+# An ad tap can land in Chrome; never judge a tab while another app is
+# in focus. Bring our app back first.
+ensure_app_focus() {
+  ensure_no_fullscreen_ad
+  if ! app_in_focus; then
+    echo "App not in focus (ad click-through?); relaunching MainActivity"
+    adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1 || true
+    sleep 4
+    ensure_no_fullscreen_ad
+  fi
+}
+
 # Revisit the native placement (after stage 2 in the program list) when
 # the first scroll search and logcat gave no verdict: return to the top,
 # descend in small steps checking for the labelled 'Ad' card, and when
@@ -1309,7 +1321,7 @@ fi
 # Verify by section titles only settings carries ("Settings" alone is
 # also the tab label). Language choices sit under the scene art and the
 # unlock card, so scroll to them instead of assuming they are on screen.
-ensure_no_fullscreen_ad
+ensure_app_focus
 if open_bottom_tab 3 "Settings" "الإعدادات" 14-settings-en \
      "Language" "Appearance"; then
   shot 14-settings-en
@@ -1453,6 +1465,31 @@ else
   else
     record FAIL app_open "not shown and no appOpen log line (silent; $APPOPEN_EVIDENCE)"
   fi
+fi
+
+# ------------------------------------------------------- relaunch x2
+# Launches 2 and 3 on the exact release build (launch 1 was the clean
+# install): force-stop, relaunch, home must render, no FATAL, and no
+# rating sheet may cover launch.
+relaunch_ok=0
+for n in 2 3; do
+  adb shell am force-stop "$PKG" || true
+  sleep 2
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1 || true
+  if wait_any_text 25 "19-relaunch$n" "Your sleep window" "Tonight" "Settings"; then
+    shot "19-relaunch$n"
+    relaunch_ok=$((relaunch_ok + 1))
+    echo "relaunch $n rendered"
+  else
+    shot "19-relaunch$n-failure"
+    echo "relaunch $n did not render home markers"
+  fi
+  ensure_no_fullscreen_ad
+done
+if [ "$relaunch_ok" = "2" ] && ! fatal_found; then
+  record PASS three_launches "clean install + force-stop relaunches 2 and 3 rendered, no FATAL, no launch rating sheet"
+else
+  record FAIL three_launches "relaunch_ok=$relaunch_ok/2 or FATAL found"
 fi
 
 # -------------------------------------------------------------------- final

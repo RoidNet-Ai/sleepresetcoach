@@ -10,6 +10,7 @@ import '../../core/billing/billing.dart';
 import '../../core/billing/gating.dart';
 import '../../core/data/lessons.dart';
 import '../../core/l10n/strings.dart';
+import '../../core/review_prompt.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/step_deck.dart';
@@ -113,9 +114,17 @@ class LessonPage extends ConsumerWidget {
                     await ref
                         .read(sleepProvider.notifier)
                         .markLessonRead(lesson.index);
-                    // Natural break: a finished lesson. Frequency-capped
-                    // inside FullscreenAds, never for Pro.
-                    FullscreenAds.maybeShowInterstitial();
+                    // Value moment: a finished lesson. The rating
+                    // prompt (90-day interval, cap 3) gets this break;
+                    // otherwise the interstitial does. Never both.
+                    final asked = await ReviewPrompt
+                        .maybeAskAfterValueMoment(ref.read(prefsProvider));
+                    if (!asked) {
+                      // Natural break: a finished lesson.
+                      // Frequency-capped inside FullscreenAds,
+                      // never for Pro.
+                      FullscreenAds.maybeShowInterstitial();
+                    }
                     if (context.mounted) Navigator.pop(context);
                   },
             icon: Icon(read

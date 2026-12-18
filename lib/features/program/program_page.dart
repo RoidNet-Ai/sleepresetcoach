@@ -120,7 +120,7 @@ class ProgramPage extends ConsumerWidget {
             const SizedBox(height: 18),
             // Native ad in the list, labelled Ad; collapses when unfilled
             // or for Pro.
-            if (stage.number == 2 && !pro) const NativeAdCard(),
+            if (stage.number == 1 && !pro) const NativeAdCard(),
           ],
           _StageHeader(
             stage: const Stage(7, 'Tools', 'الأدوات', 'The pages that are not lessons',
