@@ -30,10 +30,20 @@ Arabic: الأرق, نوم, مفكرة نوم, نافذة نوم, علاج ال�
 الاستيقاظ ليلا, نصائح النوم, النوم العميق, برنامج نوم.
 
 ## Pricing decision
-One-time unlock, not a subscription: the competitor complaint that repeats in
-reviews is the recurring bill ($297 a month), and a 78-lesson programme is a
-finite thing to sell. `pro_lifetime` is the product; `pro_lifetime_discount`
-covers the second paywall.
+Unified model (owner decision 2026-12-18), replacing the earlier
+lifetime-only model: optional subscriptions plus a one-time lifetime plan,
+every plan unlocking the same Pro content. The competitor complaint that
+repeats in reviews is the size of the recurring bill ($188-297 a month), so
+each plan here costs a small fraction of one rival month, and the lifetime
+plan stays for people who do not want a subscription at all:
+- `pro_weekly` USD 4.99/week, `pro_monthly` USD 12.99/month,
+  `pro_yearly` USD 39.99/year (marked best value), `pro_lifetime`
+  USD 49.99 once.
+- Discount page, shown when the first paywall is closed:
+  `pro_yearly_discount` USD 24.99/year and `pro_lifetime_discount`
+  USD 29.99 once (on Apple the lifetime discount is `pro_lifetime_offer`).
+Subscriptions renew automatically until cancelled, and the paywall says so
+in plain words with how to cancel; the lifetime plan does not renew.
 
 ## Measured demand (received 2026-12-16, used for the listing)
 - No Arabic CBT-I app exists on either store. That is the white space this
@@ -53,24 +63,34 @@ Repeated negative-review gaps and how this app beats each one:
 - "Misleading: no mention of a fee until after the quiz, then almost
   $300, no free or cheaper version" -> the free tier is stated in the
   listing and in the app before any paywall: window, diary, weekly
-  review, tools, facts and 28 of 78 lessons free; one payment, no
-  subscription, nothing renews.
+  review, tools, facts and 28 of 78 lessons free; Pro plans and their
+  prices are shown plainly on the paywall before any purchase.
 - "Coach is a bot / canned responses, replies a day late" -> no fake
   human coach is promised; the weekly review shows its arithmetic
   (85/90 efficiency rule, fifteen-minute change, reason in plain words)
   instantly on the device.
 - "Buggy chat, text boxes hidden under the keyboard, unsubscribe hard to
-  find" -> no account, no chat, no subscription to cancel; diary input
-  is step-by-step with large type, works offline.
-- "Trial charged early / refund refused" -> no trial, no recurring
-  charge; the price is shown on the paywall button before purchase and
-  Restore is on the same screen.
+  find" -> no account and no chat; diary input is step-by-step with large
+  type and works offline. Subscriptions are optional, cancel any time in
+  the store settings, and the paywall states the renewal and how to
+  cancel in plain words; a one-time lifetime plan exists for people who
+  want no recurring bill at all.
+- "Trial charged early / refund refused" -> the exact store price of the
+  chosen plan is shown on the paywall before purchase, subscriptions
+  renew only until cancelled in the store settings, and Restore is on
+  the same screen.
 - No Arabic CBT-I app on either store -> full Arabic programme, RTL,
   Latin digits, Arabic listing and screenshots.
 
-Pricing decision (applied, verified live on Play 2026-12-18):
-`pro_lifetime` USD 49.99 and `pro_lifetime_discount` USD 29.99, both
-one-time, ACTIVE in 174 regions. Against $188-297/month rivals and a
-$400 programme, one payment under $50 is the best-value position while
-staying a serious health programme price; the discount paywall at
-$29.99 answers the recurring-bill complaint directly.
+Pricing decision (unified model, owner decision 2026-12-18):
+`pro_weekly` USD 4.99/week, `pro_monthly` USD 12.99/month, `pro_yearly`
+USD 39.99/year and `pro_lifetime` USD 49.99 once on the first paywall;
+`pro_yearly_discount` USD 24.99/year and `pro_lifetime_discount`
+USD 29.99 once on the discount page. (The two lifetime prices were
+verified live on Play 2026-12-18, ACTIVE in 174 regions; the
+subscription products follow the same decision.) Against $188-297/month
+rivals and a $400 programme, even the yearly plan costs less than a
+quarter of one rival month, which is the best-value position while
+staying a serious health programme price; the lifetime plan and the
+$24.99/$29.99 discount page answer the recurring-bill complaint
+directly.

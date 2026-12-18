@@ -1,7 +1,8 @@
-#!/usr/bin/env python3
 """Inspect or align RevenueCat for sleepresetcoach (proj0036ce84).
 
-Modes: inspect | apply. Apply:
+Modes: inspect | apply | apply-products (same as apply; this script
+only ever touches products/entitlement/offerings + store credentials).
+Apply:
   * pushes store credentials from CI secrets and prints only the
     *_configured flags before/after (values never printed):
       - iOS app: ASC_KEY_P8 + ASC_KEY_ID + ASC_ISSUER_ID (App Store
@@ -11,15 +12,30 @@ Modes: inspect | apply. Apply:
         secrets.FIREBASE_SA_JSON (the shared roidnet-ci service account,
         the same secret play_prepare uses) onto
         GOOGLE_PLAY_SERVICE_ACCOUNT_JSON.
-  * creates missing products on both platforms: pro_lifetime and
-    pro_lifetime_discount, both non_consumable (Play store_identifier is
-    the bare suffix; Apple is com.roidnet.sleepresetcoach.<suffix>);
-  * attaches all four products to entitlement pro;
-  * ensures offering default has package $rc_lifetime carrying both
-    pro_lifetime products, and offering welcome has a discount package
-    carrying both pro_lifetime_discount products (the app finds products
-    by suffix across offerings, so an existing package already carrying
-    the discount products is reused whatever its lookup key).
+  * unified product model (Muhammad, 2026-12-18), six products on both
+    platforms: pro_weekly/pro_monthly/pro_yearly/pro_yearly_discount
+    subscriptions + pro_lifetime/pro_lifetime_discount non-consumable.
+    Play store_identifier is the bare Play productId, plus
+    ":<basePlanId>" for subscriptions (RevenueCat resolves a Play
+    subscription by productId:basePlanId; base plans weekly/monthly/
+    yearly/yearly-discount, matching play_prepare.py). Apple
+    store_identifier is com.roidnet.sleepresetcoach.<suffix>, except
+    the lifetime discount, which is pro_lifetime_offer on Apple (the
+    plain pro_lifetime_discount id is burned on ASC). If asc_prepare
+    had to fall back to pro_yearly_offer for the yearly discount, pass
+    ASC_YEARLY_DISCOUNT_SUFFIX=pro_yearly_offer (workflow input) so
+    this script uses the id that actually exists.
+  * attaches all twelve products to entitlement pro;
+  * offerings: default ($rc_weekly/$rc_monthly/$rc_annual/$rc_lifetime)
+    and discount (yearly_discount/lifetime_discount packages), each
+    package carrying both platform products. The old welcome offering
+    is emptied (all products detached from its packages) and any
+    product pointing at a non-existent store id (e.g. an Apple
+    pro_lifetime_discount) is detached from the entitlement and every
+    package. Nothing is deleted: no project/app/offering/product
+    deletion, detach only, so a re-run is safe and reversible.
+  * final read-back prints every product/offering/package and verifies
+    the twelve products, entitlement and both offerings.
 Never submits anything to a store. Idempotent: existing objects are
 reused, attaches are additive.
 """
@@ -34,15 +50,36 @@ PROJECT = os.environ.get("RC_PROJECT_ID", "proj0036ce84")
 BUNDLE = os.environ.get("BUNDLE_ID", "com.roidnet.sleepresetcoach")
 PACKAGE = os.environ.get("PACKAGE_NAME", "com.roidnet.sleepresetcoach")
 MODE = sys.argv[1] if len(sys.argv) > 1 else "inspect"
-SUFFIXES = ["pro_lifetime", "pro_lifetime_discount", "pro_lifetime_offer"]
-# Apple discount product id is pro_lifetime_offer (the plain
-# pro_lifetime_discount id was already used/removed on ASC); Play keeps
-# pro_lifetime_discount. Each platform carries only its own discount id.
-PLATFORM_SUFFIXES = {"app_store": ["pro_lifetime", "pro_lifetime_offer"],
-                     "play_store": ["pro_lifetime", "pro_lifetime_discount"]}
-# offering lookup -> (package lookup to create if needed, product suffix)
-OFFERINGS = {"default": ("$rc_lifetime", "pro_lifetime"),
-             "welcome": ("discount", "pro_lifetime_discount")}
+SUFFIXES = ["pro_weekly", "pro_monthly", "pro_yearly",
+            "pro_yearly_discount", "pro_lifetime",
+            "pro_lifetime_discount"]
+TYPES = {suf: ("non_consumable" if "lifetime" in suf else "subscription")
+         for suf in SUFFIXES}
+BASE_PLANS = {"pro_weekly": "weekly", "pro_monthly": "monthly",
+              "pro_yearly": "yearly",
+              "pro_yearly_discount": "yearly-discount"}
+# Apple suffix per product where it differs from the Play suffix.
+APPLE_SUFFIX = {"pro_lifetime_discount": "pro_lifetime_offer"}
+_yearly_discount_apple = os.environ.get(
+    "ASC_YEARLY_DISCOUNT_SUFFIX", "pro_yearly_discount").strip()
+if _yearly_discount_apple not in ("pro_yearly_discount",
+                                  "pro_yearly_offer"):
+    raise SystemExit("ASC_YEARLY_DISCOUNT_SUFFIX must be "
+                     "pro_yearly_discount or pro_yearly_offer, got "
+                     + repr(_yearly_discount_apple))
+if _yearly_discount_apple != "pro_yearly_discount":
+    APPLE_SUFFIX["pro_yearly_discount"] = _yearly_discount_apple
+# offering lookup -> {product suffix: package lookup}
+OFFERINGS = {
+    "default": {"pro_weekly": "$rc_weekly",
+                "pro_monthly": "$rc_monthly",
+                "pro_yearly": "$rc_annual",
+                "pro_lifetime": "$rc_lifetime"},
+    "discount": {"pro_yearly_discount": "yearly_discount",
+                 "pro_lifetime_discount": "lifetime_discount"},
+}
+# Offerings from the old lifetime-only model: emptied, never deleted.
+LEGACY_OFFERINGS = ("welcome",)
 FAILURES = []
 
 
@@ -94,12 +131,26 @@ def flag_summary(app):
 
 
 def suffix_of(store_id):
-    for suf in SUFFIXES:
+    # Burned-id aliases first, then longest suffix first so
+    # pro_yearly_discount never matches as pro_yearly.
+    if "pro_lifetime_offer" in store_id:
+        return "pro_lifetime_discount"
+    if "pro_yearly_offer" in store_id:
+        return "pro_yearly_discount"
+    for suf in sorted(SUFFIXES, key=len, reverse=True):
         if store_id == suf or store_id.endswith("." + suf) \
                 or store_id.startswith(suf + ":") \
                 or ("." + suf + ":") in store_id:
             return suf
     return None
+
+
+def store_id_for(app_type, suffix):
+    if app_type == "app_store":
+        return BUNDLE + "." + APPLE_SUFFIX.get(suffix, suffix)
+    if suffix in BASE_PLANS:
+        return suffix + ":" + BASE_PLANS[suffix]
+    return suffix
 
 
 def state():
@@ -122,16 +173,19 @@ def state():
         print(" ", app_type.get(p.get("app_id")), p.get("store_identifier"),
               p.get("type"), p.get("state"), p["id"])
     print("ENTITLEMENTS")
+    entitlement_products = {}
     for e in entitlements:
         attached = list_all(
             f"/projects/{PROJECT}/entitlements/{e['id']}/products")
         ids = [x.get("id") or x.get("product_id") for x in attached]
+        entitlement_products[e.get("lookup_key")] = ids
         print(" ", e.get("lookup_key"), e["id"], "products:",
               sorted(f"{app_type.get(prod_by_id[i].get('app_id'))}:"
                      f"{prod_by_id[i].get('store_identifier')}"
                      for i in ids if i in prod_by_id))
     print("OFFERINGS")
     offering_packages = {}
+    package_products = {}
     for o in offerings:
         pkgs = list_all(f"/projects/{PROJECT}/offerings/{o['id']}/packages")
         offering_packages[o.get("lookup_key")] = (o, pkgs)
@@ -149,7 +203,13 @@ def state():
                             f"{p.get('store_identifier')}"
                             f"[{x.get('eligibility_criteria')}]")
             print("    pkg", pkg.get("lookup_key"), pkg["id"], sorted(desc))
-    return apps, products, entitlements, offerings, offering_packages
+            package_products.setdefault(o.get("lookup_key"), {})[
+                pkg.get("lookup_key")] = [
+                    (x.get("product_id") or x.get("id")
+                     or (x.get("product") or {}).get("id"))
+                    for x in attached]
+    return (apps, products, entitlements, offerings, offering_packages,
+            entitlement_products, package_products)
 
 
 def normalize_pem(value):
@@ -235,28 +295,43 @@ def apply(apps, products, entitlements, offering_packages):
             print("Play SA missing and no JSON secret present")
             FAILURES.append("play service account secret missing")
 
-    # Products on both platforms, non-consumable.
+    # Products on both platforms, exact store identifiers only. A
+    # near-miss product (e.g. Apple pro_lifetime_discount, which does
+    # not exist on ASC) is reported, left unattached here, and detached
+    # below; the exact product is created so purchases resolve.
     wanted = {}  # (app_id, suffix) -> rc product id
     for suf in SUFFIXES:
-        for app, store_id in ((ios, f"{BUNDLE}.{suf}"), (play, suf)):
+        for app in (ios, play):
             if not app:
                 continue
-            if suf not in PLATFORM_SUFFIXES.get(app.get("type"), SUFFIXES):
-                continue
+            store_id = store_id_for(app.get("type"), suf)
             existing = next(
-                (p for p in products
-                 if p.get("app_id") == app["id"]
-                 and suffix_of(p.get("store_identifier", "")) == suf), None)
+                (prod for prod in products
+                 if prod.get("app_id") == app["id"]
+                 and prod.get("store_identifier") == store_id), None)
+            near = [prod.get("store_identifier") for prod in products
+                    if prod.get("app_id") == app["id"]
+                    and suffix_of(prod.get("store_identifier", "")) == suf
+                    and prod.get("store_identifier") != store_id]
+            if near:
+                print("NEAR_MISS_ID", app.get("type"), suf, near,
+                      "wanted", store_id, flush=True)
             if existing:
                 wanted[(app["id"], suf)] = existing["id"]
                 print("product exists", app.get("type"),
-                      existing.get("store_identifier"), existing["id"])
+                      existing.get("store_identifier"), existing["id"],
+                      existing.get("type"), existing.get("state"),
+                      flush=True)
+                if existing.get("type") != TYPES[suf]:
+                    print("WARN product type", existing.get("type"),
+                          "want", TYPES[suf], "for", store_id,
+                          "(not changed automatically)", flush=True)
             else:
                 status, data = write(
                     f"create product {app.get('type')} {store_id}", "POST",
                     f"/projects/{PROJECT}/products",
                     {"store_identifier": store_id, "app_id": app["id"],
-                     "type": "non_consumable", "display_name": suf})
+                     "type": TYPES[suf], "display_name": suf})
                 if status < 300 and data.get("id"):
                     wanted[(app["id"], suf)] = data["id"]
 
@@ -273,8 +348,9 @@ def apply(apps, products, entitlements, offering_packages):
               "/actions/attach_products",
               {"product_ids": sorted(set(wanted.values()))})
 
-    prod_by_id = {p["id"]: p for p in products}
-    for offering_key, (package_key, suf) in OFFERINGS.items():
+    # Offerings default + discount, each package carrying both
+    # platform products for its suffix.
+    for offering_key, package_map in OFFERINGS.items():
         entry = offering_packages.get(offering_key)
         if not entry:
             status, data = write(
@@ -288,66 +364,141 @@ def apply(apps, products, entitlements, offering_packages):
             continue
         offering, pkgs = entry
         if offering_key == "default" and not offering.get("is_current"):
-            print("WARN offering default is not current; the app searches "
-                  "all offerings by product suffix, but set default "
-                  "current in the RC dashboard if paywall prices look "
-                  "empty")
-        suf_list = [suf] + (["pro_lifetime_offer"]
-                            if suf == "pro_lifetime_discount" else [])
-        ids = [wanted[(a["id"], s)] for a in (ios, play) for s in suf_list
-               if a and (a["id"], s) in wanted]
-        # Reuse a package already carrying this suffix on either platform.
-        pkg = None
-        for candidate in pkgs:
+            status, data = call(
+                "POST", f"/projects/{PROJECT}/offerings/{offering['id']}",
+                {"is_current": True})
+            print("set offering default current ->", status, flush=True)
+            if status >= 300:
+                print("WARN could not set default current via API:",
+                      json.dumps(data)[:300],
+                      "set it in the RC dashboard", flush=True)
+        by_lookup = {pkg.get("lookup_key"): pkg for pkg in pkgs}
+        for suf, package_key in package_map.items():
+            pkg = by_lookup.get(package_key)
+            if not pkg:
+                status, data = write(
+                    f"create package {offering_key}/{package_key}",
+                    "POST",
+                    f"/projects/{PROJECT}/offerings/{offering['id']}"
+                    "/packages",
+                    {"lookup_key": package_key, "display_name": suf})
+                pkg = data if status < 300 else None
+            if not pkg:
+                continue
+            ids = [wanted[(a["id"], suf)] for a in (ios, play)
+                   if a and (a["id"], suf) in wanted]
+            if ids:
+                write(f"attach {suf} to {offering_key}/{package_key}",
+                      "POST",
+                      f"/projects/{PROJECT}/packages/{pkg['id']}"
+                      "/actions/attach_products",
+                      {"products": [{"product_id": i,
+                                     "eligibility_criteria": "all"}
+                                    for i in ids]})
+
+    # Cleanup, detach only (nothing deleted): wrong-id products (any
+    # known suffix that is not one of the twelve exact products, e.g.
+    # an Apple pro_lifetime_discount) leave the entitlement and every
+    # package; legacy offerings (welcome) are emptied completely.
+    wanted_ids = set(wanted.values())
+    wrong = [prod for prod in products
+             if prod["id"] not in wanted_ids
+             and suffix_of(prod.get("store_identifier", ""))]
+    if wrong:
+        print("WRONG_ID_PRODUCTS",
+              [(prod.get("store_identifier"), prod["id"])
+               for prod in wrong], flush=True)
+    if pro and wrong:
+        write("detach wrong-id products from entitlement pro", "POST",
+              f"/projects/{PROJECT}/entitlements/{pro['id']}"
+              "/actions/detach_products",
+              {"product_ids": [prod["id"] for prod in wrong]})
+    wrong_ids = {prod["id"] for prod in wrong}
+    for offering_key, (_offering, pkgs) in offering_packages.items():
+        for pkg in pkgs:
             attached = list_all(
-                f"/projects/{PROJECT}/packages/{candidate['id']}/products")
+                f"/projects/{PROJECT}/packages/{pkg['id']}/products")
             attached_ids = [(x.get("product_id") or x.get("id")
                              or (x.get("product") or {}).get("id"))
                             for x in attached]
-            if any(suffix_of(prod_by_id.get(i, {})
-                             .get("store_identifier", "")) == suf
-                   for i in attached_ids) or \
-                    candidate.get("lookup_key") == package_key:
-                pkg = candidate
-                break
-        if not pkg:
-            status, data = write(
-                f"create package {package_key} in {offering_key}", "POST",
-                f"/projects/{PROJECT}/offerings/{offering['id']}/packages",
-                {"lookup_key": package_key, "display_name": suf})
-            pkg = data if status < 300 else None
-        if pkg and ids:
-            # Detach stale same-app products (e.g. the burned Apple
-            # pro_lifetime_discount) that block attaching the current ids.
-            attached = list_all(
-                f"/projects/{PROJECT}/packages/{pkg['id']}/products")
-            wanted_apps = {prod_by_id.get(i, {}).get("app_id")
-                           for i in ids}
-            stale = []
-            for x in attached:
-                pid = (x.get("product_id") or x.get("id")
-                       or (x.get("product") or {}).get("id"))
-                prod = prod_by_id.get(pid, {})
-                if pid not in ids and prod.get("app_id") in wanted_apps:
-                    stale.append(pid)
-            if stale:
-                write(f"detach stale {stale} from {offering_key}",
+            detach = [i for i in attached_ids
+                      if i in wrong_ids
+                      or offering_key in LEGACY_OFFERINGS]
+            if detach:
+                write(f"detach {len(detach)} product(s) from "
+                      f"{offering_key}/{pkg.get('lookup_key')}"
+                      + (" (legacy offering emptied)"
+                         if offering_key in LEGACY_OFFERINGS else ""),
                       "POST",
                       f"/projects/{PROJECT}/packages/{pkg['id']}"
                       "/actions/detach_products",
-                      {"product_ids": stale})
-            write(f"attach {suf} to {offering_key}/{pkg.get('lookup_key')}",
-                  "POST",
-                  f"/projects/{PROJECT}/packages/{pkg['id']}"
-                  "/actions/attach_products",
-                  {"products": [{"product_id": i,
-                                 "eligibility_criteria": "all"}
-                                for i in ids]})
+                      {"product_ids": detach})
+    for legacy in LEGACY_OFFERINGS:
+        if legacy in offering_packages:
+            print("WARN legacy offering", legacy, "emptied but not "
+                  "deleted (detach-only cleanup); archive/delete it in "
+                  "the RC dashboard if Muhammad wants it gone",
+                  flush=True)
 
+
+def verify(apps, products, entitlement_products, package_products):
+    """Final read-back check: twelve exact products, all on entitlement
+    pro, default+discount packages carrying both platform products,
+    legacy offerings empty."""
+    ios = next((a for a in apps if a.get("type") == "app_store"
+                and (a.get("app_store") or {}).get("bundle_id") == BUNDLE),
+               None)
+    play = next((a for a in apps if a.get("type") == "play_store"
+                 and (a.get("play_store") or {}).get("package_name")
+                 == PACKAGE), None)
+    by_key = {}
+    for suf in SUFFIXES:
+        for app in (ios, play):
+            if not app:
+                FAILURES.append(f"verify: {suf} app missing")
+                continue
+            store_id = store_id_for(app.get("type"), suf)
+            prod = next((x for x in products
+                         if x.get("app_id") == app["id"]
+                         and x.get("store_identifier") == store_id), None)
+            print("VERIFY product", app.get("type"), store_id,
+                  prod["id"] if prod else "MISSING",
+                  prod.get("type") if prod else "",
+                  prod.get("state") if prod else "", flush=True)
+            if prod:
+                by_key[(app["id"], suf)] = prod["id"]
+            else:
+                FAILURES.append(f"verify: product {store_id} missing")
+    attached = set(entitlement_products.get("pro") or [])
+    for key, pid in sorted(by_key.items()):
+        if pid not in attached:
+            FAILURES.append(f"verify: {key[1]} product {pid} not on "
+                            "entitlement pro")
+    print("VERIFY entitlement pro products=", len(attached), flush=True)
+    for offering_key, package_map in OFFERINGS.items():
+        for suf, package_key in package_map.items():
+            ids = set((package_products.get(offering_key) or {})
+                      .get(package_key) or [])
+            want = {by_key[(a["id"], suf)] for a in (ios, play)
+                    if a and (a["id"], suf) in by_key}
+            print("VERIFY offering", offering_key, "package",
+                  package_key, "products=", len(ids), "want=",
+                  len(want), flush=True)
+            if not want <= ids:
+                FAILURES.append(
+                    f"verify: {offering_key}/{package_key} missing "
+                    f"products {sorted(want - ids)}")
+    for legacy in LEGACY_OFFERINGS:
+        leftovers = {k: v for k, v in
+                     (package_products.get(legacy) or {}).items() if v}
+        if leftovers:
+            FAILURES.append(f"verify: legacy offering {legacy} still "
+                            f"carries products {leftovers}")
 
 def main():
-    if MODE not in ("inspect", "apply"):
-        raise SystemExit("usage: rc_align.py inspect|apply")
+    if MODE not in ("inspect", "apply", "apply-products"):
+        raise SystemExit("usage: rc_align.py "
+                         "inspect|apply|apply-products")
     if not os.environ.get("REVENUECAT_DEV_KEY"):
         print("REVENUECAT_DEV_KEY secret is empty/missing (org secret not "
               "reaching this repo?)")
@@ -358,12 +509,16 @@ def main():
           [(p.get("id"), p.get("name")) for p in data.get("items", [])]
           if st < 300 else json.dumps(data)[:500])
     print("== BEFORE ==")
-    apps, products, entitlements, offerings, offering_packages = state()
-    if MODE == "apply":
+    (apps, products, entitlements, offerings, offering_packages,
+     _entitlement_products, _package_products) = state()
+    if MODE in ("apply", "apply-products"):
         print("== APPLY ==")
         apply(apps, products, entitlements, offering_packages)
         print("== AFTER ==")
-        state()
+        (apps, products, entitlements, offerings, offering_packages,
+         entitlement_products, package_products) = state()
+        print("== VERIFY ==")
+        verify(apps, products, entitlement_products, package_products)
     if FAILURES:
         print("FAILURES:", FAILURES)
         return 1

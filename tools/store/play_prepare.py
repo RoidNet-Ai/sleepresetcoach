@@ -3,9 +3,17 @@
 
 Modes (explicit, never chained):
   inspect  Read-only: details, listings, image counts per language/type,
-           tracks, bundles, one-time products, edit validate. Creates a
-           throwaway edit and deletes it; commits nothing.
-  apply    Upload the store listing from fastlane/metadata/android
+           tracks, bundles, subscriptions + one-time products, edit
+           validate. Creates a throwaway edit and deletes it; commits
+           nothing and writes no product.
+  apply-products
+           Monetization products ONLY, outside any edit: create/update
+           + activate the four Pro subscriptions (weekly/monthly/
+           yearly/yearly_discount) and verify the two lifetime
+           one-time products. This path never creates an edit, never
+           touches listings/images/tracks and never commits, so it
+           cannot send anything for review on this auto-send app.
+  apply    Listings/images ONLY (no products). Upload the store listing from fastlane/metadata/android
            (title/short/full + release notes) and the images (icon,
            featureGraphic, 8 phoneScreenshots per language), then commit
            the edit with changesNotSentForReview=true EXPLICITLY.
@@ -46,7 +54,33 @@ META = "fastlane/metadata/android"
 # Play language -> repo folder (identical names in this repo).
 LOCALES = ("en-US", "ar")
 IMAGE_TYPES = ("icon", "featureGraphic", "phoneScreenshots")
-PRODUCTS = ("pro_lifetime", "pro_lifetime_discount")
+PRODUCTS = {"pro_lifetime": 49.99, "pro_lifetime_discount": 29.99}
+# Unified product model (Muhammad, 2026-12-18). Play productIds are the
+# bare suffixes, exactly like the existing lifetime products. Base plan
+# ids are the fleet names; RevenueCat references them as
+# "<productId>:<basePlanId>" for Play subscriptions.
+SUBSCRIPTIONS = {
+    "pro_weekly": {"period": "P1W", "usd": 4.99, "base_plan": "weekly",
+                   "en": ("Pro Weekly", "All lessons open, ads removed. "
+                          "Renews every week."),
+                   "ar": ("Pro أسبوعي", "كل الدروس مفتوحة وبدون إعلانات. "
+                          "يتجدد كل أسبوع.")},
+    "pro_monthly": {"period": "P1M", "usd": 12.99, "base_plan": "monthly",
+                    "en": ("Pro Monthly", "All lessons open, ads removed. "
+                           "Renews every month."),
+                    "ar": ("Pro شهري", "كل الدروس مفتوحة وبدون إعلانات. "
+                           "يتجدد كل شهر.")},
+    "pro_yearly": {"period": "P1Y", "usd": 39.99, "base_plan": "yearly",
+                   "en": ("Pro Yearly", "All lessons open, ads removed. "
+                          "Renews every year."),
+                   "ar": ("Pro سنوي", "كل الدروس مفتوحة وبدون إعلانات. "
+                          "يتجدد كل سنة.")},
+    "pro_yearly_discount": {
+        "period": "P1Y", "usd": 24.99, "base_plan": "yearly-discount",
+        "en": ("Pro Yearly Discount", "Same Pro for a year at a lower "
+               "price. Renews every year."),
+        "ar": ("خصم Pro سنوي", "Pro نفسه لسنة بسعر أقل. يتجدد كل سنة.")},
+}
 FAILURES = []
 
 
@@ -179,21 +213,341 @@ def read_state(s, eid, tag):
     return counts, tracks
 
 
-def read_products(s, tag):
-    for name in PRODUCTS:
+def money(currency, value):
+    units = int(value)
+    nanos = int(round((value - units) * 1_000_000_000))
+    if nanos >= 1_000_000_000:
+        units, nanos = units + 1, nanos - 1_000_000_000
+    out = {"currencyCode": currency, "units": str(units)}
+    if nanos:
+        out["nanos"] = nanos
+    return out
+
+
+def money_value(price):
+    if not price:
+        return None
+    return int(price.get("units", "0")) + price.get("nanos", 0) / 1e9
+
+
+ZERO_DECIMAL = ("JPY", "KRW", "VND", "IDR", "CLP", "COP", "HUF", "TWD",
+                "XOF", "XAF", "ISK", "UGX", "PYG", "KHR", "LAK", "MMK")
+
+
+def scaled(price, factor):
+    """Scale a regional price by the USD ratio, snapped like the fleet
+    pricing script (zero-decimal currencies rounded, .99 endings)."""
+    if factor == 1.0:
+        return price
+    value = money_value(price) * factor
+    if price["currencyCode"] in ZERO_DECIMAL:
+        value = (round(value / 100) * 100 if value >= 10000 else
+                 round(value / 10) * 10 if value >= 1000 else round(value))
+    elif value >= 10:
+        value = round(value) - 0.01
+    else:
+        value = round(value, 2)
+    return money(price["currencyCode"], max(value, 0.01))
+
+
+def read_products(s, tag, verify=False):
+    """Lifetime one-time products: print state + US price; with verify,
+    a missing/inactive/wrong-price product is a failure (they already
+    exist ACTIVE; preparation verifies, it does not recreate them)."""
+    for name, usd in PRODUCTS.items():
         r = s.get(f"{BASE}/oneTimeProducts/{name}")
         if not r.ok:
             print(tag, "PRODUCT", name, r.status_code, r.text[:300],
                   flush=True)
+            if verify:
+                fail(f"one-time product {name} read -> {r.status_code}")
             continue
-        for po in r.json().get("purchaseOptions", []):
+        options = r.json().get("purchaseOptions", [])
+        if verify and not options:
+            fail(f"one-time product {name} has no purchase options")
+        for po in options:
             regs = po.get("regionalPricingAndAvailabilityConfigs", [])
             us = [c for c in regs if c.get("regionCode") == "US"]
             price = (us[0].get("price") if us else None) or {}
             print(tag, "PRODUCT", name, po.get("purchaseOptionId"),
                   po.get("state"), "regions=", len(regs),
-                  "US=", price.get("units"), price.get("currencyCode"),
+                  "US=", money_value(price), price.get("currencyCode"),
+                  "want_usd=", usd, flush=True)
+            if verify:
+                if "ACTIVE" not in str(po.get("state")):
+                    fail(f"one-time product {name} purchase option "
+                         f"{po.get('purchaseOptionId')} state "
+                         f"{po.get('state')}, want ACTIVE")
+                if money_value(price) is None or \
+                        abs(money_value(price) - usd) > 0.005:
+                    fail(f"one-time product {name} US price "
+                         f"{money_value(price)}, want {usd}")
+
+
+def sub_listings(spec):
+    return [{"languageCode": lang, "title": spec[key][0],
+             "description": spec[key][1], "benefits": []}
+            for lang, key in (("en-US", "en"), ("ar", "ar"))]
+
+
+def print_subscription(tag, sub):
+    for bp in sub.get("basePlans", []):
+        regs = {c["regionCode"]: c.get("price")
+                for c in bp.get("regionalConfigs", [])}
+        other = bp.get("otherRegionsConfig") or {}
+        print(tag, "SUBSCRIPTION", sub.get("productId"),
+              "basePlan=", bp.get("basePlanId"), "state=", bp.get("state"),
+              "period=", (bp.get("autoRenewingBasePlanType") or {})
+              .get("billingPeriodDuration"),
+              "regions=", len(regs), "US=", money_value(regs.get("US")),
+              "otherUSD=", money_value(other.get("usdPrice")),
+              "listings=", [(x.get("languageCode"), x.get("title"))
+                            for x in sub.get("listings", [])], flush=True)
+
+
+def read_subscriptions(s, tag):
+    """Live state of the four target subscriptions (missing = printed,
+    not an error: inspect must show what apply-products would create)."""
+    found = {}
+    for pid, spec in SUBSCRIPTIONS.items():
+        r = s.get(f"{BASE}/monetization/subscriptions/{pid}")
+        if r.status_code == 404:
+            print(tag, "SUBSCRIPTION", pid, "MISSING want period=",
+                  spec["period"], "usd=", spec["usd"], "basePlan=",
+                  spec["base_plan"], flush=True)
+            continue
+        if not r.ok:
+            print(tag, "SUBSCRIPTION", pid, r.status_code, r.text[:300],
                   flush=True)
+            continue
+        found[pid] = r.json()
+        print_subscription(tag, r.json())
+    return found
+
+
+def regions_version(s, existing):
+    """regionsVersion for create/patch: reuse the live one from an
+    existing subscription or lifetime product; never invent silently."""
+    for sub in existing.values():
+        version = (sub.get("regionsVersion") or {}).get("version")
+        if version:
+            print("REGIONS_VERSION from live subscription", version,
+                  flush=True)
+            return version
+    r = s.get(f"{BASE}/oneTimeProducts/pro_lifetime")
+    if r.ok:
+        version = (r.json().get("regionsVersion") or {}).get("version")
+        if version:
+            print("REGIONS_VERSION from live pro_lifetime", version,
+                  flush=True)
+            return version
+    print("WARN no live regionsVersion found; falling back to 2022/01",
+          flush=True)
+    return "2022/01"
+
+
+def converted_prices(s, usd):
+    """Regional prices for a USD base price via Play's own conversion,
+    so every region is priced (not US-only)."""
+    r = s.post(f"{BASE}/monetization/convertRegionPrices",
+               json={"price": money("USD", usd)})
+    show(f"CONVERT_PRICES usd={usd}", r)
+    if not r.ok:
+        return None, None
+    data = r.json()
+    regional = [{"regionCode": code, "newSubscriberAvailability": True,
+                 "price": cfg["price"]}
+                for code, cfg in sorted(
+                    (data.get("convertedRegionPrices") or {}).items())]
+    # The US region must be the exact USD price, whatever conversion says.
+    for cfg in regional:
+        if cfg["regionCode"] == "US":
+            cfg["price"] = money("USD", usd)
+    if not any(c["regionCode"] == "US" for c in regional):
+        regional.append({"regionCode": "US",
+                         "newSubscriberAvailability": True,
+                         "price": money("USD", usd)})
+    other = dict(data.get("convertedOtherRegionsPrice") or {})
+    other["usdPrice"] = money("USD", usd)
+    other["newSubscriberAvailability"] = True
+    print("CONVERTED regions=", len(regional), "otherUSD=",
+          money_value(other.get("usdPrice")), "otherEUR=",
+          money_value(other.get("eurPrice")), flush=True)
+    return regional, other
+
+
+def desired_base_plan(s, spec):
+    regional, other = converted_prices(s, spec["usd"])
+    if regional is None:
+        return None
+    return {"basePlanId": spec["base_plan"],
+            "autoRenewingBasePlanType": {
+                "billingPeriodDuration": spec["period"],
+                "resubscribeState": "RESUBSCRIBE_STATE_ACTIVE"},
+            "regionalConfigs": regional,
+            "otherRegionsConfig": other}
+
+
+def reprice_base_plan(bp, spec):
+    """Bring an existing base plan's prices to the target USD: US and
+    other-regions USD exact, other regions scaled by the USD ratio.
+    Returns True if anything changed."""
+    regs = {c["regionCode"]: c for c in bp.get("regionalConfigs", [])}
+    old_us = money_value((regs.get("US") or {}).get("price"))
+    factor = spec["usd"] / old_us if old_us else 1.0
+    changed = old_us is None or abs(old_us - spec["usd"]) > 0.005
+    for code, cfg in regs.items():
+        if code == "US":
+            cfg["price"] = money("USD", spec["usd"])
+        elif factor != 1.0:
+            cfg["price"] = scaled(cfg["price"], factor)
+        cfg["newSubscriberAvailability"] = True
+    if "US" not in regs:
+        bp.setdefault("regionalConfigs", []).append(
+            {"regionCode": "US", "newSubscriberAvailability": True,
+             "price": money("USD", spec["usd"])})
+        changed = True
+    other = bp.setdefault("otherRegionsConfig", {})
+    if money_value(other.get("usdPrice")) != spec["usd"]:
+        changed = True
+    other["usdPrice"] = money("USD", spec["usd"])
+    if other.get("eurPrice") and factor != 1.0:
+        other["eurPrice"] = scaled(other["eurPrice"], factor)
+    other["newSubscriberAvailability"] = True
+    return changed
+
+
+def ensure_subscription(s, pid, spec, existing, version):
+    sub = existing.get(pid)
+    if sub is None:
+        bp = desired_base_plan(s, spec)
+        if bp is None:
+            fail(f"subscription {pid}: convertRegionPrices failed; "
+                 "not creating a US-only subscription")
+            return
+        body = {"packageName": PKG, "productId": pid,
+                "listings": sub_listings(spec), "basePlans": [bp]}
+        r = s.post(f"{BASE}/monetization/subscriptions",
+                   params={"productId": pid,
+                           "regionsVersion.version": version}, json=body)
+        show(f"SUBSCRIPTION CREATE {pid}", r)
+        if not r.ok:
+            fail(f"create subscription {pid} -> {r.status_code} "
+                 "(if Play rejects the productId itself, stop: renaming "
+                 "needs a code/RevenueCat alias decision, not a silent "
+                 "rename here)")
+            return
+        sub = r.json()
+    else:
+        print("SUBSCRIPTION exists, updating in place:", pid, flush=True)
+        changed = False
+        want_listings = sub_listings(spec)
+        have = {x.get("languageCode"): x for x in sub.get("listings", [])}
+        for listing in want_listings:
+            cur = have.get(listing["languageCode"])
+            if not cur or cur.get("title") != listing["title"] or \
+                    (cur.get("description") or "") != listing["description"]:
+                changed = True
+        if changed:
+            # Keep any other live languages; replace EN/AR with repo text.
+            sub["listings"] = [x for x in sub.get("listings", [])
+                               if x.get("languageCode")
+                               not in ("en-US", "ar")] + want_listings
+        bps = sub.setdefault("basePlans", [])
+        bp = next((b for b in bps
+                   if b.get("basePlanId") == spec["base_plan"]), None)
+        if bp is None:
+            bp = desired_base_plan(s, spec)
+            if bp is None:
+                fail(f"subscription {pid}: convertRegionPrices failed; "
+                     "base plan not added")
+                return
+            bps.append(bp)
+            changed = True
+        else:
+            period = (bp.get("autoRenewingBasePlanType") or {}).get(
+                "billingPeriodDuration")
+            if period != spec["period"]:
+                fail(f"subscription {pid} base plan {spec['base_plan']} "
+                     f"period {period}, want {spec['period']}; a billing "
+                     "period cannot be edited in place, decide manually")
+                return
+            changed = reprice_base_plan(bp, spec) or changed
+        if changed:
+            for b in bps:
+                b.pop("state", None)
+            r = s.patch(f"{BASE}/monetization/subscriptions/{pid}",
+                        params={"updateMask": "listings,basePlans",
+                                "regionsVersion.version": version},
+                        json=sub)
+            show(f"SUBSCRIPTION PATCH {pid}", r)
+            if not r.ok:
+                fail(f"patch subscription {pid} -> {r.status_code}")
+                return
+            sub = r.json()
+        else:
+            print("SUBSCRIPTION already matches:", pid, flush=True)
+    # Activate the base plan (create leaves it DRAFT).
+    bp = next((b for b in sub.get("basePlans", [])
+               if b.get("basePlanId") == spec["base_plan"]), None)
+    if bp is None:
+        fail(f"subscription {pid}: base plan {spec['base_plan']} missing "
+             "after create/patch")
+        return
+    if "ACTIVE" not in str(bp.get("state")):
+        r = s.post(f"{BASE}/monetization/subscriptions/{pid}"
+                   f"/basePlans/{spec['base_plan']}:activate", json={})
+        show(f"BASE_PLAN ACTIVATE {pid}/{spec['base_plan']}", r)
+        if not r.ok:
+            fail(f"activate base plan {pid}/{spec['base_plan']} "
+                 f"-> {r.status_code}")
+
+
+def apply_products(s):
+    """Products only. Monetization endpoints live outside edits, so
+    nothing here can commit listings/images or send review."""
+    print("PRODUCTS-ONLY path: no edit is created, listings/images/"
+          "tracks are untouched, nothing is sent for review", flush=True)
+    existing = read_subscriptions(s, "BEFORE")
+    read_products(s, "BEFORE")
+    version = regions_version(s, existing)
+    for pid, spec in SUBSCRIPTIONS.items():
+        ensure_subscription(s, pid, spec, existing, version)
+    # Read-back + verify every target.
+    after = read_subscriptions(s, "AFTER")
+    for pid, spec in SUBSCRIPTIONS.items():
+        sub = after.get(pid)
+        if sub is None:
+            fail(f"read-back: subscription {pid} still missing")
+            continue
+        bp = next((b for b in sub.get("basePlans", [])
+                   if b.get("basePlanId") == spec["base_plan"]), None)
+        if bp is None:
+            fail(f"read-back: {pid} base plan {spec['base_plan']} missing")
+            continue
+        regs = {c["regionCode"]: c.get("price")
+                for c in bp.get("regionalConfigs", [])}
+        if "ACTIVE" not in str(bp.get("state")):
+            fail(f"read-back: {pid}/{spec['base_plan']} state "
+                 f"{bp.get('state')}, want ACTIVE")
+        if money_value(regs.get("US")) is None or \
+                abs(money_value(regs["US"]) - spec["usd"]) > 0.005:
+            fail(f"read-back: {pid} US price "
+                 f"{money_value(regs.get('US'))}, want {spec['usd']}")
+        langs = {x.get("languageCode") for x in sub.get("listings", [])}
+        if not {"en-US", "ar"} <= langs:
+            fail(f"read-back: {pid} listings {sorted(langs)}, "
+                 "want en-US + ar")
+    read_products(s, "AFTER", verify=True)
+    if FAILURES:
+        print("RESULT apply-products finished WITH FAILURES "
+              "(re-run is safe):", FAILURES)
+        return 1
+    print("RESULT Play products ready: 4 subscriptions ACTIVE "
+          "(weekly 4.99 / monthly 12.99 / yearly 39.99 / "
+          "yearly_discount 24.99 USD) + lifetime one-time products "
+          "verified. No edit committed, nothing sent for review.")
+    return 0
 
 
 def inspect(s):
@@ -204,6 +558,7 @@ def inspect(s):
         print("VALIDATE", v.status_code, v.text[:2000], flush=True)
     finally:
         s.delete(f"{BASE}/edits/{eid}")
+    read_subscriptions(s, "INSPECT")
     read_products(s, "INSPECT")
     print("RESULT inspect done; nothing committed, nothing sent for review")
     return 0
@@ -288,6 +643,7 @@ def apply(s):
         counts, _ = read_state(s, eid, "AFTER")
     finally:
         s.delete(f"{BASE}/edits/{eid}")
+    read_subscriptions(s, "AFTER")
     read_products(s, "AFTER")
     want = {("en-US", "icon"): 1, ("en-US", "featureGraphic"): 1,
             ("en-US", "phoneScreenshots"): 8,
@@ -307,10 +663,15 @@ def apply(s):
 
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "inspect"
-    if mode not in ("inspect", "apply"):
-        raise SystemExit("usage: play_prepare.py inspect|apply")
+    if mode not in ("inspect", "apply", "apply-products"):
+        raise SystemExit("usage: play_prepare.py "
+                         "inspect|apply|apply-products")
     s = session()
-    return inspect(s) if mode == "inspect" else apply(s)
+    if mode == "inspect":
+        return inspect(s)
+    if mode == "apply-products":
+        return apply_products(s)
+    return apply(s)
 
 
 if __name__ == "__main__":

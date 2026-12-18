@@ -2,7 +2,9 @@
 """App Store Connect preparation for sleepresetcoach (no review submission).
 
 Modes: inspect (read-only, prints full state) | apply (idempotent writes,
-then the same read-back; exits 1 listing every failure with Apple's error).
+then the same read-back; exits 1 listing every failure with Apple's error)
+| apply-products (subscriptions + IAPs only, nothing else touched).
+No mode submits anything for review.
 
 Apply does, in order:
   * version releaseType MANUAL (release after approval is Muhammad's call)
@@ -33,7 +35,20 @@ Apply does, in order:
   * App Review notes from docs/store/app-review-notes.txt, preserving any
     existing contact fields; missing contact fields are filled with the
     standing RoidNet contact. demoAccountRequired=false (no account).
-  * IAPs pro_lifetime (USD 49.99) and pro_lifetime_discount (USD 29.99),
+  * subscription group "Sleep Reset Pro" + 4 auto-renewable
+    subscriptions (unified model, Muhammad 2026-12-18): pro_weekly
+    ONE_WEEK USD 4.99, pro_monthly ONE_MONTH USD 12.99, pro_yearly
+    ONE_YEAR USD 39.99, pro_yearly_discount ONE_YEAR USD 24.99; EN/AR
+    group + subscription localizations, exact USA price point with
+    Apple equalizations for every other territory, availability in all
+    territories, App Review screenshot (same repo image as the IAPs).
+    If creating pro_yearly_discount 409s DUPLICATE and the productId is
+    not in the full subscription list (burned id, exactly what happened
+    to pro_lifetime_discount), it retries once as pro_yearly_offer and
+    prints the substitution loudly; the final APPLE_PRODUCT_IDS line
+    always names the id that actually exists.
+  * IAPs pro_lifetime (USD 49.99) and pro_lifetime_offer (USD 29.99;
+    the plain pro_lifetime_discount id is burned on ASC),
     both NON_CONSUMABLE: create the discount IAP if missing, EN/AR
     localizations, USA-base price schedule at the exact price point
     (Apple equalizes other territories from the base), availability in
@@ -94,6 +109,37 @@ IAPS = {
                           "Same Pro unlock at a lower price."),
                 "ar-SA": ("خصم Pro مدى الحياة",
                           "فتح Pro نفسه بسعر أقل.")}},
+}
+SUB_GROUP_REFERENCE = "Sleep Reset Pro"
+SUB_GROUP_LOC = {"en-US": "Pro", "ar-SA": "Pro"}
+# suffix -> spec. "fallback" is tried only on a 409 DUPLICATE create
+# whose productId is absent from the full list (burned id).
+SUBSCRIPTIONS = {
+    "pro_weekly": {
+        "reference": "Pro Weekly", "period": "ONE_WEEK", "usd": 4.99,
+        "loc": {"en-US": ("Pro Weekly",
+                          "All lessons open, no ads, weekly."),
+                "ar-SA": ("Pro أسبوعي",
+                          "كل الدروس مفتوحة وبدون إعلانات.")}},
+    "pro_monthly": {
+        "reference": "Pro Monthly", "period": "ONE_MONTH", "usd": 12.99,
+        "loc": {"en-US": ("Pro Monthly",
+                          "All lessons open, no ads, monthly."),
+                "ar-SA": ("Pro شهري",
+                          "كل الدروس مفتوحة وبدون إعلانات.")}},
+    "pro_yearly": {
+        "reference": "Pro Yearly", "period": "ONE_YEAR", "usd": 39.99,
+        "loc": {"en-US": ("Pro Yearly",
+                          "All lessons open, no ads, yearly."),
+                "ar-SA": ("Pro سنوي",
+                          "كل الدروس مفتوحة وبدون إعلانات.")}},
+    "pro_yearly_discount": {
+        "reference": "Pro Yearly Discount", "period": "ONE_YEAR",
+        "usd": 24.99, "fallback": "pro_yearly_offer",
+        "loc": {"en-US": ("Pro Yearly Discount",
+                          "Same Pro for a year, lower price."),
+                "ar-SA": ("خصم Pro سنوي",
+                          "Pro نفسه لسنة بسعر أقل.")}},
 }
 # Age rating: every answer None/false (4+). The two sets MUST stay
 # disjoint: content-frequency fields are enums taking "NONE", capability
@@ -462,7 +508,8 @@ def report_all(c, tag):
     report_placements(c, vlocs)
     review_detail(c, ver)
     iaps = iap_state(c, app)
-    return app, ver, info, vlocs, ilocs, iaps
+    groups, subs = subscription_state(c, app)
+    return app, ver, info, vlocs, ilocs, iaps, groups, subs
 
 
 # ---------------------------------------------------------------- apply ---
@@ -1159,16 +1206,458 @@ def ensure_iaps(c, app, iaps):
                   shot_state.get("state"), flush=True)
 
 
+# ---------------------------------------------------------- subscriptions ---
+
+def list_subscriptions(c, app):
+    """All subscription groups + subscriptions, keyed by productId.
+    Always printed in full before any create (a blind create of an
+    existing/burned productId 409s DUPLICATE)."""
+    groups = c.all(f"/v1/apps/{app['id']}/subscriptionGroups")
+    subs = {}
+    for group in groups:
+        print("SUB_GROUP id=", group["id"], "reference=",
+              group["attributes"].get("referenceName"), flush=True)
+        for loc in c.all(f"/v1/subscriptionGroups/{group['id']}"
+                         "/subscriptionGroupLocalizations"):
+            la = loc["attributes"]
+            print("  GROUP_LOC", la.get("locale"), repr(la.get("name")),
+                  flush=True)
+        for sub in c.all(f"/v1/subscriptionGroups/{group['id']}"
+                         "/subscriptions"):
+            a = sub["attributes"]
+            subs[a["productId"]] = (group, sub)
+            print("SUB_LIST id=", sub["id"], "productId=",
+                  a.get("productId"), "state=", a.get("state"),
+                  "period=", a.get("subscriptionPeriod"), "name=",
+                  a.get("name"), "groupLevel=", a.get("groupLevel"),
+                  flush=True)
+    print("SUB_LIST total=", len(subs), "groups=", len(groups),
+          flush=True)
+    return groups, subs
+
+
+def subscription_prices(c, sub_id):
+    """{territory: customerPrice} for a subscription."""
+    st, d = c.call("GET", f"/v1/subscriptions/{sub_id}/prices",
+                   include="subscriptionPricePoint,territory", limit=200)
+    inc = {i["id"]: i for i in d.get("included", [])}
+    out = {}
+    for price in d.get("data", []):
+        rel = price.get("relationships", {})
+        point = inc.get(rel.get("subscriptionPricePoint", {})
+                        .get("data", {}).get("id"), {})
+        territory = rel.get("territory", {}).get("data", {}).get("id")
+        if territory:
+            out[territory] = point.get("attributes", {}).get(
+                "customerPrice")
+    return st, out
+
+
+def subscription_state(c, app):
+    groups, subs = list_subscriptions(c, app)
+    for pid, (_group, sub) in sorted(subs.items()):
+        for loc in c.all(f"/v1/subscriptions/{sub['id']}"
+                         "/subscriptionLocalizations"):
+            la = loc["attributes"]
+            print("  SUB_LOC", pid, la.get("locale"),
+                  repr(la.get("name")), "|", repr(la.get("description")),
+                  flush=True)
+        st, prices = subscription_prices(c, sub["id"])
+        print("  SUB_PRICES", pid, st, "territories=", len(prices),
+              "USA=", prices.get("USA"), flush=True)
+        st, d = c.call("GET", f"/v1/subscriptions/{sub['id']}"
+                              "/subscriptionAvailability")
+        av = d.get("data") or {}
+        count = 0
+        if av.get("id"):
+            count = len(c.all(f"/v1/subscriptionAvailabilities/"
+                              f"{av['id']}/availableTerritories"))
+        print("  SUB_AVAILABILITY", pid, st, av.get("id"),
+              "territories=", count,
+              "newTerritories=",
+              (av.get("attributes") or {}).get(
+                  "availableInNewTerritories"), flush=True)
+        st, d = c.call("GET", f"/v1/subscriptions/{sub['id']}"
+                              "/appStoreReviewScreenshot")
+        shot = d.get("data") or {}
+        print("  SUB_REVIEW_SCREENSHOT", pid, st, shot.get("id"),
+              (shot.get("attributes") or {}).get("assetDeliveryState"),
+              flush=True)
+    for suffix, spec in SUBSCRIPTIONS.items():
+        candidates = [BUNDLE + "." + suffix]
+        if spec.get("fallback"):
+            candidates.append(BUNDLE + "." + spec["fallback"])
+        if not any(pid in subs for pid in candidates):
+            print("SUB", candidates[0], "MISSING want period=",
+                  spec["period"], "usd=", spec["usd"], flush=True)
+    return groups, subs
+
+
+def ensure_sub_group(c, app, groups):
+    group = next((g for g in groups
+                  if g["attributes"].get("referenceName")
+                  == SUB_GROUP_REFERENCE), None)
+    if group is None and groups:
+        # One group is the model; reuse the existing group rather than
+        # splitting the four subscriptions across groups.
+        group = groups[0]
+        print("SUB_GROUP reusing existing group", group["id"],
+              "reference=", group["attributes"].get("referenceName"),
+              flush=True)
+    if group is None:
+        st, d = c.call("POST", "/v1/subscriptionGroups", {"data": {
+            "type": "subscriptionGroups",
+            "attributes": {"referenceName": SUB_GROUP_REFERENCE},
+            "relationships": {"app": {"data": {"type": "apps",
+                                               "id": app["id"]}}}}})
+        if st >= 300:
+            fail(f"create subscription group -> {st}")
+            return None
+        group = d["data"]
+        print("created SUB_GROUP", group["id"], SUB_GROUP_REFERENCE,
+              flush=True)
+    have = {loc["attributes"]["locale"]: loc for loc in c.all(
+        f"/v1/subscriptionGroups/{group['id']}"
+        "/subscriptionGroupLocalizations")}
+    for locale, name in SUB_GROUP_LOC.items():
+        if locale in have:
+            if have[locale]["attributes"].get("name") != name:
+                st, _ = c.call(
+                    "PATCH",
+                    "/v1/subscriptionGroupLocalizations/"
+                    + have[locale]["id"],
+                    {"data": {"type": "subscriptionGroupLocalizations",
+                              "id": have[locale]["id"],
+                              "attributes": {"name": name}}})
+                if st >= 300:
+                    fail(f"group loc patch {locale} -> {st}")
+            continue
+        st, _ = c.call("POST", "/v1/subscriptionGroupLocalizations",
+                       {"data": {
+                           "type": "subscriptionGroupLocalizations",
+                           "attributes": {"name": name, "locale": locale},
+                           "relationships": {"subscriptionGroup": {
+                               "data": {"type": "subscriptionGroups",
+                                        "id": group["id"]}}}}})
+        if st >= 300:
+            fail(f"group loc create {locale} -> {st}")
+    return group
+
+
+def create_subscription(c, group, pid, spec):
+    return c.call("POST", "/v1/subscriptions", {"data": {
+        "type": "subscriptions",
+        "attributes": {"name": spec["reference"], "productId": pid,
+                       "subscriptionPeriod": spec["period"],
+                       "familySharable": False},
+        "relationships": {"group": {"data": {
+            "type": "subscriptionGroups", "id": group["id"]}}}}})
+
+
+def resolve_subscription(c, app, group, suffix, spec, subs):
+    """Existing subscription for a suffix, creating it if missing.
+    Burned-id rule: a 409 DUPLICATE create whose productId is absent
+    from the full list retries once with the _offer fallback and says
+    so loudly (pro_lifetime_discount -> pro_lifetime_offer precedent).
+    Returns (actual_product_id, subscription) or (None, None)."""
+    candidates = [suffix] + ([spec["fallback"]]
+                             if spec.get("fallback") else [])
+    for cand in candidates:
+        pid = BUNDLE + "." + cand
+        if pid in subs:
+            sub = subs[pid][1]
+            print("SUB exists, completing it (no create):", pid,
+                  "id=", sub["id"], "state=",
+                  sub["attributes"].get("state"), flush=True)
+            if cand != suffix:
+                print("SUB_FALLBACK_IN_USE", suffix, "->", pid,
+                      "(burned primary id; RevenueCat must use this id)",
+                      flush=True)
+            return pid, sub
+    pid = BUNDLE + "." + suffix
+    st, d = create_subscription(c, group, pid, spec)
+    if st < 300:
+        print("created SUB", pid, d["data"]["id"], flush=True)
+        return pid, d["data"]
+    print("SUB create failed; re-listing all subscriptions to find", pid,
+          flush=True)
+    _groups, subs = list_subscriptions(c, app)
+    if pid in subs:
+        note(f"SUB {pid} already existed (create -> {st}); completing "
+             f"existing id={subs[pid][1]['id']}")
+        return pid, subs[pid][1]
+    if st == 409 and spec.get("fallback"):
+        fallback_pid = BUNDLE + "." + spec["fallback"]
+        print("SUB_BURNED_ID", pid, "create -> 409 DUPLICATE and the id "
+              "is not in the subscription list; retrying once as",
+              fallback_pid, flush=True)
+        st, d = create_subscription(c, group, fallback_pid, spec)
+        if st < 300:
+            print("SUB_FALLBACK_CREATED", suffix, "->", fallback_pid,
+                  d["data"]["id"],
+                  "RevenueCat/app must use the _offer id", flush=True)
+            return fallback_pid, d["data"]
+        fail(f"create SUB {pid} -> 409 (burned) and fallback "
+             f"{fallback_pid} -> {st}")
+        return None, None
+    fail(f"create SUB {pid} -> {st} and productId not found in full "
+         "subscription list")
+    return None, None
+
+
+def ensure_subscription_details(c, pid, sub, spec, territories,
+                                shot_path):
+    # Localizations EN/AR (name <=30, description <=45 for subs).
+    have = {loc["attributes"]["locale"]: loc for loc in c.all(
+        f"/v1/subscriptions/{sub['id']}/subscriptionLocalizations")}
+    for locale, (name, desc) in spec["loc"].items():
+        name, desc = name[:30], desc[:45]
+        if locale in have:
+            cur = have[locale]["attributes"]
+            if cur.get("name") != name or cur.get("description") != desc:
+                st, _ = c.call(
+                    "PATCH",
+                    f"/v1/subscriptionLocalizations/{have[locale]['id']}",
+                    {"data": {"type": "subscriptionLocalizations",
+                              "id": have[locale]["id"],
+                              "attributes": {"name": name,
+                                             "description": desc}}})
+                if st >= 300:
+                    fail(f"SUB loc patch {pid} {locale} -> {st}")
+            continue
+        st, _ = c.call("POST", "/v1/subscriptionLocalizations", {"data": {
+            "type": "subscriptionLocalizations",
+            "attributes": {"name": name, "description": desc,
+                           "locale": locale},
+            "relationships": {"subscription": {
+                "data": {"type": "subscriptions", "id": sub["id"]}}}}})
+        if st >= 300:
+            fail(f"SUB loc create {pid} {locale} -> {st}")
+    # Availability: all territories.
+    st, d = c.call("GET", f"/v1/subscriptions/{sub['id']}"
+                          "/subscriptionAvailability")
+    av = d.get("data") or {}
+    if av.get("id"):
+        count = len(c.all(f"/v1/subscriptionAvailabilities/{av['id']}"
+                          "/availableTerritories"))
+        if count < len(territories):
+            st, _ = c.call(
+                "PATCH", f"/v1/subscriptionAvailabilities/{av['id']}",
+                {"data": {"type": "subscriptionAvailabilities",
+                          "id": av["id"],
+                          "attributes": {
+                              "availableInNewTerritories": True},
+                          "relationships": {"availableTerritories": {
+                              "data": [{"type": "territories", "id": t}
+                                       for t in territories]}}}})
+            if st >= 300:
+                fail(f"SUB availability patch {pid} {count} -> "
+                     f"{len(territories)} territories -> {st}")
+            else:
+                print("SUB availability extended", pid, count, "->",
+                      len(territories), flush=True)
+        else:
+            print("SUB availability already all territories", pid, count,
+                  flush=True)
+    else:
+        st, _ = c.call("POST", "/v1/subscriptionAvailabilities", {"data": {
+            "type": "subscriptionAvailabilities",
+            "attributes": {"availableInNewTerritories": True},
+            "relationships": {
+                "subscription": {"data": {"type": "subscriptions",
+                                          "id": sub["id"]}},
+                "availableTerritories": {"data": [
+                    {"type": "territories", "id": t}
+                    for t in territories]}}}})
+        st2, d2 = c.call("GET", f"/v1/subscriptions/{sub['id']}"
+                                "/subscriptionAvailability")
+        if st2 < 300 and d2.get("data"):
+            print("SUB availability verified", pid, d2["data"]["id"],
+                  flush=True)
+        else:
+            fail(f"SUB availability {pid}: POST -> {st}, read-back "
+                 f"-> {st2} with no availability")
+    # Price: exact USA point + Apple equalizations for missing
+    # territories. An existing wrong USA price is a loud failure, not a
+    # silent reprice (subscription price changes have their own rules).
+    _st, prices = subscription_prices(c, sub["id"])
+    usa = prices.get("USA")
+    if usa is not None and abs(float(usa) - spec["usd"]) > 0.005:
+        fail(f"SUB {pid} USA price {usa}, want {spec['usd']}; not "
+             "repricing an existing subscription automatically")
+    elif len(prices) < len(territories):
+        points = c.all(f"/v1/subscriptions/{sub['id']}/pricePoints",
+                       **{"filter[territory]": "USA"})
+        exact = [pt for pt in points
+                 if abs(float(pt["attributes"]["customerPrice"])
+                        - spec["usd"]) < 0.005]
+        if not exact:
+            near = sorted(
+                (float(pt["attributes"]["customerPrice"]) for pt in points),
+                key=lambda x: abs(x - spec["usd"]))[:5]
+            fail(f"SUB {pid}: no exact USA {spec['usd']} price point "
+                 f"(nearest {near}); not guessing a price")
+        else:
+            targets = [(exact[0], "USA")]
+            for point in c.all(
+                    f"/v1/subscriptionPricePoints/{exact[0]['id']}"
+                    "/equalizations"):
+                territory = (point["attributes"].get("territory") or
+                             point.get("relationships", {})
+                             .get("territory", {}).get("data", {})
+                             .get("id"))
+                if territory and territory != "USA":
+                    targets.append((point, territory))
+            created = 0
+            for point, territory in targets:
+                if territory in prices:
+                    continue
+                st, _ = c.call("POST", "/v1/subscriptionPrices", {"data": {
+                    "type": "subscriptionPrices",
+                    "attributes": {"preserveCurrentPrice": False},
+                    "relationships": {
+                        "subscription": {"data": {
+                            "type": "subscriptions", "id": sub["id"]}},
+                        "subscriptionPricePoint": {"data": {
+                            "type": "subscriptionPricePoints",
+                            "id": point["id"]}},
+                        "territory": {"data": {"type": "territories",
+                                               "id": territory}}}}})
+                if st < 300:
+                    created += 1
+                else:
+                    fail(f"SUB price {pid} {territory} -> {st}")
+            print("SUB prices created", pid, created, "of",
+                  len(targets), "targets (USA", spec["usd"],
+                  "+ equalizations)", flush=True)
+    else:
+        print("SUB price already USA", usa, "territories=", len(prices),
+              pid, flush=True)
+    # App Review screenshot: same repo image as the lifetime IAPs.
+    st, d = c.call("GET", f"/v1/subscriptions/{sub['id']}"
+                          "/appStoreReviewScreenshot")
+    shot = d.get("data") or {}
+    shot_state = ((shot.get("attributes") or {})
+                  .get("assetDeliveryState") or {})
+    print("SUB review screenshot existing", pid, shot.get("id"),
+          shot_state, flush=True)
+    if shot.get("id") and shot_state.get("state") == "FAILED":
+        st, _ = c.call(
+            "DELETE",
+            f"/v1/subscriptionAppStoreReviewScreenshots/{shot['id']}")
+        print("deleted FAILED SUB review screenshot", pid, "->", st,
+              flush=True)
+        if st >= 300:
+            fail(f"SUB {pid}: could not delete FAILED review "
+                 f"screenshot {shot_state} -> {st}")
+        else:
+            shot = {}
+    if not shot.get("id"):
+        if not shot_path:
+            fail(f"SUB {pid}: no designed image with accepted "
+                 "dimensions for review screenshot")
+        else:
+            with open(shot_path, "rb") as fh:
+                data = fh.read()
+            ok = upload_asset(
+                c, "/v1/subscriptionAppStoreReviewScreenshots",
+                "subscriptionAppStoreReviewScreenshots",
+                "subscription", "subscriptions", sub["id"],
+                os.path.basename(shot_path), data)
+            print("SUB review screenshot", pid, shot_path,
+                  png_size(shot_path), "ok=", ok, flush=True)
+            if not ok:
+                fail(f"SUB review screenshot upload {pid}")
+    else:
+        print("SUB review screenshot kept", pid, shot_state.get("state"),
+              flush=True)
+
+
+def ensure_subscriptions(c, app):
+    """Group + 4 subscriptions, complete. Returns {suffix: actual
+    productId} for every subscription that exists afterwards."""
+    territories = [t["id"] for t in c.all("/v1/territories")]
+    shot_path = review_screenshot_path()
+    print("SUB review screenshot source:", shot_path, flush=True)
+    groups, subs = list_subscriptions(c, app)
+    group = ensure_sub_group(c, app, groups)
+    actual = {}
+    if group is None:
+        return actual
+    for suffix, spec in SUBSCRIPTIONS.items():
+        pid, sub = resolve_subscription(c, app, group, suffix, spec, subs)
+        if sub is None:
+            continue
+        actual[suffix] = pid
+        subs[pid] = (group, sub)
+        period = sub["attributes"].get("subscriptionPeriod")
+        if period and period != spec["period"]:
+            fail(f"SUB {pid} period {period}, want {spec['period']}")
+        ensure_subscription_details(c, pid, sub, spec, territories,
+                                    shot_path)
+    return actual
+
+
+def print_apple_product_ids(subs):
+    ids = {}
+    for suffix, spec in SUBSCRIPTIONS.items():
+        for cand in [suffix] + ([spec["fallback"]]
+                                if spec.get("fallback") else []):
+            if BUNDLE + "." + cand in subs:
+                ids[suffix] = BUNDLE + "." + cand
+                break
+        else:
+            ids[suffix] = None
+    ids["pro_lifetime"] = BUNDLE + ".pro_lifetime"
+    ids["pro_lifetime_discount"] = BUNDLE + ".pro_lifetime_offer"
+    print("APPLE_PRODUCT_IDS", json.dumps(ids, sort_keys=True),
+          flush=True)
+    return ids
+
+
+
 def main():
-    if MODE not in ("inspect", "apply"):
-        raise SystemExit("usage: asc_prepare.py inspect|apply")
+    if MODE not in ("inspect", "apply", "apply-products"):
+        raise SystemExit("usage: asc_prepare.py "
+                         "inspect|apply|apply-products")
     missing = [n for n in ("ASC_KEY_P8", "ASC_KEY_ID", "ASC_ISSUER_ID")
                if not os.environ.get(n)]
     if missing:
         raise SystemExit(f"missing environment: {', '.join(missing)} "
                          "(org secrets; values are never printed)")
     c = Client()
-    app, ver, info, vlocs, ilocs, iaps = report_all(c, "BEFORE")
+    if MODE == "apply-products":
+        # Subscriptions + IAPs only: listings, screenshots, categories
+        # and review notes are not read for writing or touched.
+        print("PRODUCTS-ONLY path: subscriptions + IAPs only, nothing "
+              "submitted for review", flush=True)
+        app, _ver = app_and_version(c)
+        print("===== BEFORE =====", flush=True)
+        iaps = iap_state(c, app)
+        subscription_state(c, app)
+        print("===== APPLY =====", flush=True)
+        ensure_subscriptions(c, app)
+        ensure_iaps(c, app, iaps)
+        print("===== AFTER =====", flush=True)
+        iap_state(c, app)
+        _groups, subs = subscription_state(c, app)
+        print_apple_product_ids(subs)
+        for n in NOTES:
+            print("NOTE:", n)
+        for w in WARNINGS:
+            print("WARNING:", w)
+        if FAILURES:
+            print("RESULT apply-products finished WITH FAILURES "
+                  "(re-run is safe):")
+            for f in FAILURES:
+                print(" -", f)
+            return 1
+        print("RESULT Apple products ready: subscription group + 4 "
+              "subscriptions and both lifetime IAPs complete. Nothing "
+              "submitted for review.")
+        return 0
+    (app, ver, info, vlocs, ilocs, iaps, _groups,
+     _subs) = report_all(c, "BEFORE")
     if MODE == "inspect":
         print("RESULT inspect done; nothing written, nothing submitted")
         return 0
@@ -1182,8 +1671,11 @@ def main():
     ensure_screenshots(c, vlocs)
     ensure_creative(c, app, vlocs)
     ensure_review_notes(c, ver)
+    ensure_subscriptions(c, app)
     ensure_iaps(c, app, iaps)
-    report_all(c, "AFTER")
+    (_app, _ver, _info, _vlocs, _ilocs, _iaps, _groups,
+     subs) = report_all(c, "AFTER")
+    print_apple_product_ids(subs)
     for n in NOTES:
         print("NOTE:", n)
     for w in WARNINGS:
@@ -1195,8 +1687,9 @@ def main():
         return 1
     print("RESULT Apple prepared: categories, age rating, copyright, "
           "MANUAL release, availability, localizations, screenshots, "
-          "creative placements, review notes and both IAPs in place. "
-          "Nothing submitted for review; no build attached here.")
+          "creative placements, review notes, subscription group + 4 "
+          "subscriptions and both lifetime IAPs in place. Nothing "
+          "submitted for review; no build attached here.")
     return 0
 
 

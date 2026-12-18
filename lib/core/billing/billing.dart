@@ -31,7 +31,12 @@ class BillingConfig {
   /// Entitlement identifier configured in RevenueCat.
   static const String entitlement = 'pro';
 
-  /// Offering identifier of the one-time welcome offer (optional).
+  /// Offering identifiers in RevenueCat (unified model, owner decision
+  /// 2026-12-18): the first paywall reads [defaultOffering], the discount
+  /// page reads [discountOffering]. [welcomeOffering] is the old name of
+  /// the discount offering and is still accepted as a fallback.
+  static const String defaultOffering = 'default';
+  static const String discountOffering = 'discount';
   static const String welcomeOffering = 'welcome';
 
   static String get apiKey {
@@ -39,20 +44,64 @@ class BillingConfig {
     return defaultTargetPlatform == TargetPlatform.iOS ? iosKey : androidKey;
   }
 
-  /// This app sells one thing: a one-time unlock of every lesson
-  /// (and removal of all ads).
-  /// Product id (Play, App Store and RevenueCat must match):
-  static const String lifetime = 'pro_lifetime';
+  /// The unified product model (owner decision 2026-12-18). Every plan
+  /// unlocks every lesson and removes all ads; they differ only in how
+  /// long the unlock lasts and what it costs. Product ids (Play, App
+  /// Store and RevenueCat must match):
+  ///
+  /// Subscriptions, shown on the first paywall:
+  static const String weekly = 'pro_weekly'; // USD 4.99 / week
+  static const String monthly = 'pro_monthly'; // USD 12.99 / month
+  static const String yearly = 'pro_yearly'; // USD 39.99 / year
 
-  /// The discount product shown when the first paywall is closed
-  /// (owner rule 2026-12-15). Same unlock, lower one-time price.
-  static const String lifetimeDiscount = 'pro_lifetime_discount';
+  /// One-time lifetime unlock, shown on the first paywall.
+  static const String lifetime = 'pro_lifetime'; // USD 49.99 once
 
-  /// Apple product id for the same discount unlock. The plain
+  /// The discount products shown when the first paywall is closed
+  /// (owner rule 2026-12-15). Same unlock, lower price.
+  static const String yearlyDiscount = 'pro_yearly_discount'; // USD 24.99
+  static const String lifetimeDiscount = 'pro_lifetime_discount'; // USD 29.99
+
+  /// Apple product id for the lifetime discount. The plain
   /// pro_lifetime_discount id was already used (and removed) on App Store
   /// Connect, so Apple carries it as pro_lifetime_offer; Play keeps
   /// pro_lifetime_discount. packageFor matches both.
   static const String lifetimeDiscountApple = 'pro_lifetime_offer';
+
+  /// Backup Apple product id for the yearly discount, in case the plain
+  /// pro_yearly_discount id is ever burned on App Store Connect the same
+  /// way. packageFor matches both.
+  static const String yearlyDiscountApple = 'pro_yearly_offer';
+
+  /// Plans on the first paywall, best value first.
+  static const List<String> defaultProducts = [
+    yearly,
+    monthly,
+    weekly,
+    lifetime,
+  ];
+
+  /// Plans on the discount page.
+  static const List<String> discountProducts = [
+    yearlyDiscount,
+    lifetimeDiscount,
+  ];
+
+  /// The full-price product a discount product is discounted from, so the
+  /// discount page can show the old price struck through. Null for a
+  /// product that is not a discount.
+  static String? fullPriceFor(String productId) => switch (productId) {
+        yearlyDiscount => yearly,
+        lifetimeDiscount => lifetime,
+        _ => null,
+      };
+
+  /// The backup Apple id for [productId], if it has one.
+  static String? aliasFor(String productId) => switch (productId) {
+        lifetimeDiscount => lifetimeDiscountApple,
+        yearlyDiscount => yearlyDiscountApple,
+        _ => null,
+      };
 }
 
 class BillingState {
@@ -60,7 +109,7 @@ class BillingState {
     this.configured = false,
     this.pro = false,
     this.current,
-    this.welcome,
+    this.discount,
     this.allPackages = const [],
     this.loading = false,
     this.error,
@@ -69,10 +118,13 @@ class BillingState {
   final bool configured;
   final bool pro;
   final Offering? current;
-  final Offering? welcome;
+
+  /// The discount offering (or the old welcome offering, if that is what
+  /// the store setup still serves).
+  final Offering? discount;
 
   /// Every package in every offering, so a product is found wherever the
-  /// store setup placed it (current, welcome, or a later offering).
+  /// store setup placed it (default, discount, or a later offering).
   final List<Package> allPackages;
   final bool loading;
   final String? error;
@@ -81,28 +133,28 @@ class BillingState {
   /// does not depend on RevenueCat being configured or reachable.
   bool get gating => !pro;
 
-  /// The package selling [productId], searched in the current and the
-  /// welcome offerings so the discount product is found wherever the
-  /// store setup placed it. Null means the price is not available yet.
+  /// The package selling [productId], searched in the default and the
+  /// discount offerings so a product is found wherever the store setup
+  /// placed it. Null means the price is not available yet.
   Package? packageFor(String productId) {
     final pools = <List<Package>>[
       current?.availablePackages ?? const [],
-      welcome?.availablePackages ?? const [],
+      discount?.availablePackages ?? const [],
       allPackages,
     ];
+    final alias = BillingConfig.aliasFor(productId);
+    bool matches(String id, String wanted) =>
+        // Apple identifiers carry the bundle prefix
+        // (com.roidnet.sleepresetcoach.pro_lifetime); Play subscription
+        // identifiers can carry a base-plan suffix (pro_weekly:weekly).
+        id == wanted ||
+        id.startsWith('$wanted:') ||
+        id.endsWith('.$wanted');
     for (final pool in pools) {
       for (final pkg in pool) {
         final id = pkg.storeProduct.identifier;
-        // Apple identifiers carry the bundle prefix
-        // (com.roidnet.sleepresetcoach.pro_lifetime); Play ones do not.
-        final alias = productId == BillingConfig.lifetimeDiscount
-            ? BillingConfig.lifetimeDiscountApple
-            : null;
-        if (id == productId ||
-            id.startsWith('$productId:') ||
-            id.endsWith('.$productId') ||
-            (alias != null &&
-                (id == alias || id.endsWith('.$alias')))) {
+        if (matches(id, productId) ||
+            (alias != null && matches(id, alias))) {
           return pkg;
         }
       }
@@ -114,7 +166,7 @@ class BillingState {
     bool? configured,
     bool? pro,
     Offering? current,
-    Offering? welcome,
+    Offering? discount,
     List<Package>? allPackages,
     bool? loading,
     String? error,
@@ -124,7 +176,7 @@ class BillingState {
         configured: configured ?? this.configured,
         pro: pro ?? this.pro,
         current: current ?? this.current,
-        welcome: welcome ?? this.welcome,
+        discount: discount ?? this.discount,
         allPackages: allPackages ?? this.allPackages,
         loading: loading ?? this.loading,
         error: clearError ? null : (error ?? this.error),
@@ -180,8 +232,10 @@ class BillingNotifier extends Notifier<BillingState> {
         debugPrint('Billing: offerings EMPTY (no packages from store)');
       }
       state = state.copyWith(
-        current: offerings.current,
-        welcome: offerings.all[BillingConfig.welcomeOffering],
+        current: offerings.all[BillingConfig.defaultOffering] ??
+            offerings.current,
+        discount: offerings.all[BillingConfig.discountOffering] ??
+            offerings.all[BillingConfig.welcomeOffering],
         allPackages: [
           for (final o in offerings.all.values) ...o.availablePackages,
         ],
