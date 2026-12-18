@@ -59,14 +59,18 @@ def read_back(s, tag, want_code=None):
              for n in r.get("releaseNotes", [])]) for r in releases],
           flush=True)
     if want_code is not None:
-        ok = any(r.get("status") == "completed"
+        # First release on a draft app must be created as draft
+        # (Play validate: "Only releases with status draft may be
+        # created on draft app"); committing on this auto-send app
+        # sends it for review. completed/inProgress also pass later.
+        ok = any(r.get("status") in ("draft", "completed", "inProgress")
                  and str(want_code) in [str(v) for v in
                                         r.get("versionCodes", [])]
                  and {n.get("language") for n in r.get("releaseNotes", [])}
                  >= set(LOCALES)
                  for r in releases)
         if not ok:
-            fail(f"{tag} production release completed code {want_code} "
+            fail(f"{tag} production release code {want_code} "
                  "with EN/AR notes not found")
     pp.read_subscriptions(s, tag)
     pp.FAILURES.clear()
@@ -138,7 +142,7 @@ def publish(s, aab_path, code):
                 print("BUNDLE uploaded versionCode=", got, flush=True)
                 if got != code:
                     fail(f"uploaded bundle versionCode {got} != {code}")
-        release = {"name": f"1.0.0 ({code})", "status": "completed",
+        release = {"name": f"1.0.0 ({code})", "status": "draft",
                    "versionCodes": [str(code)], "releaseNotes": notes}
         r = s.put(f"{BASE}/edits/{eid}/tracks/production",
                   json={"track": "production", "releases": [release]})
@@ -176,7 +180,8 @@ def publish(s, aab_path, code):
     if FAILURES:
         print("RESULT committed but read-back short:", FAILURES)
         return 1
-    print(f"RESULT Play production published: code {code} completed with "
+    print(f"RESULT Play production published: code {code} draft release, "
+          "committed/sent for review, with "
           "EN/AR notes, listings + icon/feature/8 screenshots per "
           "language, committed and sent for review, read-back verified.")
     return 0
