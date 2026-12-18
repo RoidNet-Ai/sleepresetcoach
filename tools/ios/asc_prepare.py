@@ -21,9 +21,9 @@ Apply does, in order:
     Description gets the labeled Terms/Privacy footer if absent.
     whatsNew is not editable on a first version: a STATE_ERROR there is
     reported and skipped, not fatal.
-  * screenshots: 10 per locale for APP_IPHONE_67 (1320x2868 designed/),
-    APP_IPHONE_61 (1179x2556 designed-1179x2556/) and
-    APP_IPAD_PRO_3GEN_129 (2064x2752 ipad13/). A set already holding 10
+  * screenshots: 10 per locale for APP_IPHONE_67 (1320x2868 designed/)
+    and APP_IPHONE_61 (1179x2556 designed-1179x2556/); iPhone-only, no
+    iPad set. A set already holding 10
     complete screenshots is left alone; a short set is topped up in file
     order; a set holding MORE than 10 or wrong-sized images is reported
     and left for a human (no silent deletes of store assets).
@@ -87,10 +87,12 @@ CONTACT = {"contactFirstName": "Muhammad",
            "contactEmail": "info@roidnet.com",
            "contactPhone": "+905510185488"}
 # display type -> (repo subdir, width, height)
+# iPhone-only app (TARGETED_DEVICE_FAMILY=1, store art PR #8): no iPad
+# screenshot set is required or wanted; asc_publish.py assets deletes
+# any live iPad set before submission.
 SHOT_SETS = {
     "APP_IPHONE_67": ("designed", 1320, 2868),
     "APP_IPHONE_61": ("designed-1179x2556", 1179, 2556),
-    "APP_IPAD_PRO_3GEN_129": ("ipad13", 2064, 2752),
 }
 CREATIVE = {
     "PRODUCT_PAGE_HEADER_ASSET": "header-3840x1646.png",

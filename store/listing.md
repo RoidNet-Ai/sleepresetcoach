@@ -27,7 +27,7 @@
 - Paid (unified model, 2026-12-18): `pro_weekly` USD 4.99/week, `pro_monthly` USD 12.99/month, `pro_yearly` USD 39.99/year, `pro_lifetime` USD 49.99 once; discount page `pro_yearly_discount` USD 24.99/year and `pro_lifetime_discount` USD 29.99 once (Apple: `pro_lifetime_offer`). Every plan unlocks the remaining 50 lessons and removes all ads. Competitor/pricing study: `docs/store/research.md`.
 
 ## Store images in this repo
-- Apple: `fastlane/screenshots/{en-US,ar-SA}/designed/` 10 frames at 1320x2868, `designed-1179x2556/` 10 frames at 1179x2556, `ipad13/` 10 frames at 2064x2752, plus `header-3840x1646.png` and `search-3840x2560.png` inside `designed/`.
+- Apple (iPhone-only, TARGETED_DEVICE_FAMILY=1): `fastlane/screenshots/{en-US,ar-SA}/designed/` 10 frames at 1320x2868, `designed-1179x2556/` 10 frames at 1179x2556, plus `header-3840x1646.png` and `search-3840x2560.png` inside `designed/`. No iPad set.
 - Google Play: `fastlane/metadata/android/{en-US,ar}/images/phoneScreenshots/` 8 frames at 1080x1920, `featureGraphic.png` (1024x500), `icon.png` (512x512).
 - Regenerate with `python3 store/make_art.py` (Pillow + libraqm for Arabic).
-- Known image defects (2026-12-18 audit, see listing-fix/REPORT.md): Play `icon.png` (both locales) is a stale orange-crescent/star mark that does not match the in-app/iOS white-crescent icon; iPad frames show a narrow phone screen with large empty sides; header frames have a large empty middle. Regenerate those before submission.
+- Store art refreshed and visually reviewed 2026-12-18 (PR #8): open lesson + facts frames added, no no-subscription or strong medical claim, phone frames complete, header/search balanced, Latin digits, white-crescent icon matching the app. iPad frames removed with the iPhone-only change.
