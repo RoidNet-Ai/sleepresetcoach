@@ -222,7 +222,7 @@ scroll_until_text() { # scroll_until_text <pattern> <max-swipes> <dump-name> [ex
       fi
       return 0
     fi
-    swipe_up; i=$((i + 1))
+    swipe_small_up; i=$((i + 1))
   done
   return 1
 }
@@ -230,11 +230,12 @@ scroll_until_text() { # scroll_until_text <pattern> <max-swipes> <dump-name> [ex
 # Like scroll_until_text, but if scrolling down never finds the text,
 # return to the top and search again (e.g. a language choice above the
 # current scroll position).
-scroll_find() { # scroll_find <pattern> <max-swipes> <dump-name>
-  scroll_until_text "$1" "$2" "$3" exact && return 0
+scroll_find() { # scroll_find <pattern> <max-swipes> <dump-name> [exact|contains]
+  local mode="${4:-exact}"
+  scroll_until_text "$1" "$2" "$3" "$mode" && return 0
   local i
-  for i in 1 2 3 4 5 6; do swipe_down; done
-  scroll_until_text "$1" "$2" "$3" exact
+  for i in 1 2 3 4 5 6 7 8; do swipe_down; done
+  scroll_until_text "$1" "$2" "$3" "$mode"
 }
 
 wait_any_text() { # wait_any_text <seconds> <dump-name> <pattern>... (contains)
@@ -557,7 +558,7 @@ else
   shot 05-disclaimer-failure
   record FAIL disclaimer "'Before you start' not shown after onboarding"
 fi
-if scroll_until_text "I understand" 6 05-disclaimer exact; then
+if scroll_until_text "I understand" 12 05-disclaimer exact; then
   tap_text "I understand" exact 05-disclaimer || true
 else
   record FAIL disclaimer_accept "'I understand' button not found"
@@ -673,7 +674,7 @@ if [ "$banner_done" = "0" ]; then
 fi
 
 # Rewarded entry on home, before the free lessons run out.
-if scroll_until_text "Watch an ad, open lesson 29" 8 08-home-rewarded exact; then
+if scroll_until_text "Watch an ad, open lesson 29" 14 08-home-rewarded exact; then
   shot 08-home-rewarded
   record PASS rewarded_entry_home "'Watch an ad, open lesson 29' visible on home (not tapped)"
 else
@@ -715,8 +716,8 @@ else
 fi
 
 # Free lesson opens; finishing it is the interstitial natural break.
-if scroll_find "Lesson 1" 6 10-program-lesson1; then
-  tap_text "Lesson 1" exact 10-program-lesson1 || true
+if scroll_find "Lesson 1" 10 10-program-lesson1 contains; then
+  tap_text "Lesson 1" contains 10-program-lesson1 || true
   if wait_text "Step 1 of" 20 10-lesson1 contains; then
     shot 10-lesson1
     record PASS free_lesson "lesson 1 opens with its steps (screenshots/10-lesson1.png)"
@@ -729,7 +730,7 @@ else
 fi
 
 interstitial_before="$(ads_log | grep -c 'interstitial showing' || true)"
-if scroll_until_text "Mark as read" 10 10-lesson1-done exact; then
+if scroll_until_text "Mark as read" 20 10-lesson1-done exact; then
   tap_text "Mark as read" exact 10-lesson1-done || true
   sleep 8
   shot 11-after-lesson
@@ -785,11 +786,11 @@ while [ "$i" -lt 40 ]; do
     record PASS native_ad "native ad in program list with visible 'Ad' label (screenshots/12-native-ad.png)"
     native_seen=1
   fi
-  if has_text "$xml" "Lesson 29" exact; then
+  if has_text "$xml" "Lesson 29" contains; then
     lesson29_seen=1
     break
   fi
-  swipe_up; i=$((i + 1))
+  swipe_small_up; i=$((i + 1))
 done
 if [ "$native_seen" = "0" ]; then
   # Give a late load one more chance scrolling back up through stage 2/3.
@@ -874,14 +875,16 @@ if [ "$native_seen" = "0" ]; then
   fi
 fi
 
-# The native-ad search may have scrolled away from lesson 29; re-find it.
-if scroll_until_text "Lesson 29" 25 13-program-lesson29 exact; then
+# The native-ad search may have scrolled away from lesson 29; re-find it
+# from the top so a downward-only search cannot miss it above.
+for _ in 1 2 3 4 5 6 7 8 9 10; do swipe_down; done
+if scroll_until_text "Lesson 29" 45 13-program-lesson29 contains; then
   lesson29_seen=1
 else
   lesson29_seen=0
 fi
 if [ "$lesson29_seen" = "1" ]; then
-  tap_text "Lesson 29" exact 12-program-scroll || tap_text "Lesson 29" exact 13-program-lesson29 || true
+  tap_text "Lesson 29" contains 13-program-lesson29 || true
   if wait_text "Watch one ad to open lesson 29" 20 13-lesson29-locked contains; then
     shot 13-lesson29-locked
     xml="$(dump_ui 13-lesson29-locked)"
