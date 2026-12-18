@@ -1,5 +1,7 @@
 name: State check sleepresetcoach (read-only)
 on:
+  push:
+    branches: [state-check]
   workflow_dispatch:
     inputs:
       admob_create:
