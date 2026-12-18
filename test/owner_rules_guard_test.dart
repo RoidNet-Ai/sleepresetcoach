@@ -144,6 +144,40 @@ void main() {
         contains('thoughtDeleteConfirm'));
   });
 
+  test('rating only after a value moment, never at launch', () {
+    final main = read('lib/main.dart');
+    expect(main.contains('open_count'), isFalse,
+        reason: 'second-launch rating prompt is a fleet defect');
+    expect(main.contains('requestReview'), isFalse);
+    final prompt = read('lib/core/review_prompt.dart');
+    expect(prompt, contains('Duration(days: 90)'));
+    expect(prompt, contains('maxAsks = 3'));
+    expect(prompt, contains('Duration(seconds: 3)'));
+    expect(read('lib/features/lesson/lesson_page.dart'),
+        contains('maybeAskAfterValueMoment'));
+  });
+
+  test('rate button responds on every press', () {
+    final section = read('lib/core/widgets/roidnet_settings_section.dart');
+    expect(section, contains('_reviewSheetTried'));
+    expect(section, contains('openStoreListing'));
+    expect(section, contains('Duration(seconds: 3)'));
+  });
+
+  test('paywall Retry re-runs billing init', () {
+    final billing = read('lib/core/billing/billing.dart');
+    expect(billing, contains('await _init();'),
+        reason: 'Retry must re-init, not return silently');
+    expect(billing, contains('_androidBuiltIn = '),
+        reason: 'RevenueCat public key ships built in');
+    expect(billing, contains('.timeout('));
+  });
+
+  test('no foreign-app residue ships in assets', () {
+    expect(File('assets/plan/plans.json').existsSync(), isFalse,
+        reason: 'walking-plan asset from a sibling app');
+  });
+
   test('iOS tracking, AdMob id key and manual signing are consistent', () {
     final plist = read('ios/Runner/Info.plist');
     expect(plist, contains('NSUserTrackingUsageDescription'));

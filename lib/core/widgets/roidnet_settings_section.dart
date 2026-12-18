@@ -1,6 +1,8 @@
 // RoidNet standard settings section (skills: flutter/reference/settings-page.md).
 // Self-contained: needs only AppConfig, url_launcher, share_plus,
 // in_app_review and package_info_plus. Locale comes from the app's Locale.
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -58,6 +60,12 @@ const Map<String, Map<String, String>> _roidnetStrings = {
   },
 };
 
+/// Whether the official review sheet was already tried this session.
+/// The first press tries it (3-second timeout); every later press, and
+/// any failure, opens the store page directly, so the button always
+/// responds (owner rule 2026-12-18).
+bool _reviewSheetTried = false;
+
 Future<void> _roidnetLaunch(String url) async {
   final uri = Uri.parse(url);
   try {
@@ -90,11 +98,25 @@ class RoidnetSettingsSection extends StatelessWidget {
 
     add('rate', Icons.star_rate_rounded, t('rate'), () async {
       final r = InAppReview.instance;
-      try {
-        if (await r.isAvailable()) {
-          await r.requestReview();
-          return;
+      if (!_reviewSheetTried) {
+        _reviewSheetTried = true;
+        try {
+          final available = await r
+              .isAvailable()
+              .timeout(const Duration(seconds: 3));
+          if (available) {
+            await r.requestReview().timeout(const Duration(seconds: 3));
+            return;
+          }
+        } catch (_) {
+          // Fall through to the store page below.
         }
+      }
+      try {
+        await r
+            .openStoreListing(appStoreId: AppConfig.appStoreId)
+            .timeout(const Duration(seconds: 3));
+        return;
       } catch (_) {}
       await _roidnetLaunch(AppConfig.playStoreUrl);
     });
