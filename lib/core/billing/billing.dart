@@ -47,6 +47,12 @@ class BillingConfig {
   /// The discount product shown when the first paywall is closed
   /// (owner rule 2026-12-15). Same unlock, lower one-time price.
   static const String lifetimeDiscount = 'pro_lifetime_discount';
+
+  /// Apple product id for the same discount unlock. The plain
+  /// pro_lifetime_discount id was already used (and removed) on App Store
+  /// Connect, so Apple carries it as pro_lifetime_offer; Play keeps
+  /// pro_lifetime_discount. packageFor matches both.
+  static const String lifetimeDiscountApple = 'pro_lifetime_offer';
 }
 
 class BillingState {
@@ -89,9 +95,14 @@ class BillingState {
         final id = pkg.storeProduct.identifier;
         // Apple identifiers carry the bundle prefix
         // (com.roidnet.sleepresetcoach.pro_lifetime); Play ones do not.
+        final alias = productId == BillingConfig.lifetimeDiscount
+            ? BillingConfig.lifetimeDiscountApple
+            : null;
         if (id == productId ||
             id.startsWith('$productId:') ||
-            id.endsWith('.$productId')) {
+            id.endsWith('.$productId') ||
+            (alias != null &&
+                (id == alias || id.endsWith('.$alias')))) {
           return pkg;
         }
       }

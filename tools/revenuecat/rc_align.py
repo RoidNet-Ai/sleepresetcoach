@@ -34,7 +34,12 @@ PROJECT = os.environ.get("RC_PROJECT_ID", "proj0036ce84")
 BUNDLE = os.environ.get("BUNDLE_ID", "com.roidnet.sleepresetcoach")
 PACKAGE = os.environ.get("PACKAGE_NAME", "com.roidnet.sleepresetcoach")
 MODE = sys.argv[1] if len(sys.argv) > 1 else "inspect"
-SUFFIXES = ["pro_lifetime", "pro_lifetime_discount"]
+SUFFIXES = ["pro_lifetime", "pro_lifetime_discount", "pro_lifetime_offer"]
+# Apple discount product id is pro_lifetime_offer (the plain
+# pro_lifetime_discount id was already used/removed on ASC); Play keeps
+# pro_lifetime_discount. Each platform carries only its own discount id.
+PLATFORM_SUFFIXES = {"app_store": ["pro_lifetime", "pro_lifetime_offer"],
+                     "play_store": ["pro_lifetime", "pro_lifetime_discount"]}
 # offering lookup -> (package lookup to create if needed, product suffix)
 OFFERINGS = {"default": ("$rc_lifetime", "pro_lifetime"),
              "welcome": ("discount", "pro_lifetime_discount")}
@@ -236,6 +241,8 @@ def apply(apps, products, entitlements, offering_packages):
         for app, store_id in ((ios, f"{BUNDLE}.{suf}"), (play, suf)):
             if not app:
                 continue
+            if suf not in PLATFORM_SUFFIXES.get(app.get("type"), SUFFIXES):
+                continue
             existing = next(
                 (p for p in products
                  if p.get("app_id") == app["id"]
@@ -285,8 +292,10 @@ def apply(apps, products, entitlements, offering_packages):
                   "all offerings by product suffix, but set default "
                   "current in the RC dashboard if paywall prices look "
                   "empty")
-        ids = [wanted[(a["id"], suf)] for a in (ios, play)
-               if a and (a["id"], suf) in wanted]
+        suf_list = [suf] + (["pro_lifetime_offer"]
+                            if suf == "pro_lifetime_discount" else [])
+        ids = [wanted[(a["id"], s)] for a in (ios, play) for s in suf_list
+               if a and (a["id"], s) in wanted]
         # Reuse a package already carrying this suffix on either platform.
         pkg = None
         for candidate in pkgs:

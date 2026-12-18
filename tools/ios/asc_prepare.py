@@ -88,7 +88,7 @@ IAPS = {
                           "Unlocks all 78 lessons, removes ads."),
                 "ar-SA": ("Pro مدى الحياة",
                           "يفتح 78 درسًا ويزيل الإعلانات.")}},
-    BUNDLE + ".pro_lifetime_discount": {
+    BUNDLE + ".pro_lifetime_offer": {
         "reference": "Pro Lifetime Discount", "usd": 29.99,
         "loc": {"en-US": ("Pro Lifetime Discount",
                           "Same Pro unlock at a lower price."),
@@ -113,7 +113,8 @@ AGE_BOOL_FALSE = (
     "gamblingAndContests", "unrestrictedWebAccess", "lootBox",
     "userGeneratedContent", "messagingAndChat", "advertising",
     "ageAssurance", "healthOrWellnessTopics", "parentalControls",
-    "webAccess", "gambling",
+    "webAccess", "gambling", "socialMedia",
+    "socialMediaAgeRestricted", "datingAndRelationships", "sharedLocation",
 )
 assert not set(AGE_ENUM_NONE) & set(AGE_BOOL_FALSE)
 FAILURES = []
