@@ -32,8 +32,8 @@ Apply:
     is emptied (all products detached from its packages) and any
     product pointing at a non-existent store id (e.g. an Apple
     pro_lifetime_discount) is detached from the entitlement and every
-    package. Nothing is deleted: no project/app/offering/product
-    deletion, detach only, so a re-run is safe and reversible.
+    package, then archived (POST .../products/{id}/actions/archive;
+    reversible via unarchive). No project/app/offering deletion.
   * final read-back prints every product/offering/package and verifies
     the twelve products, entitlement and both offerings.
 Never submits anything to a store. Idempotent: existing objects are
@@ -395,7 +395,7 @@ def apply(apps, products, entitlements, offering_packages):
                                      "eligibility_criteria": "all"}
                                     for i in ids]})
 
-    # Cleanup, detach only (nothing deleted): wrong-id products (any
+    # Cleanup: wrong-id products (any
     # known suffix that is not one of the twelve exact products, e.g.
     # an Apple pro_lifetime_discount) leave the entitlement and every
     # package; legacy offerings (welcome) are emptied completely.
@@ -432,6 +432,15 @@ def apply(apps, products, entitlements, offering_packages):
                       f"/projects/{PROJECT}/packages/{pkg['id']}"
                       "/actions/detach_products",
                       {"product_ids": detach})
+    # Archive wrong-id products after detaching, so the reference to a
+    # non-existent store product is gone from the active catalogue.
+    for prod in wrong:
+        if prod.get("state") == "archived":
+            print("WRONG_ID already archived", prod["id"], flush=True)
+            continue
+        write(f"archive wrong-id product {prod['id']}", "POST",
+              f"/projects/{PROJECT}/products/{prod['id']}"
+              "/actions/archive", {})
     for legacy in LEGACY_OFFERINGS:
         if legacy in offering_packages:
             print("WARN legacy offering", legacy, "emptied but not "
