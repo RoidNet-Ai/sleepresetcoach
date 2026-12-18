@@ -118,7 +118,9 @@ class LessonPage extends ConsumerWidget {
                     // prompt (90-day interval, cap 3) gets this break;
                     // otherwise the interstitial does. Never both.
                     final asked = await ReviewPrompt
-                        .maybeAskAfterValueMoment(ref.read(prefsProvider));
+                        .maybeAskAfterValueMoment(ref.read(prefsProvider),
+                            finishedLessons:
+                                ref.read(sleepProvider).readLessons.length);
                     if (!asked) {
                       // Natural break: a finished lesson.
                       // Frequency-capped inside FullscreenAds,
