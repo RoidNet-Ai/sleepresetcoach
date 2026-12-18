@@ -157,12 +157,16 @@ AGE_ENUM_NONE = (
 )
 AGE_BOOL_FALSE = (
     "gamblingAndContests", "unrestrictedWebAccess", "lootBox",
-    "userGeneratedContent", "messagingAndChat", "advertising",
-    "ageAssurance", "healthOrWellnessTopics", "parentalControls",
+    "userGeneratedContent", "messagingAndChat",
+    "ageAssurance", "parentalControls",
     "webAccess", "gambling", "socialMedia",
     "socialMediaAgeRestricted", "datingAndRelationships", "sharedLocation",
 )
+# Truthful capability answers for this app: free tier shows AdMob ads
+# and the programme covers health/wellness (sleep) topics.
+AGE_BOOL_TRUE = ("advertising", "healthOrWellnessTopics")
 assert not set(AGE_ENUM_NONE) & set(AGE_BOOL_FALSE)
+assert not set(AGE_BOOL_TRUE) & set(AGE_BOOL_FALSE)
 FAILURES = []
 WARNINGS = []
 NOTES = []
@@ -574,7 +578,9 @@ def ensure_age_rating(c, info):
         # Type per field: a live boolean stays boolean, a live string
         # stays enum; only a null live value falls back to the known
         # sets. (Null boolean fields must get False, never "NONE".)
-        if isinstance(value, bool) or field in AGE_BOOL_FALSE:
+        if field in AGE_BOOL_TRUE:
+            want = True
+        elif isinstance(value, bool) or field in AGE_BOOL_FALSE:
             want = False
         elif isinstance(value, str) or field in AGE_ENUM_NONE:
             want = "NONE"
@@ -588,6 +594,7 @@ def ensure_age_rating(c, info):
     # Known fields Apple did not return: try them in a separate PATCH so
     # an unknown/renamed field cannot sink the live-field answers.
     missing = {f: False for f in AGE_BOOL_FALSE if f not in live}
+    missing.update({f: True for f in AGE_BOOL_TRUE if f not in live})
     missing.update({f: "NONE" for f in AGE_ENUM_NONE if f not in live})
     print("AGE_RATING_PATCH live_fields=", sorted(attrs.items()),
           "not_returned_by_apple=", sorted(missing), flush=True)
@@ -1501,7 +1508,7 @@ def ensure_subscription_details(c, pid, sub, spec, territories,
             targets = [(exact[0], "USA")]
             for point in c.all(
                     f"/v1/subscriptionPricePoints/{exact[0]['id']}"
-                    "/equalizations"):
+                    "/equalizations", include="territory"):
                 territory = (point["attributes"].get("territory") or
                              point.get("relationships", {})
                              .get("territory", {}).get("data", {})
@@ -1530,6 +1537,14 @@ def ensure_subscription_details(c, pid, sub, spec, territories,
             print("SUB prices created", pid, created, "of",
                   len(targets), "targets (USA", spec["usd"],
                   "+ equalizations)", flush=True)
+            _st, after = subscription_prices(c, sub["id"])
+            print("SUB prices read-back", pid, "territories=",
+                  len(after), "USA=", after.get("USA"), flush=True)
+            if len(after) < len(territories):
+                fail(f"SUB {pid} prices cover {len(after)}/"
+                     f"{len(territories)} territories after "
+                     "equalizations; subscription stays "
+                     "MISSING_METADATA until every territory is priced")
     else:
         print("SUB price already USA", usa, "territories=", len(prices),
               pid, flush=True)
