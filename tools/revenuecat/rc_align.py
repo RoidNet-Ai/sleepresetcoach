@@ -357,8 +357,7 @@ def apply(apps, products, entitlements, offering_packages):
                 f"create offering {offering_key}", "POST",
                 f"/projects/{PROJECT}/offerings",
                 {"lookup_key": offering_key,
-                 "display_name": offering_key.capitalize(),
-                 "is_current": offering_key == "default"})
+                 "display_name": offering_key.capitalize()})
             entry = (data, []) if status < 300 else None
         if not entry:
             continue
