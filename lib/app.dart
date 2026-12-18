@@ -7,6 +7,7 @@ import 'core/ads/ads_init.dart';
 import 'core/ads/banner_ad_bar.dart';
 import 'core/ads/fullscreen_ads.dart';
 import 'core/billing/billing.dart';
+import 'core/data/lessons.dart';
 import 'core/l10n/strings.dart';
 import 'core/state/app_state.dart';
 import 'core/theme/app_theme.dart';
@@ -52,7 +53,12 @@ final _router = GoRouter(
     ),
     GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingPage()),
     GoRoute(path: '/disclaimer', builder: (_, _) => const DisclaimerPage()),
-    GoRoute(path: '/paywall', builder: (_, _) => const PaywallPage()),
+    // extra: true opens the discount offer (see PaywallPage); anything
+    // else opens the first paywall.
+    GoRoute(
+      path: '/paywall',
+      builder: (_, state) => PaywallPage(discount: state.extra == true),
+    ),
     GoRoute(path: '/progress', builder: (_, _) => const ProgressPage()),
     GoRoute(path: '/review', builder: (_, _) => const ReviewPage()),
     GoRoute(path: '/facts', builder: (_, _) => const FactsPage()),
@@ -60,9 +66,23 @@ final _router = GoRouter(
     GoRoute(path: '/sleep-visit', builder: (_, _) => const SleepVisitPage()),
     GoRoute(path: '/caffeine', builder: (_, _) => const CaffeinePage()),
     GoRoute(path: '/thoughts', builder: (_, _) => const ThoughtsPage()),
+    // A lesson can be addressed by extra (in-app) or ?n= (deep link).
+    // Out-of-range numbers go to the programme instead of a wrong lesson;
+    // the paid gate itself is enforced inside LessonPage.
     GoRoute(
       path: '/lesson',
-      builder: (_, state) => LessonPage(index: state.extra as int? ?? 1),
+      redirect: (_, state) {
+        final n = state.extra is int
+            ? state.extra as int
+            : int.tryParse(state.uri.queryParameters['n'] ?? '');
+        if (n == null || n < 1 || n > lessonCount) return '/program';
+        return null;
+      },
+      builder: (_, state) => LessonPage(
+        index: state.extra is int
+            ? state.extra as int
+            : int.parse(state.uri.queryParameters['n']!),
+      ),
     ),
   ],
 );
@@ -125,12 +145,12 @@ class _FirstRunGate extends ConsumerStatefulWidget {
 class _FirstRunGateState extends ConsumerState<_FirstRunGate>
     with WidgetsBindingObserver {
   DateTime? _backgroundAt;
+  bool _adsStarted = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    AdsInit.whenReady().then((_) => FullscreenAds.preload());
   }
 
   @override
@@ -162,6 +182,18 @@ class _FirstRunGateState extends ConsumerState<_FirstRunGate>
   @override
   Widget build(BuildContext context) {
     final progress = ref.watch(sleepProvider);
+    final pro = ref.watch(billingProvider).pro;
+    // Consent/ATT/ads start only after onboarding and the health note, so
+    // no system prompt covers the first run, and never for Pro users.
+    if (!_adsStarted &&
+        progress.onboarded &&
+        progress.disclaimerAccepted &&
+        !pro) {
+      _adsStarted = true;
+      AdsInit.start().then((_) {
+        if (AdsInit.adsReady.value) FullscreenAds.preload();
+      });
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final loc = _router.routeInformationProvider.value.uri.path;
       if (!progress.onboarded) {
@@ -218,6 +250,9 @@ class _ShellState extends ConsumerState<_Shell> {
           children: [
             if (!ref.watch(billingProvider).pro) const BannerAdBar(),
             NavigationBar(
+              // Slim bottom bar (owner rule 2026-12-15): ~60dp, banner
+              // fully above it.
+              height: 60,
               selectedIndex: shell.currentIndex,
               onDestinationSelected: (i) =>
                   shell.goBranch(i, initialLocation: i == shell.currentIndex),

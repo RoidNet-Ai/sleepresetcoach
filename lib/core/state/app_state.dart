@@ -25,6 +25,7 @@ class SleepState {
     this.windSteps = const <int>[],
     this.thoughts = const <Map<String, String>>[],
     this.windowHistory = const <Map<String, dynamic>>[],
+    this.seenHelp = const <String>[],
   });
 
   final String themeCode; // system | light | dark
@@ -45,6 +46,10 @@ class SleepState {
   final List<int> windSteps;
   final List<Map<String, String>> thoughts;
   final List<Map<String, dynamic>> windowHistory;
+
+  /// First-entry explanations already shown (owner rule 2026-12-15):
+  /// each non-obvious feature explains itself once, then stays quiet.
+  final List<String> seenHelp;
 
   bool get hasWindow => windowMinutes > 0;
 
@@ -80,6 +85,7 @@ class SleepState {
     List<int>? windSteps,
     List<Map<String, String>>? thoughts,
     List<Map<String, dynamic>>? windowHistory,
+    List<String>? seenHelp,
   }) =>
       SleepState(
         themeCode: themeCode ?? this.themeCode,
@@ -95,6 +101,7 @@ class SleepState {
         windSteps: windSteps ?? this.windSteps,
         thoughts: thoughts ?? this.thoughts,
         windowHistory: windowHistory ?? this.windowHistory,
+        seenHelp: seenHelp ?? this.seenHelp,
       );
 
   Map<String, dynamic> toJson() => {
@@ -111,6 +118,7 @@ class SleepState {
         'windSteps': windSteps,
         'thoughts': thoughts,
         'windowHistory': windowHistory,
+        'seenHelp': seenHelp,
       };
 
   static SleepState fromJson(Map<String, dynamic> j) => SleepState(
@@ -136,6 +144,9 @@ class SleepState {
             .toList(),
         windowHistory: ((j['windowHistory'] as List?) ?? const [])
             .map((e) => Map<String, dynamic>.from(e as Map))
+            .toList(),
+        seenHelp: ((j['seenHelp'] as List?) ?? const [])
+            .map((e) => e.toString())
             .toList(),
       );
 }
@@ -263,6 +274,30 @@ class SleepNotifier extends Notifier<SleepState> {
     await _save();
   }
 
+  /// Edit preserves the record's place; only its fields change.
+  Future<void> updateThought(int index, Map<String, String> thought) async {
+    if (index < 0 || index >= state.thoughts.length) return;
+    final list = List<Map<String, String>>.from(state.thoughts);
+    list[index] = thought;
+    state = state.copyWith(thoughts: list);
+    await _save();
+  }
+
+  /// Delete removes exactly one record and nothing else.
+  Future<void> removeThought(int index) async {
+    if (index < 0 || index >= state.thoughts.length) return;
+    final list = List<Map<String, String>>.from(state.thoughts)
+      ..removeAt(index);
+    state = state.copyWith(thoughts: list);
+    await _save();
+  }
+
+  Future<void> markHelpSeen(String key) async {
+    if (state.seenHelp.contains(key)) return;
+    state = state.copyWith(seenHelp: [...state.seenHelp, key]);
+    await _save();
+  }
+
   Future<void> resetAll() async {
     // The once-only paywall flag and earned rewarded lessons survive a reset:
     // resetting the diary must not re-show the paywall or take back a lesson
@@ -270,6 +305,7 @@ class SleepNotifier extends Notifier<SleepState> {
     state = SleepState(
       paywallShown: state.paywallShown,
       rewardedExtra: state.rewardedExtra,
+      seenHelp: state.seenHelp,
     );
     await _save();
   }

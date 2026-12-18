@@ -6,9 +6,10 @@ import 'ads_init.dart';
 
 /// Interstitial and app-open placements, frequency-capped and pro-free.
 ///
-/// Interstitial: only at a natural break (a finished walk), at most once
+/// Interstitial: only at a natural break (a finished lesson or a saved
+/// diary night), at most once
 /// every 3 minutes, never on launch or on a button tap.
-/// App open: only on a warm resume after at least 5 seconds in the
+/// App open: only on a warm resume after at least 15 seconds in the
 /// background, never on cold start (so onboarding and the first screen are
 /// never covered), 4-hour expiry, and a 30-second cooldown after any other
 /// fullscreen ad. Pro users get neither.
@@ -63,7 +64,7 @@ class FullscreenAds {
     );
   }
 
-  /// A natural break: the walker just finished a walk.
+  /// A natural break: the reader just finished a lesson or saved a night.
   static void maybeShowInterstitial() {
     if (!_eligible || _showing) return;
     final last = _lastInterstitialShownAt;
@@ -99,7 +100,7 @@ class FullscreenAds {
   /// Warm resume only; [backgroundFor] is how long the app was away.
   static void maybeShowAppOpen(Duration backgroundFor) {
     if (!_eligible || _showing) return;
-    if (backgroundFor < const Duration(seconds: 5)) return;
+    if (backgroundFor < const Duration(seconds: 15)) return;
     final dismissed = AdsInit.lastFullscreenDismissedAt;
     if (dismissed != null &&
         DateTime.now().difference(dismissed) < const Duration(seconds: 30)) {

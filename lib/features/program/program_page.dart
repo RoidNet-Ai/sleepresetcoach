@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/ads/ad_config.dart';
+import '../../core/ads/native_ad_card.dart';
 import '../../core/ads/rewarded_ad.dart';
 import '../../core/art/scene_art.dart';
 import '../../core/billing/billing.dart';
@@ -13,8 +14,11 @@ import '../../core/data/lessons.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/first_entry_help.dart';
+import '../../core/widgets/rewarded_unlock_card.dart';
 
-/// The programme: sixty lessons in six stages, then the tools that go with it.
+/// The programme: 78 lessons in six stages (13 per stage; the count is
+/// read from the data, see counts.dart), then the tools that go with it.
 /// Each stage opens with a drawing, and each lesson is a row with its own mark,
 /// so the list reads as a course rather than a table of contents.
 class ProgramPage extends ConsumerWidget {
@@ -71,7 +75,8 @@ class ProgramPage extends ConsumerWidget {
                         const SizedBox(height: 6),
                         Text(
                           context.tr('programFree', {
-                            'a': '${freeStepsFor(lessonCount)}',
+                            'a':
+                                '${unlockedLessonsFor(lessonCount, pro: pro, rewardedExtra: state.rewardedExtra)}',
                             'b': '$lessonCount',
                           }),
                           style: theme.textTheme.bodySmall,
@@ -83,6 +88,17 @@ class ProgramPage extends ConsumerWidget {
               ],
             ),
           ),
+          FirstEntryHelp(
+            helpKey: 'program',
+            titleKey: 'programHelpTitle',
+            bodyKey: 'programHelpBody',
+            bodyArgs: {
+              'a': '${freeStepsFor(lessonCount)}',
+              'b': '$lessonCount',
+            },
+          ),
+          // Rewarded entry, visible before the free lessons run out.
+          const RewardedUnlockCard(),
           const SizedBox(height: 20),
           for (final stage in stages) ...[
             _StageHeader(stage: stage, arabic: ar),
@@ -99,9 +115,12 @@ class ProgramPage extends ConsumerWidget {
                   rewardedExtra: state.rewardedExtra,
                 ),
                 onTap: () => context.push('/lesson', extra: lesson.index),
-                onLocked: () => _showUnlock(context, ref),
+                onLocked: () => _showUnlock(context, ref, lesson),
               ),
             const SizedBox(height: 18),
+            // Native ad in the list, labelled Ad; collapses when unfilled
+            // or for Pro.
+            if (stage.number == 2 && !pro) const NativeAdCard(),
           ],
           _StageHeader(
             stage: const Stage(7, 'Tools', 'الأدوات', 'The pages that are not lessons',
@@ -155,40 +174,78 @@ class ProgramPage extends ConsumerWidget {
     );
   }
 
-  Future<void> _showUnlock(BuildContext context, WidgetRef ref) async {
+  Future<void> _showUnlock(
+      BuildContext context, WidgetRef ref, Lesson lesson) async {
     final theme = Theme.of(context);
+    final state = ref.read(sleepProvider);
+    final pro = ref.read(billingProvider).pro;
+    final open = unlockedLessonsFor(lessonCount,
+        pro: pro, rewardedExtra: state.rewardedExtra);
+    final next = open + 1;
+    var busy = false;
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      builder: (sheetContext) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SceneArt(scene: Scene.key, height: 120),
-            const SizedBox(height: 12),
-            Text(context.tr('lessonLocked'), style: theme.textTheme.titleLarge),
-            const SizedBox(height: 8),
-            Text(
-              context.tr('lessonLockedBody'),
-              style: theme.textTheme.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 18),
-            // The rewarded ad is offered only when an ad unit exists. With no
-            // record yet the SDK never loads, so the button would be a tap that
-            // does nothing; the unlock is the one action on the sheet instead.
-            if (AdConfig.isConfigured) ...[
-              FilledButton(
-                onPressed: () async {
-                  final earned = await ref.read(rewardedAdRunnerProvider)();
-                  if (earned) {
-                    await ref.read(sleepProvider.notifier).addRewardedLesson();
-                  }
-                  if (sheetContext.mounted) Navigator.pop(sheetContext);
-                },
-                child: Text(context.tr('lessonUnlockAd')),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SceneArt(scene: Scene.key, height: 120),
+              const SizedBox(height: 12),
+              Text(context.tr('lessonLocked'),
+                  style: theme.textTheme.titleLarge),
+              const SizedBox(height: 8),
+              // One ad opens exactly one lesson: the next locked one,
+              // named here. It does not open a later lesson directly.
+              Text(
+                context.tr('lessonLockedNext', {'n': '$next'}),
+                style: theme.textTheme.bodyMedium,
+                textAlign: TextAlign.center,
               ),
+              const SizedBox(height: 18),
+              FilledButton(
+                onPressed: (busy || !AdConfig.isConfigured)
+                    ? null
+                    : () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        setSheetState(() => busy = true);
+                        final earned =
+                            await ref.read(rewardedAdRunnerProvider)();
+                        if (earned) {
+                          await ref
+                              .read(sleepProvider.notifier)
+                              .addRewardedLesson();
+                        }
+                        if (!sheetContext.mounted) return;
+                        setSheetState(() => busy = false);
+                        Navigator.pop(sheetContext);
+                        messenger.showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              earned
+                                  ? context
+                                      .tr('rewardedDone', {'n': '$next'})
+                                  : context.tr('rewardedFailed'),
+                            ),
+                          ),
+                        );
+                      },
+                child: Text(
+                  busy
+                      ? context.tr('rewardedLoading')
+                      : context.tr('rewardedButton', {'n': '$next'}),
+                ),
+              ),
+              if (!AdConfig.isConfigured) ...[
+                const SizedBox(height: 8),
+                Text(
+                  context.tr('rewardedUnavailable'),
+                  style: theme.textTheme.bodySmall,
+                  textAlign: TextAlign.center,
+                ),
+              ],
               const SizedBox(height: 8),
               TextButton(
                 onPressed: () {
@@ -197,15 +254,8 @@ class ProgramPage extends ConsumerWidget {
                 },
                 child: Text(context.tr('lessonUnlockPro')),
               ),
-            ] else
-              FilledButton(
-                onPressed: () {
-                  Navigator.pop(sheetContext);
-                  context.push('/paywall');
-                },
-                child: Text(context.tr('lessonUnlockPro')),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

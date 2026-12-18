@@ -1,20 +1,41 @@
-Sleep Reset is a self-guided CBT-I program for chronic insomnia: the treatment clinical guidelines recommend first for adults, ahead of sleeping tablets.
+Sleep Reset is a self-guided, educational CBT-I program for adults who live with chronic insomnia. CBT-I is the approach clinical guidelines recommend first for chronic insomnia in adults; this app teaches its principles step by step and does not diagnose or treat you.
 
 A SLEEP WINDOW, NOT A BEDTIME RULE
 Four answers once, and the app works out a fixed bedtime and wake time from the sleep you really get.
 
 TWO MINUTES IN THE MORNING
-Bedtime, getting-up time, minutes to fall asleep, minutes awake, and how it felt. That is the whole diary.
+Bedtime, getting-up time, minutes to fall asleep, minutes awake, nap minutes, and how it felt. That is the whole diary.
 
 A WEEKLY REVIEW THAT MOVES ONE THING
-At 85% sleep efficiency or below, the window comes in fifteen minutes. At 90% or above, it goes out. In between, hold another week.
+At 85% sleep efficiency or below, the window comes in fifteen minutes. At 90% or above, it goes out. In between, hold another week. The reason is always shown in plain words.
 
 78 LESSONS IN SIX STAGES
-How sleep works. Taking the bed back. The sleep window. The 3 a.m. mind. The day around the night. Keeping it.
+- How sleep works
+- Taking the bed back (stimulus control)
+- The sleep window (restriction and efficiency)
+- The 3 a.m. mind (worry time, thought records, letting go of effort)
+- The day around the night (light, caffeine, alcohol, food, movement, naps)
+- Keeping it (travel, setbacks, tapering, when to see a doctor)
+
+TOOLS FOR THE NIGHT ITSELF
+- Awake now: calm steps for a night that has already gone wrong
+- Caffeine cutoff: roughly what is still in your body at lights out
+- A wind-down list of 21 steps and a thought library for night sentences
+- 111 sleep facts you can check, sorted by topic
+- A progress page that shows the pattern, night by night
 
 ON YOUR PHONE ONLY
-No account, no sign-in, no server copy of your diary. Works offline.
+No account, no sign-in, no server copy of your diary. Works offline, in English and Arabic.
 
-Free: the window, the diary, the weekly review, the tools, and the first twenty-eight lessons. One payment unlocks the rest. No subscription, nothing renews.
+FREE AND PRO
+Free: the window, the diary, the weekly review, the tools, the facts, and the first 28 of the 78 lessons.
+Pro: one payment unlocks the remaining 50 lessons and removes all ads. No subscription, nothing renews. A discounted one-time offer may appear if you close the first offer; it unlocks the same Pro content.
 
-Educational only. Not medical advice, not a diagnosis, not a replacement for a doctor or a sleep specialist.
+PLEASE READ THIS ONCE
+Educational only. Not medical advice, not a diagnosis, not a treatment, and not a replacement for a doctor or a sleep specialist. Do not drive or operate machinery when you are drowsy. If you are pregnant, take medication, have a heart condition, a seizure disorder, bipolar disorder or sleep apnoea, or your mood has been low for weeks, talk to a doctor before you narrow your sleep window. If you snore loudly with pauses in breathing, wake gasping, or fall asleep without warning during the day, see a doctor.
+
+Set your first sleep window tonight, and let your own diary decide the next small change.
+
+For support: info@roidnet.com
+Terms of Use (EULA): https://roidnet.com/links/app-terms.html
+Privacy Policy: https://roidnet.com/links/app-privacy.html

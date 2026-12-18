@@ -1,11 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ads/fullscreen_ads.dart';
 import '../../core/art/scene_art.dart';
+import '../../core/l10n/dates.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/models/sleep.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/first_entry_help.dart';
 
 /// Two minutes in the morning. The form is the whole page, and the last seven
 /// nights sit under it so the numbers are visible while they are typed.
@@ -25,6 +28,9 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
   int _quality = 3;
   bool _saved = false;
 
+  /// The night being edited, if any. Saving replaces exactly that night.
+  String? _editingDate;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -34,7 +40,7 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
     final bed = _bed ?? _fromClock(state.bedtimeClock);
     final wake = _wake ?? _fromClock(state.wakeAnchor);
     final night = SleepNight(
-      date: dayKey(DateTime.now()),
+      date: _editingDate ?? dayKey(DateTime.now()),
       bed: _clock(bed),
       wake: _clock(wake),
       latency: _latency,
@@ -51,6 +57,18 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
           const SceneArt(scene: Scene.nightstand, height: 140),
           const SizedBox(height: 14),
           Text(context.tr('diarySub'), style: theme.textTheme.bodyMedium),
+          const FirstEntryHelp(
+            helpKey: 'diary',
+            titleKey: 'diaryHelpTitle',
+            bodyKey: 'diaryHelpBody',
+          ),
+          if (_editingDate != null)
+            Text(
+              context.tr('diaryEditing', {
+                'd': shortDate(_editingDate!, arabic: ar),
+              }),
+              style: theme.textTheme.bodyMedium?.copyWith(color: p.lamp),
+            ),
           const SizedBox(height: 14),
           Card(
             child: Padding(
@@ -167,11 +185,30 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
                   const SizedBox(height: 14),
                   FilledButton(
                     onPressed: () async {
+                      final wasEditing = _editingDate != null;
                       await ref.read(sleepProvider.notifier).saveNight(night);
-                      if (mounted) setState(() => _saved = true);
+                      if (!mounted) return;
+                      setState(() {
+                        _saved = true;
+                        _editingDate = null;
+                      });
+                      // Natural break: a saved night (not an edit fix).
+                      if (!wasEditing) {
+                        FullscreenAds.maybeShowInterstitial();
+                      }
                     },
                     child: Text(context.tr('diarySave')),
                   ),
+                  if (_editingDate != null)
+                    TextButton(
+                      onPressed: () => setState(() {
+                        _editingDate = null;
+                        _bed = null;
+                        _wake = null;
+                        _saved = false;
+                      }),
+                      child: Text(context.tr('diaryCancelEdit')),
+                    ),
                   if (_saved) ...[
                     const SizedBox(height: 8),
                     Text(context.tr('diarySaved'),
@@ -203,23 +240,46 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '${context.clock(n.bed)} – ${context.clock(n.wake)}',
+                                shortDate(n.date, arabic: ar),
                                 style: theme.textTheme.titleSmall,
+                              ),
+                              Text(
+                                '${context.clock(n.bed)} – ${context.clock(n.wake)}',
+                                style: theme.textTheme.bodySmall,
                               ),
                               Text(
                                 '${context.duration(n.timeAsleep)} · ${context.d('${n.efficiency}%')}',
                                 style: theme.textTheme.bodySmall,
                               ),
+                              // Clear text actions (owner rule 2026-12-15),
+                              // never icon-only.
+                              Row(
+                                children: [
+                                  TextButton(
+                                    onPressed: () => setState(() {
+                                      _editingDate = n.date;
+                                      _bed = _fromClock(n.bed);
+                                      _wake = _fromClock(n.wake);
+                                      _latency = n.latency;
+                                      _awake = n.awakeMinutes;
+                                      _nap = n.napMinutes;
+                                      _quality = n.quality;
+                                      _saved = false;
+                                    }),
+                                    child: Text(context.tr('edit')),
+                                  ),
+                                  TextButton(
+                                    onPressed: () =>
+                                        _confirmDelete(context, n, ar),
+                                    child: Text(
+                                      context.tr('delete'),
+                                      style: TextStyle(color: p.dawn),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ],
                           ),
-                        ),
-                        IconButton(
-                          tooltip: context.tr('diaryDelete'),
-                          onPressed: () => ref
-                              .read(sleepProvider.notifier)
-                              .removeNight(n.date),
-                          icon: Icon(Icons.delete_outline_rounded,
-                              size: 20, color: p.muted),
                         ),
                       ],
                     ),
@@ -229,6 +289,36 @@ class _DiaryPageState extends ConsumerState<DiaryPage> {
         ],
       ),
     );
+  }
+
+  /// Delete asks first and names the night; only that night is removed.
+  Future<void> _confirmDelete(
+      BuildContext context, SleepNight n, bool ar) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(context.tr('diaryDelete')),
+        content: Text(context.tr('diaryDeleteConfirm', {
+          'd': shortDate(n.date, arabic: ar),
+        })),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(context.tr('cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(context.tr('delete')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      if (_editingDate == n.date && mounted) {
+        setState(() => _editingDate = null);
+      }
+      await ref.read(sleepProvider.notifier).removeNight(n.date);
+    }
   }
 
   static TimeOfDay _fromClock(String hhmm) {

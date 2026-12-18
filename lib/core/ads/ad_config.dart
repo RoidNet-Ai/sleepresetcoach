@@ -6,33 +6,31 @@ import 'package:flutter/foundation.dart';
 /// fleet's silent failure was a build that fell back to Google's test
 /// publisher: it looked wired, served nothing and earned nothing.
 ///
-/// This app has no AdMob record yet, so every identifier below is empty and
-/// [isConfigured] is false. That is the safe state: the SDK is never
-/// initialised, no ad is requested, and every screen runs without ads. When
-/// the app's own record exists, its app id and five unit ids go here, and the
-/// Android application id goes in android/gradle.properties.
+/// This app's own AdMob records (Android + iOS, verified live 2026-12-18)
+/// and their five unit ids per platform are wired below, so [isConfigured]
+/// is true in release builds and every format can serve. Pro removes all.
 class AdConfig {
   AdConfig._();
 
   /// Google's test publisher. Nothing in this app may point at it.
   static const String testPublisher = 'ca-app-pub-3940256099942544';
 
-  // App record: none yet.
-  static const String androidAppId = '';
-  static const String iosAppId = '';
+  // App records: this app's own, verified live 2026-12-18.
+  static const String androidAppId = 'ca-app-pub-1953373847953177~1680996609';
+  static const String iosAppId = 'ca-app-pub-1953373847953177~6449932542';
 
   // Units: banner, rewarded (opens one more lesson), interstitial, app open
   // (warm resume only), native (inside the programme list, labelled Ad).
-  static const String androidBannerUnitId = '';
-  static const String iosBannerUnitId = '';
-  static const String androidRewardedUnitId = '';
-  static const String iosRewardedUnitId = '';
-  static const String androidInterstitialUnitId = '';
-  static const String iosInterstitialUnitId = '';
-  static const String androidAppOpenUnitId = '';
-  static const String iosAppOpenUnitId = '';
-  static const String androidNativeUnitId = '';
-  static const String iosNativeUnitId = '';
+  static const String androidBannerUnitId = 'ca-app-pub-1953373847953177/5519994259';
+  static const String iosBannerUnitId = 'ca-app-pub-1953373847953177/2223601286';
+  static const String androidRewardedUnitId = 'ca-app-pub-1953373847953177/7781527218';
+  static const String iosRewardedUnitId = 'ca-app-pub-1953373847953177/5971274607';
+  static const String androidInterstitialUnitId = 'ca-app-pub-1953373847953177/4167238347';
+  static const String iosInterstitialUnitId = 'ca-app-pub-1953373847953177/9910519612';
+  static const String androidAppOpenUnitId = 'ca-app-pub-1953373847953177/6641504231';
+  static const String iosAppOpenUnitId = 'ca-app-pub-1953373847953177/7723339978';
+  static const String androidNativeUnitId = 'ca-app-pub-1953373847953177/7954585901';
+  static const String iosNativeUnitId = 'ca-app-pub-1953373847953177/4055557700';
 
   /// Set by the ATT answer on iOS: authorised means personalised ads may
   /// be requested; anything else is non-personalised only.

@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/art/figures.dart';
+import '../../core/billing/billing.dart';
+import '../../core/billing/gating.dart';
 import '../../core/art/scene_art.dart';
 import '../../core/data/counts.dart';
 import '../../core/data/lessons.dart';
@@ -10,6 +12,7 @@ import '../../core/models/sleep.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/rewarded_unlock_card.dart';
 
 /// Tonight: the window as a picture, the lesson, the diary, and the way out of
 /// a night that has gone wrong. The order a person needs them in at 11 p.m.
@@ -81,10 +84,20 @@ class HomePage extends ConsumerWidget {
           _LessonCard(
             lesson: next,
             arabic: ar,
+            locked: next != null &&
+                !isLessonUnlocked(
+                  next.index - 1,
+                  lessonCount,
+                  pro: ref.watch(billingProvider).pro,
+                  rewardedExtra: state.rewardedExtra,
+                ),
             onTap: () => next == null
                 ? context.go('/program')
                 : context.push('/lesson', extra: next.index),
           ),
+          const SizedBox(height: 12),
+          // Rewarded entry, visible before the free lessons run out.
+          const RewardedUnlockCard(),
           if (state.nights.isNotEmpty) ...[
             const SizedBox(height: 22),
             _SectionTitle(
@@ -399,10 +412,15 @@ class _LessonCard extends StatelessWidget {
     required this.lesson,
     required this.arabic,
     required this.onTap,
+    this.locked = false,
   });
   final Lesson? lesson;
   final bool arabic;
   final VoidCallback onTap;
+
+  /// The next lesson is paid: say so on the card; tapping lands on the
+  /// locked screen inside LessonPage, never on the content.
+  final bool locked;
 
   @override
   Widget build(BuildContext context) {
@@ -442,8 +460,11 @@ class _LessonCard extends StatelessWidget {
                   const SizedBox(height: 12),
                   FilledButton(
                     onPressed: onTap,
-                    child: Text(
-                        context.tr(l == null ? 'programTitle' : 'startLesson')),
+                    child: Text(context.tr(l == null
+                        ? 'programTitle'
+                        : locked
+                            ? 'lessonLocked'
+                            : 'startLesson')),
                   ),
                 ],
               ),

@@ -6,7 +6,11 @@ import '../l10n/strings.dart';
 import 'ad_config.dart';
 import 'ads_init.dart';
 
-/// A native ad inside the plan list, clearly labelled "Ad / إعلان".
+/// A native ad inside the programme list, clearly labelled "Ad / إعلان".
+/// Rendered by the app's own platform factory (id `listTile`, Android
+/// ListTileNativeAdFactory / iOS ListTileNativeAdFactory) so the main
+/// image/video asset shows in a real MediaView bound to the ad's
+/// mediaContent, as Google requires — not a the plugin template.
 /// Collapses to nothing until loaded, on failure, or for Pro users.
 class NativeAdCard extends StatefulWidget {
   const NativeAdCard({super.key});
@@ -26,11 +30,8 @@ class _NativeAdCardState extends State<NativeAdCard> {
     try {
       final ad = NativeAd(
         adUnitId: AdConfig.nativeUnitId,
+        factoryId: 'listTile',
         request: AdRequest(nonPersonalizedAds: AdConfig.nonPersonalized),
-        nativeTemplateStyle: NativeTemplateStyle(
-          templateType: TemplateType.small,
-          mainBackgroundColor: Theme.of(context).cardTheme.color,
-        ),
         listener: NativeAdListener(
           onAdLoaded: (_) {
             debugPrint('${AdsInit.logTag}: native loaded');
@@ -40,6 +41,8 @@ class _NativeAdCardState extends State<NativeAdCard> {
             debugPrint(
                 '${AdsInit.logTag}: native ${error.code} ${error.message}');
             ad.dispose();
+            _ad = null;
+            _requested = false;
           },
         ),
       );
@@ -91,7 +94,7 @@ class _NativeAdCardState extends State<NativeAdCard> {
               ),
             ),
             const SizedBox(height: 6),
-            SizedBox(height: 110, child: AdWidget(ad: ad)),
+            SizedBox(height: 300, child: AdWidget(ad: ad)),
           ],
         ),
       ),

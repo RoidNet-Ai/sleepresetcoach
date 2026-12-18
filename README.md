@@ -30,12 +30,18 @@ flutter run
    app gets its own AdMob record, put the app id in
    `android/gradle.properties` (`ADMOB_APP_ID_ANDROID`) and the five unit ids
    in `ad_config.dart`.
-2. **RevenueCat**: `BillingConfig` reads `RC_ANDROID_KEY` / `RC_IOS_KEY` from
-   `--dart-define`; without them billing fails closed (free tier stays open,
-   paid lessons stay locked). Products: `pro_lifetime`, `pro_lifetime_discount`,
-   entitlement `pro`.
+2. **RevenueCat**: public SDK keys are built into `BillingConfig` (they are
+   made to ship in the app); `--dart-define=RC_ANDROID_KEY=...` /
+   `RC_IOS_KEY=...` overrides them for a test-store build. Billing failure
+   fails closed (free tier stays open, paid lessons stay locked).
+   Products: `pro_lifetime`, `pro_lifetime_discount`, entitlement `pro`.
+   Closing the first paywall shows the discount product; closing that
+   goes home.
 3. **Signing secrets** are the owner's to upload; this repo has none.
-4. **Checks that do run**: `dart analyze` is clean and `flutter test` passes.
+4. **Checks that do run**: `dart analyze` and `flutter test`, including
+   `test/owner_rules_guard_test.dart` (Latin digits, WhatsApp wording,
+   slim bottom bar, native-ad MediaView factories, discount flow,
+   rewarded entry, lesson gate).
    `test/capture_screens_test.dart` renders every screen in both languages with
    the real fonts and writes the store screenshots, `test/strings_test.dart`
    fails on any string key that is used but missing, and `test/counts_test.dart`

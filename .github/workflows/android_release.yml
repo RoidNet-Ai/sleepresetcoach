@@ -129,6 +129,11 @@ jobs:
           flutter clean
           flutter pub get
 
+      - name: Analyze and test (owner-rules guard included)
+        run: |
+          flutter analyze
+          flutter test
+
       # --- Build Bundle (AAB) ---
       - name: Fetch google-services.json (not committed)
         # Only for apps that use Firebase; skipped when the helper script
@@ -146,8 +151,8 @@ jobs:
         if: ${{ github.event.inputs.build_type == 'aab' || github.event.inputs.build_type == 'both' }}
         env:
           RC_ANDROID_KEY: ${{ secrets.RC_ANDROID_KEY }}
-          ADMOB_APP_ID_ANDROID: ${{ secrets.ADMOB_APP_ID_ANDROID }}
-        run: flutter build appbundle --release --dart-define=RC_ANDROID_KEY="$RC_ANDROID_KEY" --dart-define=ADMOB_BANNER_ANDROID="$ADMOB_BANNER_ANDROID"
+          ORG_GRADLE_PROJECT_ADMOB_APP_ID_ANDROID: ${{ secrets.ADMOB_APP_ID_ANDROID }}
+        run: flutter build appbundle --release --dart-define=RC_ANDROID_KEY="$RC_ANDROID_KEY"
 
 
       # --- Build APKs ---
@@ -155,8 +160,8 @@ jobs:
         if: ${{ github.event.inputs.build_type == 'apk' || github.event.inputs.build_type == 'both' }}
         env:
           RC_ANDROID_KEY: ${{ secrets.RC_ANDROID_KEY }}
-          ADMOB_APP_ID_ANDROID: ${{ secrets.ADMOB_APP_ID_ANDROID }}
-        run: flutter build apk --release --target-platform android-arm64 --dart-define=RC_ANDROID_KEY="$RC_ANDROID_KEY" --dart-define=ADMOB_BANNER_ANDROID="$ADMOB_BANNER_ANDROID"
+          ORG_GRADLE_PROJECT_ADMOB_APP_ID_ANDROID: ${{ secrets.ADMOB_APP_ID_ANDROID }}
+        run: flutter build apk --release --target-platform android-arm64 --dart-define=RC_ANDROID_KEY="$RC_ANDROID_KEY"
 
 
       # --- Create GitHub Release ---
@@ -178,13 +183,13 @@ jobs:
 
       # --- Send APK to Telegram (user account / MTProto, up to 2GB) ---
       - name: Set up Python
-        if: ${{ success() && github.event.inputs.send_telegram == 'true' && (github.event.inputs.build_type == 'apk' || github.event.inputs.build_type == 'both') }}
+        if: ${{ success() && github.event.inputs.send_telegram == 'true' && (github.event.inputs.build_type == 'apk' || github.event.inputs.build_type == 'both') && hashFiles('.github/scripts/send_to_telegram.py') != '' }}
         uses: actions/setup-python@v5
         with:
           python-version: '3.x'
 
       - name: Send APK to Telegram
-        if: ${{ success() && github.event.inputs.send_telegram == 'true' && (github.event.inputs.build_type == 'apk' || github.event.inputs.build_type == 'both') }}
+        if: ${{ success() && github.event.inputs.send_telegram == 'true' && (github.event.inputs.build_type == 'apk' || github.event.inputs.build_type == 'both') && hashFiles('.github/scripts/send_to_telegram.py') != '' }}
         env:
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
           TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
@@ -202,13 +207,13 @@ jobs:
 
       # --- Notify on build FAILURE (short message, no logs) ---
       - name: Set up Python (on failure)
-        if: ${{ failure() }}
+        if: ${{ failure() && hashFiles('.github/scripts/notify_telegram.py') != '' }}
         uses: actions/setup-python@v5
         with:
           python-version: '3.x'
 
       - name: Notify Telegram on failure
-        if: ${{ failure() }}
+        if: ${{ failure() && hashFiles('.github/scripts/notify_telegram.py') != '' }}
         continue-on-error: true
         env:
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}

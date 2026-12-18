@@ -226,7 +226,7 @@ class Strings {
       'settingsAbout': 'About & health note',
       'settingsPrivacy': 'Privacy',
       'settingsPrivacyBody':
-          'Your diary, window and progress stay on this device. No account, no server copy. The optional one-time unlock (RevenueCat and your store) is the only service the app talks to on its own.',
+          'Your diary, window and progress stay on this device. No account, no server copy. The services the app talks to are the optional one-time unlock (RevenueCat and your store) and, in builds where ads are enabled, Google AdMob, which may use a device advertising identifier to show and measure ads. You can decline tracking on iOS and still use every part of the app.',
       'settingsReset': 'Reset everything',
       'settingsResetConfirm':
           'This clears your diary, your window and your settings on this device. Continue?',
@@ -255,6 +255,45 @@ class Strings {
       'paywallLater': 'Not now',
       'paywallLoading': 'Loading the store...',
       'paywallError': 'The store is not reachable right now. Your free lessons still work.',
+      'paywallRetry': 'Try again',
+      'paywallDiscountTitle': 'One smaller price, same unlock',
+      'paywallDiscountSub':
+          'This is the last offer. One payment opens every lesson, and nothing renews.',
+      'paywallDiscountCta': 'Unlock at this price',
+      'edit': 'Edit',
+      'howItWorks': 'How it works',
+      'gotIt': 'Got it',
+      'rewardedTitle': 'Open one more lesson free',
+      'rewardedBody':
+          'Watch one short ad and lesson {n} opens. No payment, and the lesson stays open.',
+      'rewardedButton': 'Watch an ad, open lesson {n}',
+      'rewardedLoading': 'Loading the ad...',
+      'rewardedFailed':
+          'The ad did not load, so nothing was opened. Check your connection and try again.',
+      'rewardedUnavailable':
+          'Ads are not available in this build yet, so this cannot open a lesson right now.',
+      'rewardedDone': 'Lesson {n} is open now.',
+      'lessonNext': 'Next lesson',
+      'lessonPrev': 'Previous lesson',
+      'lessonLockedNext':
+          'Watch one ad to open lesson {n}, the next locked lesson, or unlock the whole program once.',
+      'diaryEdit': 'Edit this night',
+      'diaryDeleteConfirm': 'Delete the night of {d}? Only this night is removed.',
+      'diaryEditing': 'Editing the night of {d}. Saving replaces that night.',
+      'diaryCancelEdit': 'Cancel editing',
+      'diaryHelpTitle': 'How the diary works',
+      'diaryHelpBody':
+          'Each morning, write last night in about two minutes: when you went to bed, when you got up, and roughly how long you were awake. Rough numbers are fine. Example: in bed at 11:00 PM, up at 7:00 AM, awake 40 minutes in the night. After 5 nights, the weekly review uses these numbers to move your sleep window. You can edit or delete any night below with the Edit and Delete buttons.',
+      'thoughtHelpTitle': 'How the thought record works',
+      'thoughtHelpBody':
+          'When a hard sentence comes at night, like "I will never sleep again", write it down here in the daytime and add a fairer sentence, like "I have slept badly before and still got through the day". At night you read the fairer sentence instead of inventing one. Your records are yours: edit or delete any of them with the buttons under it.',
+      'thoughtDeleteConfirm': 'Delete this record? Only this record is removed.',
+      'thoughtEdit': 'Edit this record',
+      'programHelpTitle': 'How the program works',
+      'programHelpBody':
+          'Read one lesson a night, in order. The first {a} of {b} lessons are free. A locked lesson can open one at a time by watching an ad, or all at once with the one-time unlock. Example: finish lesson 1 tonight, lesson 2 tomorrow.',
+      'consentOptions': 'Ad privacy choices',
+      'consentOptionsSub': 'Change your ad consent choices',
       // disclaimer
       'disclaimerTitle': 'Before you start',
       'disclaimerLead': 'Read this once before your first night.',
@@ -491,7 +530,7 @@ class Strings {
       'settingsAbout': 'عن التطبيق وملاحظة صحية',
       'settingsPrivacy': 'الخصوصية',
       'settingsPrivacyBody':
-          'مفكرتك ونافذتك وتقدمك تبقى على هذا الجهاز. لا حساب ولا نسخة على خادم. الفتح الاختياري مرة واحدة (RevenueCat ومتجرك) هو الخدمة الوحيدة التي يتصل بها التطبيق من تلقاء نفسه.',
+          'مفكرتك ونافذتك وتقدمك تبقى على هذا الجهاز. لا حساب ولا نسخة على خادم. الخدمات التي يتصل بها التطبيق هي الفتح الاختياري مرة واحدة (RevenueCat ومتجرك)، وفي الإصدارات التي تعمل فيها الإعلانات، Google AdMob الذي قد يستخدم معرّف إعلانات الجهاز لعرض الإعلانات وقياسها. يمكنك رفض التتبع على iOS وتبقى كل أجزاء التطبيق تعمل.',
       'settingsReset': 'إعادة ضبط كل شيء',
       'settingsResetConfirm':
           'هذا يمسح مفكرتك ونافذتك وإعداداتك على هذا الجهاز. هل تريد المتابعة؟',
@@ -519,6 +558,45 @@ class Strings {
       'paywallLater': 'ليس الآن',
       'paywallLoading': 'جارٍ تحميل المتجر...',
       'paywallError': 'المتجر غير متاح الآن. دروسك المجانية تعمل كما هي.',
+      'paywallRetry': 'حاول مرة أخرى',
+      'paywallDiscountTitle': 'سعر أصغر، والفتح نفسه',
+      'paywallDiscountSub':
+          'هذا آخر عرض. دفعة واحدة تفتح كل الدروس، ولا شيء يتجدد.',
+      'paywallDiscountCta': 'افتح بهذا السعر',
+      'edit': 'تعديل',
+      'howItWorks': 'كيف يعمل؟',
+      'gotIt': 'فهمت',
+      'rewardedTitle': 'افتح درسًا آخر مجانًا',
+      'rewardedBody':
+          'شاهد إعلانًا قصيرًا واحدًا فيفتح الدرس {n}. بلا دفع، ويبقى الدرس مفتوحًا.',
+      'rewardedButton': 'شاهد إعلانًا وافتح الدرس {n}',
+      'rewardedLoading': 'جارٍ تحميل الإعلان...',
+      'rewardedFailed':
+          'لم يُحمّل الإعلان، فلم يُفتح شيء. تحقق من الاتصال وحاول مرة أخرى.',
+      'rewardedUnavailable':
+          'الإعلانات غير متاحة في هذا الإصدار بعد، فلا يمكن فتح درس بهذه الطريقة الآن.',
+      'rewardedDone': 'الدرس {n} مفتوح الآن.',
+      'lessonNext': 'الدرس التالي',
+      'lessonPrev': 'الدرس السابق',
+      'lessonLockedNext':
+          'شاهد إعلانًا واحدًا لفتح الدرس {n}، وهو الدرس المقفل التالي، أو افتح البرنامج كاملًا مرة واحدة.',
+      'diaryEdit': 'تعديل هذه الليلة',
+      'diaryDeleteConfirm': 'حذف ليلة {d}؟ تُحذف هذه الليلة فقط.',
+      'diaryEditing': 'أنت تعدّل ليلة {d}. الحفظ يستبدل تلك الليلة.',
+      'diaryCancelEdit': 'إلغاء التعديل',
+      'diaryHelpTitle': 'كيف تعمل المفكرة؟',
+      'diaryHelpBody':
+          'كل صباح اكتب ليلة أمس في نحو دقيقتين: متى ذهبت إلى السرير، ومتى نهضت، وكم بقيت مستيقظًا تقريبًا. الأرقام التقريبية كافية. مثال: في السرير 11:00 م، والنهوض 7:00 ص، واليقظة في الليل 40 دقيقة. بعد 5 ليالٍ تستخدم المراجعة الأسبوعية هذه الأرقام لتحريك نافذة نومك. يمكنك تعديل أو حذف أي ليلة في الأسفل بزرّي تعديل وحذف.',
+      'thoughtHelpTitle': 'كيف يعمل سجل الأفكار؟',
+      'thoughtHelpBody':
+          'حين تأتي جملة صعبة في الليل، مثل «لن أنام أبدًا بعد اليوم»، اكتبها هنا في النهار وأضف جملة أعدل، مثل «نمت نومًا سيئًا من قبل وأكملت يومي». في الليل تقرأ الجملة الأعدل بدل اختراع واحدة. سجلاتك لك: عدّل أو احذف أي سجل بالأزرار التي تحته.',
+      'thoughtDeleteConfirm': 'حذف هذا السجل؟ يُحذف هذا السجل فقط.',
+      'thoughtEdit': 'تعديل هذا السجل',
+      'programHelpTitle': 'كيف يعمل البرنامج؟',
+      'programHelpBody':
+          'اقرأ درسًا واحدًا كل ليلة، بالترتيب. أول {a} من {b} درسًا مجانًا. الدرس المقفل يمكن فتحه واحدًا واحدًا بمشاهدة إعلان، أو فتح الكل مرة واحدة بالفتح المدفوع. مثال: أنهِ الدرس 1 الليلة، والدرس 2 غدًا.',
+      'consentOptions': 'خيارات خصوصية الإعلانات',
+      'consentOptionsSub': 'غيّر خيارات موافقتك على الإعلانات',
       'disclaimerTitle': 'قبل أن تبدأ',
       'disclaimerLead': 'اقرأ هذا مرة واحدة قبل ليلتك الأولى.',
       'disclaimerBody':

@@ -6,6 +6,7 @@ import '../../core/data/tools_content.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/first_entry_help.dart';
 
 /// The thought record, with a library in front of it. At 3 a.m. nobody can
 /// invent a fairer sentence, so the page offers the ones that usually help, and
@@ -28,6 +29,11 @@ class ThoughtsPage extends ConsumerWidget {
           const SceneArt(scene: Scene.worryLoop, height: 148),
           const SizedBox(height: 14),
           Text(context.tr('thoughtLead'), style: theme.textTheme.bodyMedium),
+          const FirstEntryHelp(
+            helpKey: 'thoughts',
+            titleKey: 'thoughtHelpTitle',
+            bodyKey: 'thoughtHelpBody',
+          ),
           const SizedBox(height: 16),
           Text(context.tr('thoughtLibrary'),
               style: AppTheme.display(20, arabic: ar, color: p.ink)),
@@ -77,7 +83,10 @@ class ThoughtsPage extends ConsumerWidget {
           if (records.isEmpty)
             Text(context.tr('thoughtEmpty'), style: theme.textTheme.bodyMedium)
           else
-            for (final r in records.reversed)
+            for (var i = records.length - 1; i >= 0; i--)
+              Builder(builder: (context) {
+                final r = records[i];
+                return
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Card(
@@ -98,11 +107,30 @@ class ThoughtsPage extends ConsumerWidget {
                                 ?.copyWith(color: p.mint),
                           ),
                         ],
+                        // Clear text actions (owner rule 2026-12-15).
+                        Row(
+                          children: [
+                            TextButton(
+                              onPressed: () => _add(context, ref,
+                                  existing: r, index: i),
+                              child: Text(context.tr('edit')),
+                            ),
+                            TextButton(
+                              onPressed: () =>
+                                  _confirmDelete(context, ref, i),
+                              child: Text(
+                                context.tr('delete'),
+                                style: TextStyle(color: p.dawn),
+                              ),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
                 ),
-              ),
+              );
+              }),
           const SizedBox(height: 14),
           FilledButton.icon(
             onPressed: () => _add(context, ref),
@@ -114,7 +142,35 @@ class ThoughtsPage extends ConsumerWidget {
     );
   }
 
-  Future<void> _add(BuildContext context, WidgetRef ref) async {
+  /// Delete asks first; only that record is removed.
+  Future<void> _confirmDelete(
+      BuildContext context, WidgetRef ref, int index) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(context.tr('thoughtEdit')),
+        content: Text(context.tr('thoughtDeleteConfirm')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(context.tr('cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(context.tr('delete')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await ref.read(sleepProvider.notifier).removeThought(index);
+    }
+  }
+
+  /// Add a record, or edit [existing] in place when [index] is given
+  /// (edit preserves the saved values and the record's place).
+  Future<void> _add(BuildContext context, WidgetRef ref,
+      {Map<String, String>? existing, int? index}) async {
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final keys = ['situation', 'thought', 'for', 'against', 'alt'];
     final labels = [
@@ -124,7 +180,9 @@ class ThoughtsPage extends ConsumerWidget {
       'thoughtAgainst',
       'thoughtAlt',
     ];
-    final controllers = [for (final _ in keys) TextEditingController()];
+    final controllers = [
+      for (final k in keys) TextEditingController(text: existing?[k] ?? '')
+    ];
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -163,7 +221,12 @@ class ThoughtsPage extends ConsumerWidget {
                       if (text.isNotEmpty) map[keys[i]] = text;
                     }
                     if (map.isNotEmpty) {
-                      await ref.read(sleepProvider.notifier).addThought(map);
+                      final notifier = ref.read(sleepProvider.notifier);
+                      if (index != null) {
+                        await notifier.updateThought(index, map);
+                      } else {
+                        await notifier.addThought(map);
+                      }
                     }
                     if (sheetContext.mounted) Navigator.pop(sheetContext);
                   },
