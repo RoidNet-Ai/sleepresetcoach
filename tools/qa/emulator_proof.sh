@@ -311,7 +311,7 @@ scroll_to_top() { # scroll_to_top <dump-name> [max-swipes]
   xml="$(dump_ui "$name")"
   prev="$(ui_signature "$xml")"
   while [ "$i" -lt "$max" ]; do
-    swipe_down; i=$((i + 1))
+    swipe_small_down; i=$((i + 1))
     xml="$(dump_ui "$name")"
     sig="$(ui_signature "$xml")"
     if [ "$sig" = "$prev" ]; then
@@ -345,7 +345,16 @@ find_lesson29() { # find_lesson29 <dump-name>
   LESSON29_EVIDENCE=""
   for pass in 1 2; do
     if [ "$pass" = "1" ]; then max=60; step=swipe_small_up; else max=90; step=swipe_tiny_up; fi
-    scroll_to_top "$name" 12 || true
+    scroll_to_top "$name" 40 || true
+    # A stale dump can fake "signature unchanged" mid-list; only trust
+    # the top when no lesson above 10 is visible, else scroll again.
+    xml="$(dump_ui "$name")"
+    numbers="$(lesson_numbers "$xml")"
+    highest="${numbers##* }"
+    if [ -n "$highest" ] && [ "$highest" -gt 10 ]; then
+      echo "find_lesson29 pass $pass: still at Lesson $highest after scroll_to_top; scrolling to top again"
+      scroll_to_top "$name" 40 || true
+    fi
     i=0; prev=""; same=0
     while [ "$i" -le "$max" ]; do
       xml="$(dump_ui "$name")"
