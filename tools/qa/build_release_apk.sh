@@ -130,10 +130,12 @@ echo "$CERTS" | grep -E "certificate SHA-256 digest" | head -1 || true
 
 # Launcher icon resource must be inside the APK (the emulator proof shows it
 # on the launcher; this only proves the resource shipped).
-if unzip -l "$OUTPUT_APK" | grep -q "ic_launcher"; then
-  echo "Launcher icon resource present in APK."
+# Resource names are shrunk/obfuscated in release, so prove the icon via
+# aapt badging (application-icon line) instead of the zip listing.
+if "$AAPT" dump badging "$OUTPUT_APK" | grep -q "^application-icon"; then
+  echo "Launcher icon present in APK (aapt badging)."
 else
-  echo "::error::No ic_launcher resource inside the APK."
+  echo "::error::No application icon in APK badging."
   exit 1
 fi
 
