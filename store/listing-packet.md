@@ -18,7 +18,7 @@ No Arabic CBT-I app exists on either store. About 3,700 Arabic searches a month 
 - Title (27/30): Sleep Reset: Insomnia Coach
 - Subtitle, iOS (29/30): CBT-I diary and weekly review
 - Short description, Play (60/80): CBT-I sleep diary, sleep window and 78 lessons for insomnia.
-- Promotional text, iOS (148/170): 78 CBT-I lessons, a sleep window from your real nights, a two-minute diary and a weekly review. First 28 lessons free. One payment, no subscription.
+- Promotional text, iOS (148/170): 78 CBT-I lessons, a sleep window from your real nights, a two-minute diary and a weekly review. First 28 lessons free. Weekly, monthly, yearly or lifetime Pro.
 - Keywords, iOS (97/100): restriction,better,fall,asleep,night,waking,efficiency,hygiene,program,help,chronic,awake,bedtime
 
 ### Full description, Play (3748/4000)
@@ -45,7 +45,7 @@ Everything stays on your phone. No account, no sign-in, no email, and no copy of
 
 🌙 Free and Pro
 Free: the sleep window, the sleep diary, the weekly review, the tools, the 111 facts, and the first 28 of the 78 lessons (35%).
-Pro: one payment unlocks the remaining 50 lessons and removes all ads. There is no subscription and nothing renews. A discounted one-time offer may appear if you close the first offer; it unlocks exactly the same Pro content.
+Pro: choose a weekly, monthly or yearly subscription, or a one-time lifetime plan. Every plan unlocks the remaining 50 lessons and removes all ads. Subscriptions renew automatically until you cancel; cancel any time in your store settings. The lifetime plan is one payment and does not renew. A discounted yearly or lifetime offer may appear if you close the first offer; it unlocks exactly the same Pro content.
 
 🌙 Please read this once
 This app is educational and is not medical advice. It does not diagnose or treat any condition, and it is not a replacement for care from a doctor or a sleep specialist. Do not drive or operate machinery when you are drowsy. If you are pregnant, take medication, have a heart condition, a seizure disorder, bipolar disorder or sleep apnoea, or your mood has been low for weeks, talk to a doctor before you narrow your sleep window. If you snore loudly with pauses in breathing, wake gasping, or fall asleep without warning during the day, see a doctor: those need a clinician, not an app.
@@ -220,11 +220,11 @@ Pro: دفعة واحدة تفتح الدروس الخمسين الباقية و�
 - يعمل دون إنترنت، بالعربية والإنجليزية
 - إذا أعجبك التطبيق، تقييمك على App Store يساعدنا على التحسّن باستمرار.
 
-## In-app purchase metadata (one-time, no subscription)
+## In-app purchase metadata (subscriptions + lifetime)
 Play Console:
 - Product ID: pro_lifetime (12/40) — Name: Pro Lifetime — One-Time Unlock (30/55) — Benefits: Unlocks lessons 29-78 (50 lessons) and removes all ads. No base plan (one-time product, not a subscription).
 - Product ID: pro_lifetime_discount (21/40) — Name: Pro Lifetime Discount — One-Time (31/55) — Benefits: Same unlock as pro_lifetime at a lower one-time price, shown when the first paywall is closed.
-App Store Connect (non-consumables, no subscription group):
+App Store Connect (subscription group Sleep Reset Pro + non-consumable lifetime):
 - Reference Name: Pro Lifetime — Product ID: com.roidnet.sleepresetcoach.pro_lifetime — Display Name: Pro Lifetime (EN) / Pro مدى الحياة (AR) — Description: Unlocks all 78 lessons, removes ads. (EN) / يفتح 78 درسًا ويزيل الإعلانات. (AR)
 - Reference Name: Pro Lifetime Discount — Product ID: com.roidnet.sleepresetcoach.pro_lifetime_discount — Display Name: Pro Lifetime Discount (EN) / خصم Pro مدى الحياة (AR) — Description: Same Pro unlock at a lower price. (EN) / فتح Pro نفسه بسعر أقل. (AR)
 - Prices: dashboard claims 49.99 / 29.99 — NOT live-verified; confirm price and currency in both consoles before submission. Never put prices in listing text.

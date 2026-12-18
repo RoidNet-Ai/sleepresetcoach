@@ -4,7 +4,7 @@
 - Name (27/30): `Sleep Reset: Insomnia Coach`
 - Subtitle, iOS (29/30): `CBT-I diary and weekly review`
 - Short description, Play (60/80): `CBT-I sleep diary, sleep window and 78 lessons for insomnia.`
-- Promotional text, iOS (148/170): `78 CBT-I lessons, a sleep window from your real nights, a two-minute diary and a weekly review. First 28 lessons free. One payment, no subscription.`
+- Promotional text, iOS (148/170): `78 CBT-I lessons, a sleep window from your real nights, a two-minute diary and a weekly review. First 28 lessons free. Weekly, monthly, yearly or lifetime Pro.`
 - Package / bundle id: `com.roidnet.sleepresetcoach`
 - Repo: `RoidNet-Ai/sleepresetcoach`
 - iOS keywords (97/100): `restriction,better,fall,asleep,night,waking,efficiency,hygiene,program,help,chronic,awake,bedtime` (no word repeated from name/subtitle, per flutter-ios-store-listing)

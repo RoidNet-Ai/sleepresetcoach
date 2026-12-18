@@ -16,10 +16,18 @@
 # match in the page content (home carries e.g. a "The program" action and
 # a "Tonight" kicker, and tab semantics may merge the label, e.g.
 # "Program, tab 3 of 4"); when no label matches, the tap falls back to
-# bar coordinates for the tab index (mirrored in RTL), and the destination
-# screen is verified, with one coordinate retry. Launch is proved by the
-# rendered onboarding plus no FATAL; pid/focus are retried and reported as
-# evidence, not as a single-shot gate.
+# bar coordinates for the tab index (mirrored in RTL). Opening a tab
+# retries label -> coordinates -> label, dismissing any fullscreen ad
+# before each tap and verifying destination markers after each attempt:
+# a tap alone never counts as success. List searches use small/tiny
+# scroll steps with end-of-list detection (unchanged UI signature) and
+# a from-the-top retry, so a row jumped over by one big swipe is not
+# reported missing. A silent native placement is revisited around its
+# list position before judging, and a loaded-but-unshown app-open ad
+# gets a second, longer-background attempt; neither softens the verdict
+# (NOTE still needs documented log evidence, silence still FAILs).
+# Launch is proved by the rendered onboarding plus no FATAL; pid/focus
+# are retried and reported as evidence, not as a single-shot gate.
 #
 # Verdicts in <output-dir>/summary.txt:
 #   PASS  proved on screen / in logcat
@@ -207,6 +215,182 @@ swipe_small_up() {
   adb shell input swipe $((w / 2)) $((h * 3 / 5)) $((w / 2)) $((h * 2 / 5)) 300
   sleep 1
 }
+swipe_small_down() {
+  local size w h
+  size="$(screen_size)"; w="${size%x*}"; h="${size#*x}"
+  adb shell input swipe $((w / 2)) $((h * 2 / 5)) $((w / 2)) $((h * 3 / 5)) 300
+  sleep 1
+}
+
+# Tiny steps (~12% of the screen) for the retry pass of a list search:
+# a merged-semantics row cannot be jumped over unseen at this stride.
+swipe_tiny_up() {
+  local size w h
+  size="$(screen_size)"; w="${size%x*}"; h="${size#*x}"
+  adb shell input swipe $((w / 2)) $((h * 56 / 100)) $((w / 2)) $((h * 44 / 100)) 300
+  sleep 1
+}
+swipe_tiny_down() {
+  local size w h
+  size="$(screen_size)"; w="${size%x*}"; h="${size#*x}"
+  adb shell input swipe $((w / 2)) $((h * 44 / 100)) $((w / 2)) $((h * 56 / 100)) 300
+  sleep 1
+}
+
+# Signature of the visible texts (bounds excluded, so a settled list
+# hashes identically): equal signatures across swipes mean the list
+# stopped moving, i.e. its top/bottom was reached.
+ui_signature() { # ui_signature <xml>
+  python3 - "$1" <<'PYEOF'
+import hashlib, sys
+import xml.etree.ElementTree as ET
+try:
+    root = ET.parse(sys.argv[1]).getroot()
+except Exception:
+    print('unreadable'); sys.exit(0)
+texts = []
+for node in root.iter('node'):
+    for attr in ('text', 'content-desc'):
+        value = (node.get(attr) or '').strip()
+        if value:
+            texts.append(value)
+print(hashlib.md5('\n'.join(sorted(set(texts))).encode()).hexdigest())
+PYEOF
+}
+
+# Visible texts containing a pattern, flattened to one quotable line.
+ui_texts_containing() { # ui_texts_containing <xml> <pattern>
+  python3 - "$1" "$2" <<'PYEOF'
+import sys
+import xml.etree.ElementTree as ET
+try:
+    root = ET.parse(sys.argv[1]).getroot()
+except Exception:
+    sys.exit(0)
+seen = []
+for node in root.iter('node'):
+    for attr in ('text', 'content-desc'):
+        value = (node.get(attr) or '').strip()
+        if value and sys.argv[2] in value and value not in seen:
+            seen.append(' / '.join(value.splitlines()))
+print(' | '.join(seen)[:300])
+PYEOF
+}
+
+# Lesson numbers visible in a program-list dump ("Lesson 29" rows,
+# including merged "Lesson 29\n<title>" semantics; the lowercase
+# rewarded wording "open lesson 29" deliberately does not match).
+lesson_numbers() { # lesson_numbers <xml> -> space-separated numbers
+  python3 - "$1" <<'PYEOF'
+import re, sys
+import xml.etree.ElementTree as ET
+try:
+    root = ET.parse(sys.argv[1]).getroot()
+except Exception:
+    sys.exit(0)
+found = set()
+for node in root.iter('node'):
+    for attr in ('text', 'content-desc'):
+        found.update(int(n) for n in re.findall(r'Lesson\s+(\d+)', node.get(attr) or ''))
+print(' '.join(str(n) for n in sorted(found)))
+PYEOF
+}
+
+highest_lesson() { # highest_lesson <xml> -> number or empty
+  local numbers
+  numbers="$(lesson_numbers "$1")"
+  if [ -n "$numbers" ]; then echo "${numbers##* }"; fi
+}
+
+# Scroll to the very top: keep swiping down until the visible signature
+# stops changing (two identical dumps in a row) or the swipe cap hits,
+# instead of assuming a fixed number of swipes reached the top.
+SCROLL_TOP_EVIDENCE=""
+scroll_to_top() { # scroll_to_top <dump-name> [max-swipes]
+  local name="$1" max="${2:-12}" i=0 xml sig prev="" same=0
+  xml="$(dump_ui "$name")"
+  prev="$(ui_signature "$xml")"
+  while [ "$i" -lt "$max" ]; do
+    swipe_down; i=$((i + 1))
+    xml="$(dump_ui "$name")"
+    sig="$(ui_signature "$xml")"
+    if [ "$sig" = "$prev" ]; then
+      same=$((same + 1))
+      if [ "$same" -ge 2 ]; then
+        SCROLL_TOP_EVIDENCE="top reached (signature unchanged after $i down-swipes)"
+        return 0
+      fi
+    else
+      same=0
+    fi
+    prev="$sig"
+  done
+  SCROLL_TOP_EVIDENCE="top not confirmed after $max down-swipes (list still moving)"
+  return 1
+}
+
+# Find the Lesson 29 row without ever jumping over it. Pass 1 scrolls
+# from the top in small steps, pass 2 repeats from the top in tiny
+# steps. A pass ends early when the end of the list is detected
+# (signature unchanged across swipes) or when a lesson above 29 is
+# visible without 29 itself (the row was jumped over: restart from
+# the top with smaller steps instead of scrolling on). Sets
+# LESSON29_HIGHEST / LESSON29_EVIDENCE for the failure record.
+LESSON29_HIGHEST=0
+LESSON29_EVIDENCE=""
+find_lesson29() { # find_lesson29 <dump-name>
+  local name="$1" pass max step i xml numbers highest sig prev same centre cy size h
+  size="$(screen_size)"; h="${size#*x}"
+  LESSON29_HIGHEST=0
+  LESSON29_EVIDENCE=""
+  for pass in 1 2; do
+    if [ "$pass" = "1" ]; then max=60; step=swipe_small_up; else max=90; step=swipe_tiny_up; fi
+    scroll_to_top "$name" 12 || true
+    i=0; prev=""; same=0
+    while [ "$i" -le "$max" ]; do
+      xml="$(dump_ui "$name")"
+      numbers="$(lesson_numbers "$xml")"
+      highest="${numbers##* }"
+      if [ -n "$numbers" ] && [ "$highest" -gt "$LESSON29_HIGHEST" ]; then
+        LESSON29_HIGHEST="$highest"
+      fi
+      case " $numbers " in
+        *" 29 "*)
+          centre="$(node_center "$xml" "Lesson 29" contains "$h" || echo '')"
+          cy="${centre#* }"
+          # Row found but under the banner/bottom-bar zone: nudge up so
+          # the tap cannot land on the bar or banner, then re-check.
+          if [ -n "$centre" ] && [ -n "$h" ] && [ "$cy" -gt $((h * 84 / 100)) ] && [ "$i" -lt "$max" ]; then
+            swipe_tiny_up; i=$((i + 1)); prev=""; same=0; continue
+          fi
+          LESSON29_EVIDENCE="${LESSON29_EVIDENCE:+$LESSON29_EVIDENCE; }pass $pass found Lesson 29 after $i scroll steps (highest seen $LESSON29_HIGHEST)"
+          return 0
+          ;;
+      esac
+      if [ -n "$highest" ] && [ "$highest" -gt 29 ]; then
+        LESSON29_EVIDENCE="${LESSON29_EVIDENCE:+$LESSON29_EVIDENCE; }pass $pass overshot (Lesson $highest visible, 29 not seen, after $i steps)"
+        break
+      fi
+      sig="$(ui_signature "$xml")"
+      if [ "$sig" = "$prev" ]; then
+        same=$((same + 1))
+        if [ "$same" -ge 3 ]; then
+          LESSON29_EVIDENCE="${LESSON29_EVIDENCE:+$LESSON29_EVIDENCE; }pass $pass hit end of list after $i steps (signature unchanged; highest seen $LESSON29_HIGHEST)"
+          break
+        fi
+      else
+        same=0
+      fi
+      prev="$sig"
+      if [ "$i" -ge "$max" ]; then
+        LESSON29_EVIDENCE="${LESSON29_EVIDENCE:+$LESSON29_EVIDENCE; }pass $pass exhausted $max steps (highest seen $LESSON29_HIGHEST)"
+        break
+      fi
+      "$step"; i=$((i + 1))
+    done
+  done
+  return 1
+}
 
 scroll_until_text() { # scroll_until_text <pattern> <max-swipes> <dump-name> [exact|contains]
   local pattern="$1" max="$2" name="$3" mode="${4:-exact}" i=0 xml centre cy size h
@@ -333,20 +517,45 @@ tap_bottom_tab() { # tap_bottom_tab <index> <en-label> <ar-label> <dump-name> [c
   LAST_TAB_TAP="$en tab via $method at $x,$y"
   echo "tap_bottom_tab: $LAST_TAB_TAP"
   adb shell input tap "$x" "$y"
-  sleep 2
+  sleep 3
   return 0
 }
 
 # Tap a bottom tab and prove the destination opened (any verify pattern,
-# contains). One retry by bar coordinates if the label tap did not land.
+# contains). Retries label -> bar coordinates -> label, because a single
+# route is flaky in both directions (a label-contains tap that worked in
+# one run missed in the next, and a coordinate tap at the same slot has
+# also missed). Any fullscreen ad is dismissed before each tap (never
+# tap through one: that would be an ad click), each attempt gets a
+# longer destination wait, and success is only ever the destination
+# markers appearing -- never the tap itself. LAST_TAB_TAP ends up
+# naming every attempt, so the record shows the whole route history.
 open_bottom_tab() { # open_bottom_tab <index> <en> <ar> <dump-name> <verify-pattern>...
-  local index="$1" en="$2" ar="$3" name="$4"
+  local index="$1" en="$2" ar="$3" name="$4" attempt route history=""
   shift 4
-  tap_bottom_tab "$index" "$en" "$ar" "$name" || true
-  if wait_any_text 10 "$name" "$@"; then return 0; fi
-  echo "open_bottom_tab: $en not verified after the label tap; retrying by bar coordinates"
-  tap_bottom_tab "$index" "$en" "$ar" "$name" coords || true
-  wait_any_text 10 "$name" "$@"
+  for attempt in 1 2 3; do
+    ensure_no_fullscreen_ad
+    if [ "$attempt" = "2" ]; then route=coords; else route=""; fi
+    tap_bottom_tab "$index" "$en" "$ar" "$name" "$route" || true
+    history="${history:+$history; }attempt $attempt: $LAST_TAB_TAP"
+    if wait_any_text 15 "$name" "$@"; then
+      LAST_TAB_TAP="$history -> destination verified"
+      return 0
+    fi
+    echo "open_bottom_tab: $en destination not verified after attempt $attempt ($LAST_TAB_TAP)"
+    # A fullscreen ad may have landed over the destination during the
+    # wait; clear it before judging the next attempt (and re-check the
+    # markers once, in case the destination was open underneath).
+    if ad_in_focus; then
+      dismiss_fullscreen_ad
+      if wait_any_text 10 "$name" "$@"; then
+        LAST_TAB_TAP="$history -> destination verified after dismissing a fullscreen ad"
+        return 0
+      fi
+    fi
+  done
+  LAST_TAB_TAP="$history -> destination never verified"
+  return 1
 }
 
 focus_line() {
@@ -396,14 +605,16 @@ wait_pid_focus() { # wait_pid_focus <seconds>; sets PID_EVIDENCE/FOCUS_EVIDENCE
 
 logcat_raw() { adb logcat -d 2>/dev/null | tr -d '\r'; }
 ads_log() { logcat_raw | grep -E 'AdsInit' | redact; }
-# Wider than AdsInit: the GMA SDK's own lines (tag "Ads", MobileAds,
-# failed-to-load/no-fill wording) and any native-ad line, for diagnosing a
-# native placement that never rendered. Always redacted before saving or
-# quoting; an unattributed SDK failure is evidence to read, not proof that
-# the native request was made.
+# Wider than the AdsInit native lines: every AdsInit line, the GMA
+# SDK's own lines (tag "Ads", MobileAds, failed-to-load/no-fill
+# wording), any native-ad line, and general ad load/request lines, for
+# diagnosing a native placement that never rendered. Always redacted
+# before saving or quoting; an unattributed SDK line is evidence to
+# read, not proof that the native request was made, so it never earns
+# a NOTE on its own.
 native_broad_log() {
   logcat_raw \
-    | grep -iE 'AdsInit: native|native ?ad|onAdFailedToLoad|failed to load ad|ad failed to load|no[ -]?fill|MobileAds|/Ads:' \
+    | grep -iE 'AdsInit:|native ?ad|onAdFailedToLoad|onAdLoaded|failed to load ad|ad failed to load|no[ -]?fill|MobileAds|/Ads:|AdLoader|loadAd|ad load|loading ad|requesting.*ad|ad.*request' \
     | redact
 }
 save_logcat() { # save_logcat <name>
@@ -443,6 +654,97 @@ ensure_no_fullscreen_ad() {
     sleep 2
   fi
 }
+
+# Revisit the native placement (after stage 2 in the program list) when
+# the first scroll search and logcat gave no verdict: return to the top,
+# descend in small steps checking for the labelled 'Ad' card, and when
+# the stage-2 area is reached, wait there and oscillate up/down around
+# it so a lazy-loaded placement gets its request/render chance while on
+# screen. Returns 0 only if the 'Ad' card is actually seen; the caller
+# still judges NOTE vs FAIL purely from logcat evidence.
+NATIVE_REVISIT_EVIDENCE=""
+native_revisit() { # native_revisit <dump-name>
+  local name="$1" i xml stage2_seen=0
+  NATIVE_REVISIT_EVIDENCE=""
+  ensure_no_fullscreen_ad
+  # Back to the top, checking on the way up (the card may have filled
+  # late above the current position).
+  i=0
+  while [ "$i" -lt 10 ]; do
+    xml="$(dump_ui "$name")"
+    if has_text "$xml" "Ad" exact; then
+      NATIVE_REVISIT_EVIDENCE="found on the way back to the top"
+      return 0
+    fi
+    swipe_down; i=$((i + 1))
+  done
+  scroll_to_top "$name" 6 || true
+  # Descend through the list in small steps.
+  i=0
+  while [ "$i" -lt 30 ]; do
+    xml="$(dump_ui "$name")"
+    if has_text "$xml" "Ad" exact; then
+      NATIVE_REVISIT_EVIDENCE="found descending after $i small steps"
+      return 0
+    fi
+    if [ "$stage2_seen" = "0" ] && has_text "$xml" "Stage 2" contains; then
+      stage2_seen=1
+      echo "native_revisit: stage 2 area reached; waiting and oscillating around the placement"
+      sleep 8
+      xml="$(dump_ui "$name")"
+      if has_text "$xml" "Ad" exact; then
+        NATIVE_REVISIT_EVIDENCE="found after waiting at stage 2"
+        return 0
+      fi
+      # Oscillate: a little past the placement and back, checking each
+      # position, so the slot enters the viewport from both directions.
+      swipe_small_up; swipe_small_up
+      xml="$(dump_ui "$name")"
+      if has_text "$xml" "Ad" exact; then
+        NATIVE_REVISIT_EVIDENCE="found just below stage 2"
+        return 0
+      fi
+      sleep 5
+      swipe_tiny_down; swipe_tiny_down
+      xml="$(dump_ui "$name")"
+      if has_text "$xml" "Ad" exact; then
+        NATIVE_REVISIT_EVIDENCE="found returning to stage 2 from below"
+        return 0
+      fi
+      swipe_small_down
+      xml="$(dump_ui "$name")"
+      if has_text "$xml" "Ad" exact; then
+        NATIVE_REVISIT_EVIDENCE="found stepping back above stage 2"
+        return 0
+      fi
+    fi
+    swipe_small_up; i=$((i + 1))
+  done
+  # No stage-2 marker (or the card never filled): wait where we are,
+  # then sweep back up in small steps as a last look.
+  sleep 8
+  i=0
+  while [ "$i" -lt 15 ]; do
+    xml="$(dump_ui "$name")"
+    if has_text "$xml" "Ad" exact; then
+      NATIVE_REVISIT_EVIDENCE="found sweeping back up (stage2_seen=$stage2_seen)"
+      return 0
+    fi
+    swipe_tiny_down; i=$((i + 1))
+  done
+  xml="$(dump_ui "$name")"
+  if has_text "$xml" "Ad" exact; then
+    NATIVE_REVISIT_EVIDENCE="found at the top after the revisit sweep (stage2_seen=$stage2_seen)"
+    return 0
+  fi
+  if [ "$stage2_seen" = "1" ]; then
+    NATIVE_REVISIT_EVIDENCE="revisited the placement (waited at stage 2, oscillated up/down around it, swept back up) and still no 'Ad' card"
+  else
+    NATIVE_REVISIT_EVIDENCE="revisited the placement (no 'Stage 2' marker seen; descended in small steps, waited, swept back up) and still no 'Ad' card"
+  fi
+  return 1
+}
+
 
 # UMP consent form (EEA/UK only; en-US emulator normally never sees it).
 maybe_dismiss_consent() {
@@ -696,19 +998,26 @@ if open_bottom_tab 2 "Program" "البرنامج" 09-program \
     record PASS program_help "first-entry help dialog shown and dismissed with 'Got it'"
     sleep 1
   fi
+  # The header card carries the count. Search for it at the very top of
+  # the list (scroll until the signature stops moving, then judge the
+  # top dump), and match contains: the count may sit inside a
+  # merged-semantics header node, which exact matching would miss.
   xml="$(dump_ui 09-program)"
-  if ! has_text "$xml" "28 of 78 lessons free" exact; then
-    # The header card carries the count; make sure we are at the top.
-    swipe_down; swipe_down
+  if ! has_text "$xml" "28 of 78 lessons free" contains; then
+    scroll_to_top 09-program 12 || true
     xml="$(dump_ui 09-program)"
+  else
+    SCROLL_TOP_EVIDENCE="count already visible without scrolling"
   fi
   shot 09-program
-  if has_text "$xml" "28 of 78 lessons free" exact; then
-    record PASS program_free_count "'28 of 78 lessons free' shown (35% free tier; $LAST_TAB_TAP)"
-  elif has_text "$xml" "lessons free" contains; then
-    record NOTE program_free_count "program opened ($LAST_TAB_TAP) but the free-count line differs (see ui/09-program.xml)"
+  if has_text "$xml" "28 of 78 lessons free" contains; then
+    record PASS program_free_count "'28 of 78 lessons free' shown at the top of the program (35% free tier; $SCROLL_TOP_EVIDENCE; $LAST_TAB_TAP)"
   else
-    record NOTE program_free_count "program opened ($LAST_TAB_TAP); free-count line not in dump (see ui/09-program.xml)"
+    # Genuinely absent at the top: stay NOTE, but quote what the header
+    # actually showed instead of pointing at the dump alone.
+    shown="$(ui_texts_containing "$xml" "lessons free")"
+    if [ -z "$shown" ]; then shown="$(ui_texts_containing "$xml" "free")"; fi
+    record NOTE program_free_count "program opened ($LAST_TAB_TAP); '28 of 78 lessons free' not found at the top ($SCROLL_TOP_EVIDENCE); header showed: ${shown:-<no free-count text in dump>} (ui/09-program.xml)"
   fi
 else
   shot 09-program-failure
@@ -772,31 +1081,58 @@ if ! has_text "$xml" "lessons free" contains; then
     sleep 1
   fi
 fi
-# Return to the top of the program list.
-for _ in 1 2 3 4 5 6; do swipe_down; done
+# Return to the very top of the program list (signature-confirmed, not
+# a fixed swipe count).
+scroll_to_top 11-back-in-program 12 || true
 
 # Native ad (after stage 2) on the way down to lesson 29, then lesson 29.
+# Small steps only, with the highest lesson seen tracked: if a lesson
+# above 29 appears without 29, the row was jumped over and the dedicated
+# find_lesson29 below restarts from the top with smaller steps; if the
+# signature stops changing, the end of the list was reached.
 native_seen=0
 lesson29_seen=0
+scroll_highest=0
 i=0
-while [ "$i" -lt 40 ]; do
+prev_sig=""; same_sig=0
+while [ "$i" -lt 60 ]; do
   xml="$(dump_ui 12-program-scroll)"
   if [ "$native_seen" = "0" ] && has_text "$xml" "Ad" exact; then
     shot 12-native-ad
     record PASS native_ad "native ad in program list with visible 'Ad' label (screenshots/12-native-ad.png)"
     native_seen=1
   fi
-  if has_text "$xml" "Lesson 29" contains; then
-    lesson29_seen=1
+  numbers="$(lesson_numbers "$xml")"
+  highest="${numbers##* }"
+  if [ -n "$numbers" ] && [ "$highest" -gt "$scroll_highest" ]; then
+    scroll_highest="$highest"
+  fi
+  case " $numbers " in
+    *" 29 "*) lesson29_seen=1; break ;;
+  esac
+  if [ -n "$highest" ] && [ "$highest" -gt 29 ]; then
+    echo "program scroll overshot lesson 29 (Lesson $highest visible); find_lesson29 will retry from the top with smaller steps"
     break
   fi
+  sig="$(ui_signature "$xml")"
+  if [ "$sig" = "$prev_sig" ]; then
+    same_sig=$((same_sig + 1))
+    if [ "$same_sig" -ge 3 ]; then
+      echo "program scroll reached the end of the list (highest lesson seen $scroll_highest)"
+      break
+    fi
+  else
+    same_sig=0
+  fi
+  prev_sig="$sig"
   swipe_small_up; i=$((i + 1))
 done
 if [ "$native_seen" = "0" ]; then
-  # Give a late load one more chance scrolling back up through stage 2/3.
+  # Give a late load one more chance scrolling back up through stage 2/3
+  # in small steps (a big swipe can jump clean over the card).
   i=0
-  while [ "$i" -lt 15 ] && [ "$native_seen" = "0" ]; do
-    swipe_down
+  while [ "$i" -lt 25 ] && [ "$native_seen" = "0" ]; do
+    swipe_small_down
     xml="$(dump_ui 12-program-scroll-up)"
     if has_text "$xml" "Ad" exact; then
       shot 12-native-ad
@@ -817,14 +1153,37 @@ if [ "$native_seen" = "0" ]; then
     native_seen=1
   fi
 fi
+native_revisit_note=""
+if [ "$native_seen" = "0" ]; then
+  # Silent logcat (no AdsInit native line at all) or a loaded ad whose
+  # card was never found: revisit the placement around stage 2 -- wait
+  # there, oscillate up/down -- before judging, so a lazy request/render
+  # that only triggers with the slot on screen gets its chance. A
+  # documented no-fill needs no revisit; the verdict rules below are
+  # unchanged (NOTE only on documented request/no-fill, FAIL on silence).
+  pre_line="$(ads_log | grep -E 'native' | tail -1)"
+  pre_state="$(ads_log | grep -E 'AdsInit: (unconfigured|consentDenied|consentFailed|initFailed)' | tail -1)"
+  if { [ -z "$pre_line" ] && [ -z "$pre_state" ]; } \
+     || echo "$pre_line" | grep -q 'native loaded'; then
+    echo "native_ad: ${pre_line:-no AdsInit native line in logcat}; revisiting the placement before judging"
+    if native_revisit 12-native-revisit; then
+      shot 12-native-ad
+      record PASS native_ad "native ad in program list with visible 'Ad' label ($NATIVE_REVISIT_EVIDENCE; screenshots/12-native-ad.png)"
+      native_seen=1
+    else
+      native_revisit_note="; $NATIVE_REVISIT_EVIDENCE"
+    fi
+  fi
+fi
 if [ "$native_seen" = "0" ]; then
   shot 12-native-ad-absent
-  # Broad evidence first: AdsInit native lines plus the GMA SDK's own
-  # failed-to-load/no-fill lines, saved redacted for reading either way.
+  # Broad evidence first: AdsInit lines, the GMA SDK's own
+  # failed-to-load/no-fill lines and general ad load/request lines,
+  # saved redacted for reading either way.
   native_broad_log | tail -50 > "$OUT/logs/native-ad-search.txt" || true
   line="$(ads_log | grep -E 'native' | tail -1)"
   if echo "$line" | grep -q 'native loaded'; then
-    record FAIL native_ad "logcat says native loaded but no labelled 'Ad' card found in the list (logs/native-ad-search.txt)"
+    record FAIL native_ad "logcat says native loaded but no labelled 'Ad' card found in the list$native_revisit_note (logs/native-ad-search.txt)"
   elif echo "$line" | grep -qE 'native [0-9]+|native load threw'; then
     code="$(echo "$line" | grep -oE 'native [0-9]+' | awk '{print $2}')"
     record_ad_note native_ad "no native ad rendered (collapsed, no placeholder); documented no-fill${code:+ code $code}: $line"
@@ -839,9 +1198,10 @@ if [ "$native_seen" = "0" ]; then
     done
     native_broad_log | tail -50 > "$OUT/logs/native-ad-search.txt" || true
     if echo "$result" | grep -q 'native loaded'; then
-      # Loaded during the wait: search the list once more for the card.
+      # Loaded during the wait: search the list once more for the card,
+      # in small steps so it cannot be jumped over.
       i=0
-      while [ "$i" -lt 12 ] && [ "$native_seen" = "0" ]; do
+      while [ "$i" -lt 25 ] && [ "$native_seen" = "0" ]; do
         xml="$(dump_ui 12-native-ad-late)"
         if has_text "$xml" "Ad" exact; then
           shot 12-native-ad
@@ -849,10 +1209,10 @@ if [ "$native_seen" = "0" ]; then
           native_seen=1
           break
         fi
-        swipe_up; i=$((i + 1))
+        swipe_small_up; i=$((i + 1))
       done
       if [ "$native_seen" = "0" ]; then
-        record FAIL native_ad "native loaded during the wait but no labelled 'Ad' card found in the list (logs/native-ad-search.txt)"
+        record FAIL native_ad "native loaded during the wait but no labelled 'Ad' card found in the list$native_revisit_note (logs/native-ad-search.txt)"
       fi
     elif [ -n "$result" ]; then
       code="$(echo "$result" | grep -oE 'native [0-9]+' | awk '{print $2}')"
@@ -868,39 +1228,56 @@ if [ "$native_seen" = "0" ]; then
     elif [ -n "$broad_fail" ]; then
       # An unattributed SDK failure (banner/interstitial/app-open also log
       # these) does not prove the native placement ever requested.
-      record FAIL native_ad "no native ad and no AdsInit native line; broad logcat search found only an unattributed AdMob failure, not proof of a native request: $broad_fail (logs/native-ad-search.txt)"
+      record FAIL native_ad "no native ad and no AdsInit native line$native_revisit_note; broad logcat search (incl. general load lines) found only an unattributed AdMob failure, not proof of a native request: $broad_fail (logs/native-ad-search.txt)"
     else
-      record FAIL native_ad "no native ad and no native/AdMob line in the broad logcat search (silent; logs/native-ad-search.txt)"
+      record FAIL native_ad "no native ad and no native/AdMob/general-load line in the broad logcat search (silent$native_revisit_note; logs/native-ad-search.txt)"
     fi
   fi
 fi
 
 # The native-ad search may have scrolled away from lesson 29; re-find it
-# from the top so a downward-only search cannot miss it above.
-for _ in 1 2 3 4 5 6 7 8 9 10; do swipe_down; done
-if scroll_until_text "Lesson 29" 45 13-program-lesson29 contains; then
+# deterministically from the top (small steps, then tiny steps, with
+# end-of-list and overshoot detection) so a row jumped over by one
+# swipe is never reported missing. Contains matching throughout: the
+# row semantics merge "Lesson 29" with its title.
+ensure_no_fullscreen_ad
+if find_lesson29 13-program-lesson29; then
   lesson29_seen=1
 else
   lesson29_seen=0
 fi
 if [ "$lesson29_seen" = "1" ]; then
   tap_text "Lesson 29" contains 13-program-lesson29 || true
-  if wait_text "Watch one ad to open lesson 29" 20 13-lesson29-locked contains; then
+  if ! wait_text "Watch one ad to open lesson 29" 20 13-lesson29-locked contains; then
+    # One re-tap if the row is still on screen (the first tap may have
+    # landed while the list was still settling); if the lesson itself
+    # opened instead, the row is gone and this stays a FAIL below.
+    xml="$(dump_ui 13-lesson29-retry)"
+    case " $(lesson_numbers "$xml") " in
+      *" 29 "*)
+        echo "lesson29_locked: sheet not shown and the row is still visible; tapping once more"
+        tap_text "Lesson 29" contains 13-lesson29-retry || true
+        wait_text "Watch one ad to open lesson 29" 15 13-lesson29-locked contains || true
+        ;;
+    esac
+  fi
+  xml="$(dump_ui 13-lesson29-locked)"
+  if has_text "$xml" "Watch one ad to open lesson 29" contains; then
     shot 13-lesson29-locked
-    xml="$(dump_ui 13-lesson29-locked)"
     if has_text "$xml" "Locked" exact && has_text "$xml" "Watch an ad, open lesson 29" exact; then
-      record PASS lesson29_locked "lesson 29 locked; rewarded entry 'Watch an ad, open lesson 29' visible (not tapped)"
+      record PASS lesson29_locked "lesson 29 locked; rewarded entry 'Watch an ad, open lesson 29' visible (not tapped; $LESSON29_EVIDENCE)"
     else
       record FAIL lesson29_locked "unlock sheet shown but Locked/rewarded button text missing (ui/13-lesson29-locked.xml)"
     fi
   else
     shot 13-lesson29-failure
-    record FAIL lesson29_locked "tapping lesson 29 did not show the locked/rewarded sheet"
+    record FAIL lesson29_locked "tapping lesson 29 did not show the locked/rewarded sheet ($LESSON29_EVIDENCE)"
   fi
   adb shell input keyevent 4   # dismiss sheet
   sleep 2
 else
-  record FAIL lesson29_locked "'Lesson 29' row not found after scrolling the program"
+  shot 13-lesson29-failure
+  record FAIL lesson29_locked "'Lesson 29' row not found; highest lesson seen $LESSON29_HIGHEST (combined scroll highest $scroll_highest); $LESSON29_EVIDENCE (screenshots/13-lesson29-failure.png)"
 fi
 
 # ----------------------------------------------------------------- settings
@@ -945,42 +1322,111 @@ else
 fi
 
 # ----------------------------------------------------------------- app-open
-ensure_no_fullscreen_ad
-tap_bottom_tab 0 "Tonight" "الليلة" 16b-tonight-return || true
-# Home keeps its scroll position from the rewarded-entry search; return
-# to the top and verify, retrying by coordinates if the tap did not land.
-swipe_down; swipe_down; swipe_down
-if ! wait_any_text 8 16b-tonight-return "Your sleep window" "Tonight's lesson"; then
-  tap_bottom_tab 0 "Tonight" "الليلة" 16b-tonight-return coords || true
-  swipe_down; swipe_down; swipe_down
-  if wait_any_text 8 16b-tonight-return "Your sleep window" "Tonight's lesson"; then
-    echo "Tonight verified after the coordinate retry ($LAST_TAB_TAP)"
-  else
-    echo "WARN: Tonight not verified before backgrounding ($LAST_TAB_TAP); app-open is still judged on resume"
+# Return to Tonight first, with the same label -> coords -> label retry
+# discipline as the other tabs. Home keeps its scroll position from the
+# rewarded-entry search, so each attempt scrolls back to the top before
+# verifying the destination markers; a tap alone is not success.
+tonight_verified=0
+tonight_history=""
+for attempt in 1 2 3; do
+  ensure_no_fullscreen_ad
+  if [ "$attempt" = "2" ]; then route=coords; else route=""; fi
+  tap_bottom_tab 0 "Tonight" "الليلة" 16b-tonight-return "$route" || true
+  tonight_history="${tonight_history:+$tonight_history; }attempt $attempt: $LAST_TAB_TAP"
+  scroll_to_top 16b-tonight-return 8 || true
+  if wait_any_text 12 16b-tonight-return "Your sleep window" "Tonight's lesson"; then
+    tonight_verified=1
+    echo "Tonight verified ($tonight_history)"
+    break
   fi
+  echo "Tonight not verified after attempt $attempt ($LAST_TAB_TAP)"
+done
+if [ "$tonight_verified" = "0" ]; then
+  echo "WARN: Tonight not verified before backgrounding ($tonight_history); app-open is still judged on resume"
 fi
 shot 16b-tonight-return
-appopen_before="$(ads_log | grep -c 'appOpen showing' || true)"
-adb shell input keyevent 3   # HOME: app goes to background
-echo "Backgrounded for 20s (app-open threshold is 15s)..."
-sleep 20
-adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-sleep 10
-shot 17-appopen-return
-appopen_after="$(ads_log | grep -c 'appOpen showing' || true)"
-if [ "$appopen_after" -gt "$appopen_before" ] || ad_in_focus; then
-  record PASS app_open "app-open ad shown on warm resume after 20s background (screenshots/17-appopen-return.png)"
+
+# One warm-resume attempt: background for $1 seconds, return, and poll
+# for the ad actually showing (logcat 'appOpen showing' count rising,
+# or an ad activity in focus). Sets APPOPEN_EVIDENCE; returns 0 only
+# when the ad really appeared.
+APPOPEN_EVIDENCE=""
+appopen_attempt() { # appopen_attempt <background-seconds> <shot-name>
+  local bg="$1" shot_name="$2" before after waited=0 relaunched=0
+  ensure_no_fullscreen_ad
+  before="$(ads_log | grep -c 'appOpen showing' || true)"
+  adb shell input keyevent 3   # HOME: app goes to background
+  echo "Backgrounded for ${bg}s (app-open threshold is 15s)..."
+  sleep "$bg"
+  adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  while [ "$waited" -lt 15 ]; do
+    sleep 3; waited=$((waited + 3))
+    after="$(ads_log | grep -c 'appOpen showing' || true)"
+    if [ "$after" -gt "$before" ] || ad_in_focus; then
+      shot "$shot_name"
+      APPOPEN_EVIDENCE="shown after ${bg}s background (appOpen showing count $before->$after)"
+      return 0
+    fi
+    # The launcher relaunch may not have brought the app forward at
+    # all; prove the resume happened before blaming the ad route.
+    if [ "$waited" -ge 9 ] && [ "$relaunched" = "0" ] && ! app_in_focus; then
+      echo "app-open: app not in focus after monkey relaunch; starting MainActivity directly"
+      adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1 || true
+      relaunched=1
+    fi
+  done
+  shot "$shot_name"
+  after="$(ads_log | grep -c 'appOpen showing' || true)"
+  APPOPEN_EVIDENCE="not shown after ${bg}s background (appOpen showing count $before->$after, app in focus: $(app_in_focus && echo yes || echo no))"
+  return 1
+}
+
+appopen_cooldown_line() {
+  ads_log | grep -iE 'appOpen.*(cooldown|cool-down|suppress|skipped|skip|too soon|recent|interval|throttl|not shown|blocked)|(cooldown|suppress|throttl).*appOpen' | tail -1
+}
+
+if appopen_attempt 20 17-appopen-return; then
+  record PASS app_open "app-open ad $APPOPEN_EVIDENCE (screenshots/17-appopen-return.png)"
   dismiss_fullscreen_ad
 else
+  # Loaded but not shown gets a second attempt with a much longer
+  # background (60s), which also clears any show-cooldown window left
+  # by the earlier interstitial/app-open activity. A request still in
+  # flight first gets a short wait so its result decides the route.
   line="$(ads_log | grep -E 'appOpen' | tail -1)"
-  if echo "$line" | grep -q 'load failed'; then
-    record_ad_note app_open "not shown on warm resume; documented no-fill: $line"
-  elif echo "$line" | grep -q 'appOpen loaded'; then
-    record FAIL app_open "appOpen was loaded but not shown on warm resume (cooldown/blocked route? see logs)"
+  if echo "$line" | grep -q 'appOpen requesting'; then
+    waited=0
+    while [ "$waited" -lt 15 ]; do
+      sleep 5; waited=$((waited + 5))
+      line="$(ads_log | grep -E 'appOpen' | tail -1)"
+      if ! echo "$line" | grep -q 'appOpen requesting'; then break; fi
+    done
+  fi
+  ads_log | grep -E 'appOpen' | tail -50 > "$OUT/logs/appopen-search.txt" || true
+  cooldown_line="$(appopen_cooldown_line)"
+  if echo "$line" | grep -q 'appOpen loaded'; then
+    echo "app_open: loaded but not shown on the first resume ($line); second attempt after a longer background"
+    if appopen_attempt 60 17b-appopen-return-retry; then
+      record PASS app_open "app-open ad $APPOPEN_EVIDENCE on the second attempt (first resume loaded but did not show; screenshots/17b-appopen-return-retry.png)"
+      dismiss_fullscreen_ad
+    else
+      ads_log | grep -E 'appOpen' | tail -50 > "$OUT/logs/appopen-search.txt" || true
+      cooldown_line="$(appopen_cooldown_line)"
+      line="$(ads_log | grep -E 'appOpen' | tail -1)"
+      if [ -n "$cooldown_line" ]; then
+        record_ad_note app_open "loaded but not shown on either resume; documented cooldown/suppression: $cooldown_line ($APPOPEN_EVIDENCE; logs/appopen-search.txt)"
+      else
+        record FAIL app_open "appOpen loaded but not shown on either warm resume, no cooldown evidence in logcat ($APPOPEN_EVIDENCE; last line: $line; logs/appopen-search.txt)"
+      fi
+    fi
+  elif echo "$line" | grep -q 'load failed'; then
+    record_ad_note app_open "not shown on warm resume; documented no-fill: $line ($APPOPEN_EVIDENCE)"
+  elif [ -n "$cooldown_line" ]; then
+    record_ad_note app_open "not shown on warm resume; documented cooldown/suppression: $cooldown_line ($APPOPEN_EVIDENCE; logs/appopen-search.txt)"
   elif [ -n "$line" ]; then
-    record_ad_note app_open "not shown on warm resume; logcat: $line"
+    record FAIL app_open "not shown on warm resume and no load/cooldown evidence; last appOpen line: $line ($APPOPEN_EVIDENCE; logs/appopen-search.txt)"
   else
-    record FAIL app_open "not shown and no appOpen log line (silent)"
+    record FAIL app_open "not shown and no appOpen log line (silent; $APPOPEN_EVIDENCE)"
   fi
 fi
 

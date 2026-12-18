@@ -51,20 +51,27 @@ offer -> close -> home (banner position vs bottom bar, rewarded entry) ->
 program (help dialog, free count, lesson 1 opens, interstitial at the
 finished-lesson break, native ad with `Ad` label, lesson 29 locked with
 rewarded entry) -> settings English -> Arabic -> English -> HOME 20s ->
-warm resume (app-open) -> final pid/FATAL/ANR checks.
+warm resume (app-open; a loaded-but-unshown ad gets a second attempt
+after 60s in the background) -> final pid/FATAL/ANR checks.
 
 Bottom tabs (Tonight/Diary/Program/Settings) are tapped by the
 bottom-most label match inside the bottom-bar strip — never a first match
 in page content (home carries a `The program` action and a `Tonight`
 kicker; tab semantics may also merge the label, e.g. `Program, tab 3 of
-4`). If no label matches, the tap falls back to bar coordinates for the
-tab index (mirrored in RTL), the destination screen is verified by
-markers the previous screen does not carry, and a failed verification
-retries once by coordinates. The summary detail names the route used
-(`label-exact` / `label-contains` / `coords` / `coords-rtl`). Launch is
-proved by the rendered onboarding plus no FATAL; pid/focus are retried
-(pidof can read empty for a moment after launch) and reported as
-evidence, not as a single-shot gate.
+4`). Opening a tab retries label -> bar coordinates (mirrored in RTL) ->
+label, dismissing any fullscreen ad before each tap and verifying the
+destination by markers the previous screen does not carry after each
+attempt; a tap alone never counts as success. The summary detail names
+every attempt's route (`label-exact` / `label-contains` / `coords` /
+`coords-rtl`). List searches scroll in small/tiny steps with end-of-list
+detection (the visible-text signature stops changing) and a
+from-the-top retry, so a row jumped over by one swipe — or a header
+count inside merged semantics — is not reported missing; a genuinely
+missing lesson 29 records the highest lesson seen, and a missing
+free-count line quotes what the header showed. Launch is proved by the
+rendered onboarding plus no FATAL; pid/focus are retried (pidof can read
+empty for a moment after launch) and reported as evidence, not as a
+single-shot gate.
 
 Verdicts in `proof-output/summary.txt` (also the run's step summary):
 
@@ -77,13 +84,19 @@ Verdicts in `proof-output/summary.txt` (also the run's step summary):
   store-unreachable state instead of a price (normal on an emulator with
   no Play account/products).
 - **FAIL** — not proved and no documented reason, a silent ads path (no
-  `AdsInit` log line at all), a loaded ad that never rendered, or any
-  FATAL/ANR. For a missing native ad the script first searches logcat
-  more widely (GMA SDK `Ads`/`MobileAds` failed-to-load and no-fill
-  lines, saved redacted to `logs/native-ad-search.txt`); an unattributed
-  SDK failure still FAILs, because banner/interstitial/app-open log the
-  same lines and it does not prove the native placement ever requested.
-  Any FAIL fails the workflow; install/launch failure exits immediately.
+  `AdsInit` log line at all), a loaded ad that never rendered/shown
+  (app-open included, after its second longer-background attempt; a
+  NOTE there needs an explicit cooldown/suppression log line), or any
+  FATAL/ANR. For a missing native ad the script first revisits the
+  placement around stage 2 (wait there, oscillate up/down) when logcat
+  is silent or the ad loaded without rendering, then searches logcat
+  more widely (all `AdsInit` lines, GMA SDK `Ads`/`MobileAds`
+  failed-to-load/no-fill and general ad load/request lines, saved
+  redacted to `logs/native-ad-search.txt`); an unattributed SDK line
+  still FAILs, because banner/interstitial/app-open log the same lines
+  and it does not prove the native placement ever requested. App-open
+  evidence lines are saved to `logs/appopen-search.txt`. Any FAIL fails
+  the workflow; install/launch failure exits immediately.
 
 Dispatch input `strict_ads=true` turns ad no-fill NOTEs into FAILs (use it
 once the AdMob app is linked/published and fill is expected).
