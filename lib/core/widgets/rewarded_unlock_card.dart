@@ -9,6 +9,7 @@ import '../data/lessons.dart';
 import '../l10n/strings.dart';
 import '../state/app_state.dart';
 import '../art/scene_art.dart';
+import '../theme/app_theme.dart';
 
 /// The rewarded entry point, visible before the free lessons run out
 /// (owner rule 2026-12-15), on Home and on the programme. It names the
