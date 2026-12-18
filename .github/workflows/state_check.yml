@@ -243,17 +243,31 @@ jobs:
                   print('TERRITORIES', len(tas), 'available',
                         sum(1 for x in tas if x['attributes'].get('available')))
 
-                  if apps:
-                      app = apps[0]['id']
-                      for inf in all_(f'/v1/apps/{app}/appInfos', limit=10):
-                          ard = ac(f"/v1/appInfos/{inf['id']}/ageRatingDeclaration").get('data')
-                          print('AGE_RATING', inf['id'], json.dumps((ard or {}).get('attributes'))[:900] if ard else None)
-                          for rel in ('primaryCategory','secondaryCategory'):
-                              c = ac(f"/v1/appInfos/{inf['id']}/{rel}").get('data')
-                              print('CATEGORY', rel, (c or {}).get('id'))
-                      subs_rev = all_('/v1/reviewSubmissions', **{'filter[app]': app, 'limit': 20})
-                      print('REVIEW_SUBMISSIONS', [(x['id'], x['attributes'].get('state'), x['attributes'].get('platform')) for x in subs_rev])
+          if apps:
+              app = apps[0]['id']
+              for inf in all_(f'/v1/apps/{app}/appInfos', limit=10):
+                  ard = ac(f"/v1/appInfos/{inf['id']}/ageRatingDeclaration").get('data')
+                  print('AGE_RATING', inf['id'], json.dumps((ard or {}).get('attributes'))[:900] if ard else None)
+                  for rel in ('primaryCategory','secondaryCategory'):
+                      c = ac(f"/v1/appInfos/{inf['id']}/{rel}").get('data')
+                      print('CATEGORY', rel, (c or {}).get('id'))
+              subs_rev = all_('/v1/reviewSubmissions', **{'filter[app]': app, 'limit': 20})
+              print('REVIEW_SUBMISSIONS', [(x['id'], x['attributes'].get('state'), x['attributes'].get('platform')) for x in subs_rev])
 
+          if apps:
+              app = apps[0]['id']
+              for i in all_(f'/v1/apps/{app}/inAppPurchasesV2', limit=50):
+                  locs = all_(f"/v1/inAppPurchases/{i['id']}/inAppPurchaseLocalizations", limit=50)
+                  print('IAP_LOCS', i['attributes'].get('productId'), [(l['attributes'].get('locale'), l['attributes'].get('name'), l['attributes'].get('state')) for l in locs])
+                  rs = ac(f"/v1/inAppPurchases/{i['id']}/appStoreReviewScreenshot").get('data')
+                  print('IAP_REVIEW_SHOT', bool(rs))
+                  print('IAP_ATTRS', json.dumps(i['attributes'])[:700])
+              ps = ac(f'/v1/apps/{app}/appPriceSchedule', include='manualPrices,baseTerritory')
+              print('APP_PRICE_SCHED', json.dumps(ps)[:800])
+              for v in all_(f'/v1/apps/{app}/appStoreVersions', **{'filter[platform]':'IOS','limit':10}):
+                  for l in all_(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations", limit=50):
+                      pv = all_(f"/v1/appStoreVersionLocalizations/{l['id']}/appPreviewSets", limit=50)
+                      print('PREVIEW_SETS', l['attributes'].get('locale'), len(pv))
           print('AUDIT_DONE')
           PY
           python3 /tmp/audit.py
