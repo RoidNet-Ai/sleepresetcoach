@@ -150,7 +150,7 @@ SUBSCRIPTIONS = {
 AGE_ENUM_NONE = (
     "alcoholTobaccoOrDrugUseOrReferences", "contests", "gamblingSimulated",
     "horrorOrFearThemes", "matureOrSuggestiveThemes",
-    "medicalOrTreatmentInformation", "profanityOrCrudeHumor",
+    "profanityOrCrudeHumor",
     "sexualContentGraphicAndNudity", "sexualContentOrNudity",
     "violenceCartoonOrFantasy", "violenceRealistic",
     "violenceRealisticProlongedGraphicOrSadistic", "gunsOrOtherWeapons",
@@ -165,6 +165,9 @@ AGE_BOOL_FALSE = (
 # Truthful capability answers for this app: free tier shows AdMob ads
 # and the programme covers health/wellness (sleep) topics.
 AGE_BOOL_TRUE = ("advertising", "healthOrWellnessTopics")
+# CBT-I education with cautions: infrequent/mild medical information
+# (matches the prepared dashboard answers; Apple computes 13+).
+AGE_ENUM_VALUE = {"medicalOrTreatmentInformation": "INFREQUENT_OR_MILD"}
 assert not set(AGE_ENUM_NONE) & set(AGE_BOOL_FALSE)
 assert not set(AGE_BOOL_TRUE) & set(AGE_BOOL_FALSE)
 FAILURES = []
@@ -578,7 +581,9 @@ def ensure_age_rating(c, info):
         # Type per field: a live boolean stays boolean, a live string
         # stays enum; only a null live value falls back to the known
         # sets. (Null boolean fields must get False, never "NONE".)
-        if field in AGE_BOOL_TRUE:
+        if field in AGE_ENUM_VALUE:
+            want = AGE_ENUM_VALUE[field]
+        elif field in AGE_BOOL_TRUE:
             want = True
         elif isinstance(value, bool) or field in AGE_BOOL_FALSE:
             want = False
@@ -595,6 +600,8 @@ def ensure_age_rating(c, info):
     # an unknown/renamed field cannot sink the live-field answers.
     missing = {f: False for f in AGE_BOOL_FALSE if f not in live}
     missing.update({f: True for f in AGE_BOOL_TRUE if f not in live})
+    missing.update({f: v for f, v in AGE_ENUM_VALUE.items()
+                    if f not in live})
     missing.update({f: "NONE" for f in AGE_ENUM_NONE if f not in live})
     print("AGE_RATING_PATCH live_fields=", sorted(attrs.items()),
           "not_returned_by_apple=", sorted(missing), flush=True)
