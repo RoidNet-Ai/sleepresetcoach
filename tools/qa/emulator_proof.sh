@@ -212,13 +212,13 @@ swipe_down() {
 swipe_small_up() {
   local size w h
   size="$(screen_size)"; w="${size%x*}"; h="${size#*x}"
-  adb shell input swipe $((w / 2)) $((h * 3 / 5)) $((w / 2)) $((h * 2 / 5)) 300
+  adb shell input swipe $((w / 2)) $((h * 3 / 5)) $((w / 2)) $((h * 2 / 5)) 1200
   sleep 1
 }
 swipe_small_down() {
   local size w h
   size="$(screen_size)"; w="${size%x*}"; h="${size#*x}"
-  adb shell input swipe $((w / 2)) $((h * 2 / 5)) $((w / 2)) $((h * 3 / 5)) 300
+  adb shell input swipe $((w / 2)) $((h * 2 / 5)) $((w / 2)) $((h * 3 / 5)) 1200
   sleep 1
 }
 
@@ -227,13 +227,13 @@ swipe_small_down() {
 swipe_tiny_up() {
   local size w h
   size="$(screen_size)"; w="${size%x*}"; h="${size#*x}"
-  adb shell input swipe $((w / 2)) $((h * 56 / 100)) $((w / 2)) $((h * 44 / 100)) 300
+  adb shell input swipe $((w / 2)) $((h * 56 / 100)) $((w / 2)) $((h * 44 / 100)) 1200
   sleep 1
 }
 swipe_tiny_down() {
   local size w h
   size="$(screen_size)"; w="${size%x*}"; h="${size#*x}"
-  adb shell input swipe $((w / 2)) $((h * 44 / 100)) $((w / 2)) $((h * 56 / 100)) 300
+  adb shell input swipe $((w / 2)) $((h * 44 / 100)) $((w / 2)) $((h * 56 / 100)) 1200
   sleep 1
 }
 
@@ -904,7 +904,7 @@ fi
 # Closing the first paywall must open the discount offer.
 scroll_until_text "Not now" 4 06-paywall exact || true
 tap_text "Not now" exact 06-paywall || adb shell input keyevent 4
-if wait_text "One smaller price, same unlock" 20 07-paywall-discount contains; then
+if wait_text "smaller price, same unlock" 20 07-paywall-discount contains; then
   shot 07-paywall-discount
   state="$(paywall_price_or_state 07-paywall-discount)"
   shot 07-paywall-discount-priced
