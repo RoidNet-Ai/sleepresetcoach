@@ -49,9 +49,9 @@ class Strings {
     final h = minutes ~/ 60;
     final m = minutes % 60;
     if (code == 'ar') {
-      if (h == 0) return d('$m د');
-      if (m == 0) return d('$h س');
-      return d('$h س $m د');
+      if (h == 0) return d('$m دقيقة');
+      if (m == 0) return d('$h ساعات');
+      return d('$h ساعات $m دقيقة');
     }
     if (h == 0) return d('${m}m');
     if (m == 0) return d('${h}h');
@@ -67,7 +67,7 @@ class Strings {
 
   static const Map<String, Map<String, String>> _table = {
     'en': {
-      'appName': 'Sleep Reset',
+      'appName': 'Bedtime Window',
       'tabTonight': 'Tonight',
       'tabDiary': 'Diary',
       'tabProgram': 'Program',
@@ -395,7 +395,7 @@ class Strings {
       'lessons_many': '{n} lessons',
     },
     'ar': {
-      'appName': 'إعادة النوم',
+      'appName': 'نافذة النوم',
       'tabTonight': 'الليلة',
       'tabDiary': 'المفكرة',
       'tabProgram': 'البرنامج',
@@ -629,7 +629,7 @@ class Strings {
       'disclaimerBody':
           'هذا التطبيق برنامج تعليمي قائم على العلاج المعرفي السلوكي للأرق، وليس نصيحة طبية، ولا يشخّص أي حالة ولا يعالجها. وهو ليس بديلًا عن رعاية طبيب أو مختص نوم.\n\nلا تقُد السيارة ولا تشغّل آلات وأنت نعسان. وإن كنت حاملًا، أو تتناول دواءً، أو لديك حالة قلبية أو اضطراب صرع أو اضطراب ثنائي القطب أو انقطاع نفس نومي، أو كان مزاجك منخفضًا منذ أسابيع، فاستشر طبيبًا قبل أن تضيّق نومك.\n\nاطلب مساعدة طبية عند الشخير العالي مع توقفات في التنفس، أو الاستيقاظ بلهاث، أو النوم نهارًا دون سابق إنذار.',
       'disclaimerAccept': 'أفهم ذلك',
-      'tonightSub': 'نافذة واحدة، ودرس واحد، وصفحة مفكرة.',
+      'tonightSub': 'نافذة واحدة، ودرس واحد، وصفحة من المفكرة.',
       'diarySubShort': 'دقيقتان في الصباح',
       'awakeTitle': 'مستيقظ الآن',
       'visitTitle': 'استعدّ لموعد عن نومك',

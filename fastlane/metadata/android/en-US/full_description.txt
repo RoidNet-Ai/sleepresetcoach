@@ -1,8 +1,8 @@
-🌙 Sleep Reset: Insomnia Coach — a CBT-I sleep program for insomnia
+🌙 Bedtime Window: Sleep Diary — a CBT-I sleep program for insomnia
 
-Sleep Reset is a self-guided, educational sleep program for adults who live with insomnia. It is built on the principles of CBT-I (cognitive behavioral therapy for insomnia), the approach clinical guidelines recommend first for chronic insomnia in adults. This insomnia program teaches the method step by step; it does not diagnose or treat you, and it never replaces a doctor or a sleep specialist.
+Bedtime Window is a self-guided, educational sleep program for adults who live with insomnia. It is built on the principles of CBT-I (cognitive behavioral therapy for insomnia), the approach clinical guidelines recommend first for chronic insomnia in adults. This insomnia program teaches the method step by step; it does not diagnose or treat you, and it never replaces a doctor or a sleep specialist.
 
-It is not a meditation library and it is not a sleep tracker. Sleep Reset gives you a sleep window, a sleep diary, a weekly review and 78 insomnia lessons, and it shows you the sleep numbers behind every change.
+It is not a meditation library and it is not a sleep tracker. The app gives you a sleep window, a sleep diary, a weekly review and 78 insomnia lessons, and it shows you the sleep numbers behind every change.
 
 ✅ A sleep window built from the sleep you really get, not the sleep you wish for. You enter four answers once; the app works out a fixed bedtime and wake time for your sleep window.
 ✅ A two-minute morning sleep diary: bedtime, getting-up time, minutes to fall asleep, minutes awake in the night, nap minutes, and how the night felt. That sleep diary is the whole input.
@@ -26,6 +26,6 @@ Pro: choose a weekly, monthly or yearly subscription, or a one-time lifetime pla
 🌙 Please read this once
 This app is educational and is not medical advice. It does not diagnose or treat any condition, and it is not a replacement for care from a doctor or a sleep specialist. Do not drive or operate machinery when you are drowsy. If you are pregnant, take medication, have a heart condition, a seizure disorder, bipolar disorder or sleep apnoea, or your mood has been low for weeks, talk to a doctor before you narrow your sleep window. If you snore loudly with pauses in breathing, wake gasping, or fall asleep without warning during the day, see a doctor: those need a clinician, not an app.
 
-Download Sleep Reset, set your first sleep window tonight, and let your own sleep diary decide the next small change, one week at a time.
+Download Bedtime Window, set your first sleep window tonight, and let your own sleep diary decide the next small change, one week at a time.
 
 For support and inquiries: info@roidnet.com

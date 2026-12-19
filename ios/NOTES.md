@@ -12,8 +12,8 @@ No iOS build has been run since. On the first real iOS build, check three
 things:
 
 1. The project opens in Xcode without a repair prompt.
-2. An Arabic device shows «إعادة النوم» under the icon and in Settings.
-3. An English device shows "Sleep Reset".
+2. An Arabic device shows «نافذة النوم» under the icon and in Settings.
+3. An English device shows "Bedtime Window".
 
 If the project does not open cleanly, restore the previous
 `ios/Runner.xcodeproj/project.pbxproj` from commit `6b2161d` rather than

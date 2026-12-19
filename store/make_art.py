@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Store art for Sleep Reset.
+"""Store art for Bedtime Window.
 
 The kit that draws this lives in RoidNet-Ai/roidnet-workflows under store-sheet:
 the template, the sizes, the per-store frame limits and the four gates are shared

@@ -1,4 +1,4 @@
-APP REVIEW NOTES - Sleep Reset: Insomnia Coach (com.roidnet.sleepresetcoach)
+APP REVIEW NOTES - Bedtime Window: Sleep Diary (com.roidnet.sleepresetcoach)
 
 PURPOSE AND AUDIENCE
 Self-guided educational sleep program for adults with chronic insomnia, teaching CBT-I step by step: a fixed sleep window from the user's reported sleep, a two-minute morning diary, a weekly review adjusting the window by 15 minutes via the 85% / 90% sleep-efficiency rule (reason in plain words), 78 lessons in 6 stages, 111 facts, and tools (Awake now, caffeine cutoff, wind-down, thought library). English/Arabic, changeable in Settings.

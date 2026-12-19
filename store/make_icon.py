@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Launcher icons for Sleep Reset, drawn from the app's own palette.
+"""Launcher icons for Bedtime Window, drawn from the app's own palette.
 
 A crescent on the plum night, no text and no lettering: the same mark the window
 dial puts inside its arc. Writes every Android density, every iOS slot the

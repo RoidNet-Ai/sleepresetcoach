@@ -1,4 +1,4 @@
-# Research behind Sleep Reset
+# Research behind Bedtime Window
 
 Numbers read from Google Play and public store trackers on 2026-12-16.
 

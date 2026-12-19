@@ -1,4 +1,4 @@
-# Sleep Reset: Insomnia Coach
+# Bedtime Window: Sleep Diary
 
 A self-guided CBT-I program for chronic insomnia. Flutter, Riverpod,
 GoRouter, English and Arabic (RTL, Latin digits in both).

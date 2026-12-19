@@ -6,8 +6,8 @@ class AppConfig {
   // Identity
   static const String packageName = 'com.roidnet.sleepresetcoach';
   static const String packageSuffix = 'sleepresetcoach';
-  static const String appNameEn = 'Sleep Reset: Insomnia Coach';
-  static const String appNameAr = 'إعادة النوم: مدرب الأرق';
+  static const String appNameEn = 'Bedtime Window: Sleep Diary';
+  static const String appNameAr = 'نافذة النوم: مفكرة النوم';
   static const String developerName = 'RoidNet';
   static const String appStoreId = '6848824992';
 

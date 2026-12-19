@@ -813,18 +813,18 @@ adb shell input keyevent 3   # HOME
 sleep 3
 shot 01-launcher
 xml="$(dump_ui 01-launcher)"
-if ! has_text "$xml" "Sleep Reset" exact; then
+if ! has_text "$xml" "Bedtime Window" exact; then
   swipe_up   # open the app drawer
   sleep 2
   shot 01b-launcher-drawer
   xml="$(dump_ui 01b-launcher-drawer)"
 fi
-if has_text "$xml" "Sleep Reset" exact; then
-  record PASS launcher_icon "launcher label 'Sleep Reset' found (icon beside it: screenshots/01*.png; distinctness is a visual check)"
+if has_text "$xml" "Bedtime Window" exact; then
+  record PASS launcher_icon "launcher label 'Bedtime Window' found (icon beside it: screenshots/01*.png; distinctness is a visual check)"
   adb shell logcat -c
-  tap_text "Sleep Reset" exact 01-launcher || adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  tap_text "Bedtime Window" exact 01-launcher || adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 else
-  record FAIL launcher_icon "label 'Sleep Reset' not found on launcher/drawer (screenshots/01*.png)"
+  record FAIL launcher_icon "label 'Bedtime Window' not found on launcher/drawer (screenshots/01*.png)"
   adb shell logcat -c
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
 fi
