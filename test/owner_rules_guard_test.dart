@@ -3,8 +3,10 @@
 // digits in lib/, a Turkish (+90) number, a phone number rendered as
 // text, the wrong WhatsApp message, a fat bottom bar, icon-only
 // edit/delete, a missing native-ad MediaView factory, a paywall with
-// no discount flow, no rewarded entry before free exhaustion, or a
-// lesson page that does not enforce the gate itself.
+// no discount flow, no rewarded entry before free exhaustion, a
+// lesson page that does not enforce the gate itself, or a tracking
+// purpose declared anywhere (App Tracking Transparency was removed
+// fleet-wide on 2026-12-19 and must not come back).
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -178,13 +180,35 @@ void main() {
         reason: 'walking-plan asset from a sibling app');
   });
 
-  test('iOS tracking, AdMob id key and manual signing are consistent', () {
+  test('no tracking purpose, AdMob id key and manual signing are consistent', () {
+    // App Tracking Transparency was removed fleet-wide on 2026-12-19. The
+    // capability is gone, so the purpose string must stay gone with it: a
+    // declared tracking purpose on an app that never tracks is a
+    // store-compliance problem, not a missing line.
+    //
+    // This guard used to REQUIRE NSUserTrackingUsageDescription while
+    // test/compliance_test.dart forbade it, which is why main went red when
+    // the ATT removal landed. It now asserts absence in both directions, the
+    // same way compliance_test.dart does. If this fails, remove the tracking
+    // code and the purpose string - never restore them to make it pass.
     final plist = read('ios/Runner/Info.plist');
-    expect(plist, contains('NSUserTrackingUsageDescription'));
+    expect(plist, isNot(contains('NSUserTrackingUsageDescription')));
+    for (final lang in ['en', 'ar']) {
+      expect(read('ios/Runner/$lang.lproj/InfoPlist.strings'),
+          isNot(contains('NSUserTrackingUsageDescription')),
+          reason: '$lang.lproj still declares a tracking purpose');
+    }
+    for (final f in files) {
+      final src = f.readAsStringSync();
+      expect(src.contains('requestTrackingAuthorization'), isFalse,
+          reason: '${f.path} requests App Tracking Transparency');
+      expect(src.contains('AppTrackingTransparency'), isFalse,
+          reason: '${f.path} uses App Tracking Transparency');
+    }
+    expect(read('pubspec.yaml').contains('app_tracking_transparency'), isFalse,
+        reason: 'the ATT package is unused and must not be a dependency');
     expect(plist, contains('GADApplicationIdentifier'));
     expect(plist, contains('SKAdNetworkItems'));
-    expect(read('ios/Runner/ar.lproj/InfoPlist.strings'),
-        contains('NSUserTrackingUsageDescription'));
     final pbx = read('ios/Runner.xcodeproj/project.pbxproj');
     expect(pbx.contains('CODE_SIGN_STYLE = Automatic'), isFalse,
         reason: 'automatic/cloud signing is forbidden (2026-12-16)');
