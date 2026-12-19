@@ -1,4 +1,4 @@
-# Sleep Reset learning notes
+# Bedtime Window learning notes
 
 Lessons, examples and tools are original educational material, not diagnoses or
 medical advice. The visit tool does not send or export a person's diary.

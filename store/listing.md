@@ -1,7 +1,7 @@
-# Sleep Reset — copy-paste listing card
+# Bedtime Window — copy-paste listing card
 
 ## English (Google Play / App Store)
-- Name (27/30): `Sleep Reset: Insomnia Coach`
+- Name (27/30): `Bedtime Window: Sleep Diary`
 - Subtitle, iOS (29/30): `CBT-I diary and weekly review`
 - Short description, Play (60/80): `CBT-I sleep diary, sleep window and 78 lessons for insomnia.`
 - Promotional text, iOS (148/170): `78 CBT-I lessons, a sleep window from your real nights, a two-minute diary and a weekly review. First 28 lessons free. Weekly, monthly, yearly or lifetime Pro.`
@@ -10,7 +10,7 @@
 - iOS keywords (97/100): `restriction,better,fall,asleep,night,waking,efficiency,hygiene,program,help,chronic,awake,bedtime` (no word repeated from name/subtitle, per flutter-ios-store-listing)
 
 ## العربية
-- الاسم (23/30): `إعادة النوم: مدرب الأرق`
+- الاسم (24/30): `نافذة النوم: مفكرة النوم`
 - العنوان الفرعي iOS (28/30): `مفكرة ونافذة ومراجعة أسبوعية`
 - الوصف القصير Play (56/80): `مفكرة نوم ونافذة نوم و78 درسًا للأرق، بمنهج معرفي سلوكي.`
 - النص الترويجي iOS: انظر `fastlane/metadata/ios/ar-SA/promotional_text.txt` (خطط أسبوعية وشهرية وسنوية ومدى الحياة).

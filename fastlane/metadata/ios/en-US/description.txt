@@ -1,4 +1,4 @@
-Sleep Reset is a self-guided, educational CBT-I program for adults who live with chronic insomnia. CBT-I is the approach clinical guidelines recommend first for chronic insomnia in adults; this app teaches its principles step by step and does not diagnose or treat you.
+Bedtime Window is a self-guided, educational CBT-I program for adults who live with chronic insomnia. CBT-I is the approach clinical guidelines recommend first for chronic insomnia in adults; this app teaches its principles step by step and does not diagnose or treat you.
 
 A SLEEP WINDOW, NOT A BEDTIME RULE
 Four answers once, and the app works out a fixed bedtime and wake time from the sleep you really get.
@@ -39,3 +39,12 @@ Set your first sleep window tonight, and let your own diary decide the next smal
 For support: info@roidnet.com
 Terms of Use (EULA): https://roidnet.com/links/app-terms.html
 Privacy Policy: https://roidnet.com/links/app-privacy.html
+
+SUBSCRIPTIONS
+Pro Weekly - 1 week - USD 4.99
+Pro Monthly - 1 month - USD 12.99
+Pro Yearly - 1 year - USD 39.99
+Pro Yearly Discount - 1 year - USD 24.99
+Pro Lifetime - one-time purchase - USD 49.99, does not renew
+Pro Lifetime Discount - one-time purchase - USD 29.99, does not renew
+Payment is charged to your Apple ID account at confirmation of purchase. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel in Settings > Apple ID > Subscriptions. Prices are in USD and may differ by region.
