@@ -241,9 +241,17 @@ void main() {
     expect(plist, isNot(contains('NSUserTrackingUsageDescription')));
     expect(plist, contains('GADApplicationIdentifier'));
     expect(plist, contains('SKAdNetworkItems'));
+    for (final lang in ['en', 'ar']) {
+      expect(
+        read('ios/Runner/$lang.lproj/InfoPlist.strings'),
+        isNot(contains('NSUserTrackingUsageDescription')),
+        reason: '$lang.lproj still declares a tracking purpose',
+      );
+    }
     expect(
-      read('ios/Runner/ar.lproj/InfoPlist.strings'),
-      isNot(contains('NSUserTrackingUsageDescription')),
+      read('pubspec.yaml').contains('app_tracking_transparency'),
+      isFalse,
+      reason: 'the ATT package is unused and must not be a dependency',
     );
     final pbx = read('ios/Runner.xcodeproj/project.pbxproj');
     expect(
