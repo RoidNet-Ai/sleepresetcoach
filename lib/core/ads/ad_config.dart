@@ -53,8 +53,12 @@ class AdConfig {
 
   /// True only when every identifier this app uses is a real one.
   /// Capture builds run with ads off: a store screenshot may not carry an ad.
-  /// Defaults to false, so only the screenshot job turns it on.
-  static const bool captureMode = bool.fromEnvironment('CAPTURE_MODE');
+  /// Defaults to false, so only the screenshot job turns it on, and it can
+  /// never be true in a release build: a shipped binary that unlocks the
+  /// rewarded gate and disables ads is a store-compliance problem, so the
+  /// flag is compiled out of release exactly as the proof flags are.
+  static const bool captureMode =
+      bool.fromEnvironment('CAPTURE_MODE') && !kReleaseMode;
 
   static bool get isConfigured =>
       !captureMode &&
