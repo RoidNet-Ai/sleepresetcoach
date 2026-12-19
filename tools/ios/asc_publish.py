@@ -279,7 +279,7 @@ def product_items(c, st):
         for iv in c.all(f"/v2/inAppPurchases/{iap['id']}/versions"):
             print(" IAPVERSION", iv["id"], iv["attributes"], flush=True)
             if iv["attributes"].get("state") in (
-                    "READY_TO_SUBMIT", "PREPARE_FOR_SUBMISSION"):
+                    "READY_TO_SUBMIT", "PREPARE_FOR_SUBMISSION", "READY_FOR_REVIEW"):
                 items.append(("inAppPurchaseVersion",
                               "inAppPurchaseVersions", iv["id"], pid))
                 found = True
@@ -290,7 +290,7 @@ def product_items(c, st):
         for gv in c.all(f"/v1/subscriptionGroups/{group['id']}/versions"):
             print("GROUPVERSION", gv["id"], gv["attributes"], flush=True)
             if gv["attributes"].get("state") in (
-                    "READY_TO_SUBMIT", "PREPARE_FOR_SUBMISSION"):
+                    "READY_TO_SUBMIT", "PREPARE_FOR_SUBMISSION", "READY_FOR_REVIEW"):
                 items.append(("subscriptionGroupVersion",
                               "subscriptionGroupVersions", gv["id"],
                               "group " + group["id"]))
@@ -309,7 +309,7 @@ def product_items(c, st):
         for sv in c.all(f"/v1/subscriptions/{sub['id']}/versions"):
             print(" SUBVERSION", sv["id"], sv["attributes"], flush=True)
             if sv["attributes"].get("state") in (
-                    "READY_TO_SUBMIT", "PREPARE_FOR_SUBMISSION"):
+                    "READY_TO_SUBMIT", "PREPARE_FOR_SUBMISSION", "READY_FOR_REVIEW"):
                 items.append(("subscriptionVersion",
                               "subscriptionVersions", sv["id"], pid))
                 found = True
