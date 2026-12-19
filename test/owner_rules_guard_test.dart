@@ -25,16 +25,23 @@ void main() {
       // digits.dart holds the conversion table itself.
       if (f.path.endsWith('digits.dart')) continue;
       for (final rune in f.readAsStringSync().runes) {
-        final eastern = (rune >= 0x0660 && rune <= 0x0669) ||
+        final eastern =
+            (rune >= 0x0660 && rune <= 0x0669) ||
             (rune >= 0x06F0 && rune <= 0x06F9);
-        expect(eastern, isFalse,
-            reason: '${f.path} contains Arabic-Indic digits; use 0-9');
+        expect(
+          eastern,
+          isFalse,
+          reason: '${f.path} contains Arabic-Indic digits; use 0-9',
+        );
       }
     }
     final arabicFormat = RegExp(r"NumberFormat[^;]*'ar");
     for (final f in files) {
-      expect(arabicFormat.hasMatch(f.readAsStringSync()), isFalse,
-          reason: '${f.path} formats numbers with an Arabic locale');
+      expect(
+        arabicFormat.hasMatch(f.readAsStringSync()),
+        isFalse,
+        reason: '${f.path} formats numbers with an Arabic locale',
+      );
     }
   });
 
@@ -43,29 +50,43 @@ void main() {
     final ar = Uri.decodeComponent(AppConfig.getWhatsappUrl('ar'));
     expect(ar, contains('wa.me/963933025098'));
     expect(
-        ar,
-        contains(
-            'أنا قادم من تطبيق (${AppConfig.appNameAr}) وأرغب في الاستفسار عن خدمات تطوير التطبيقات مخصصة.'));
+      ar,
+      contains(
+        'أنا قادم من تطبيق (${AppConfig.appNameAr}) وأرغب في الاستفسار عن خدمات تطوير التطبيقات مخصصة.',
+      ),
+    );
     final en = Uri.decodeComponent(AppConfig.getWhatsappUrl('en'));
+    expect(en, contains('I need help with the (${AppConfig.appNameEn}) app.'));
     expect(
-        en,
-        contains(
-            'I need help with the (${AppConfig.appNameEn}) app.'));
-    expect(en, isNot(contains('development services')),
-        reason: 'English WhatsApp is app support only (owner rule 2026-12-18)');
+      en,
+      isNot(contains('development services')),
+      reason: 'English WhatsApp is app support only (owner rule 2026-12-18)',
+    );
     final turkish = RegExp(r'\+90[\s\-]?5|9055\d|0090');
     final rendered = RegExp(r'Text\([^)]*(whatsappNumber|contactPhone)');
     for (final f in files) {
       final src = f.readAsStringSync();
-      expect(turkish.hasMatch(src), isFalse,
-          reason: '${f.path} contains a Turkish (+90) number');
-      expect(rendered.hasMatch(src), isFalse,
-          reason: '${f.path} renders a phone number as text');
-      expect(src.contains('ملاحظات تطبيق'), isFalse,
-          reason: '${f.path} uses the forbidden app-notes WhatsApp text');
+      expect(
+        turkish.hasMatch(src),
+        isFalse,
+        reason: '${f.path} contains a Turkish (+90) number',
+      );
+      expect(
+        rendered.hasMatch(src),
+        isFalse,
+        reason: '${f.path} renders a phone number as text',
+      );
+      expect(
+        src.contains('ملاحظات تطبيق'),
+        isFalse,
+        reason: '${f.path} uses the forbidden app-notes WhatsApp text',
+      );
       if (!f.path.endsWith('app_config.dart')) {
-        expect(src.contains('963933025098'), isFalse,
-            reason: '${f.path} hardcodes the WhatsApp number');
+        expect(
+          src.contains('963933025098'),
+          isFalse,
+          reason: '${f.path} hardcodes the WhatsApp number',
+        );
       }
     }
   });
@@ -74,20 +95,26 @@ void main() {
     final app = read('lib/app.dart');
     expect(app.indexOf('BannerAdBar'), lessThan(app.indexOf('NavigationBar(')));
     expect(app, contains('height: 60'));
-    expect(read('lib/core/ads/banner_ad_bar.dart'),
-        contains('SizedBox.shrink()'));
+    expect(
+      read('lib/core/ads/banner_ad_bar.dart'),
+      contains('SizedBox.shrink()'),
+    );
   });
 
   test('native ad factory with real MediaView on Android and iOS', () {
     final android = read(
-        'android/app/src/main/kotlin/com/roidnet/sleepresetcoach/ListTileNativeAdFactory.kt');
+      'android/app/src/main/kotlin/com/roidnet/sleepresetcoach/ListTileNativeAdFactory.kt',
+    );
     expect(android, contains('MediaView'));
     expect(android, contains('mediaContent'));
-    final layout = read('android/app/src/main/res/layout/native_ad_list_tile.xml');
+    final layout = read(
+      'android/app/src/main/res/layout/native_ad_list_tile.xml',
+    );
     expect(layout, contains('com.google.android.gms.ads.nativead.MediaView'));
     expect(layout, contains('android:text="Ad"'));
     final main = read(
-        'android/app/src/main/kotlin/com/roidnet/sleepresetcoach/MainActivity.kt');
+      'android/app/src/main/kotlin/com/roidnet/sleepresetcoach/MainActivity.kt',
+    );
     expect(main, contains('registerNativeAdFactory'));
     final ios = read('ios/Runner/AppDelegate.swift');
     expect(ios, contains('MediaView()'));
@@ -95,10 +122,15 @@ void main() {
     expect(ios, contains('registerNativeAdFactory'));
     final card = read('lib/core/ads/native_ad_card.dart');
     expect(card, contains("factoryId: 'listTile'"));
-    expect(card.contains('NativeTemplateStyle'), isFalse,
-        reason: 'native must use the MediaView factory, not a template');
-    expect(read('lib/features/program/program_page.dart'),
-        contains('NativeAdCard'));
+    expect(
+      card.contains('NativeTemplateStyle'),
+      isFalse,
+      reason: 'native must use the MediaView factory, not a template',
+    );
+    expect(
+      read('lib/features/program/program_page.dart'),
+      contains('NativeAdCard'),
+    );
   });
 
   test('closing first paywall shows discount, closing that goes home', () {
@@ -113,10 +145,14 @@ void main() {
   });
 
   test('rewarded entry visible before free exhaustion', () {
-    expect(read('lib/features/home/home_page.dart'),
-        contains('RewardedUnlockCard'));
-    expect(read('lib/features/program/program_page.dart'),
-        contains('RewardedUnlockCard'));
+    expect(
+      read('lib/features/home/home_page.dart'),
+      contains('RewardedUnlockCard'),
+    );
+    expect(
+      read('lib/features/program/program_page.dart'),
+      contains('RewardedUnlockCard'),
+    );
   });
 
   test('lesson page enforces the gate itself', () {
@@ -130,31 +166,41 @@ void main() {
       final src = f.readAsStringSync();
       if (src.contains('Icons.delete') || src.contains('Icons.edit_')) {
         expect(
-            src.contains("'edit'") ||
-                src.contains("'delete'") ||
-                src.contains('تعديل') ||
-                src.contains('حذف'),
-            isTrue,
-            reason: '${f.path} has icon-only edit/delete');
+          src.contains("'edit'") ||
+              src.contains("'delete'") ||
+              src.contains('تعديل') ||
+              src.contains('حذف'),
+          isTrue,
+          reason: '${f.path} has icon-only edit/delete',
+        );
       }
     }
-    expect(read('lib/features/diary/diary_page.dart'),
-        contains('diaryDeleteConfirm'));
-    expect(read('lib/features/tools/thoughts_page.dart'),
-        contains('thoughtDeleteConfirm'));
+    expect(
+      read('lib/features/diary/diary_page.dart'),
+      contains('diaryDeleteConfirm'),
+    );
+    expect(
+      read('lib/features/tools/thoughts_page.dart'),
+      contains('thoughtDeleteConfirm'),
+    );
   });
 
   test('rating only after a value moment, never at launch', () {
     final main = read('lib/main.dart');
-    expect(main.contains('open_count'), isFalse,
-        reason: 'second-launch rating prompt is a fleet defect');
+    expect(
+      main.contains('open_count'),
+      isFalse,
+      reason: 'second-launch rating prompt is a fleet defect',
+    );
     expect(main.contains('requestReview'), isFalse);
     final prompt = read('lib/core/review_prompt.dart');
     expect(prompt, contains('Duration(days: 90)'));
     expect(prompt, contains('maxAsks = 3'));
     expect(prompt, contains('Duration(seconds: 3)'));
-    expect(read('lib/features/lesson/lesson_page.dart'),
-        contains('maybeAskAfterValueMoment'));
+    expect(
+      read('lib/features/lesson/lesson_page.dart'),
+      contains('maybeAskAfterValueMoment'),
+    );
   });
 
   test('rate button responds on every press', () {
@@ -166,27 +212,44 @@ void main() {
 
   test('paywall Retry re-runs billing init', () {
     final billing = read('lib/core/billing/billing.dart');
-    expect(billing, contains('await _init();'),
-        reason: 'Retry must re-init, not return silently');
-    expect(billing, contains('_androidBuiltIn = '),
-        reason: 'RevenueCat public key ships built in');
+    expect(
+      billing,
+      contains('await _init();'),
+      reason: 'Retry must re-init, not return silently',
+    );
+    expect(
+      billing,
+      contains('_androidBuiltIn = '),
+      reason: 'RevenueCat public key ships built in',
+    );
     expect(billing, contains('.timeout('));
   });
 
   test('no foreign-app residue ships in assets', () {
-    expect(File('assets/plan/plans.json').existsSync(), isFalse,
-        reason: 'walking-plan asset from a sibling app');
+    expect(
+      File('assets/plan/plans.json').existsSync(),
+      isFalse,
+      reason: 'walking-plan asset from a sibling app',
+    );
   });
 
   test('iOS tracking, AdMob id key and manual signing are consistent', () {
     final plist = read('ios/Runner/Info.plist');
-    expect(plist, contains('NSUserTrackingUsageDescription'));
+    // ATT was removed fleet-wide: no prompt, no usage description. This used to
+    // assert the key was present, which made it the second test in this repo to
+    // disagree with test/compliance_test.dart about the same string.
+    expect(plist, isNot(contains('NSUserTrackingUsageDescription')));
     expect(plist, contains('GADApplicationIdentifier'));
     expect(plist, contains('SKAdNetworkItems'));
-    expect(read('ios/Runner/ar.lproj/InfoPlist.strings'),
-        contains('NSUserTrackingUsageDescription'));
+    expect(
+      read('ios/Runner/ar.lproj/InfoPlist.strings'),
+      isNot(contains('NSUserTrackingUsageDescription')),
+    );
     final pbx = read('ios/Runner.xcodeproj/project.pbxproj');
-    expect(pbx.contains('CODE_SIGN_STYLE = Automatic'), isFalse,
-        reason: 'automatic/cloud signing is forbidden (2026-12-16)');
+    expect(
+      pbx.contains('CODE_SIGN_STYLE = Automatic'),
+      isFalse,
+      reason: 'automatic/cloud signing is forbidden (2026-12-16)',
+    );
   });
 }
