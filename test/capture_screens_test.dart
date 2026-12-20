@@ -104,6 +104,32 @@ Future<void> _loadFonts() async {
       loader.addFont(rootBundle.load(path));
     }
     await loader.load();
+    _expectFaceLoaded(entry.key);
+  }
+}
+
+/// A face that did not load draws blocks where the words should be, and every
+/// frame still passes: the capture reports a full set of unreadable pictures.
+/// The icon font already fails loudly; the text faces get the same treatment by
+/// measuring a string in the family against a family that cannot exist. A face
+/// that resolved measures its own width, a missing one measures the fallback.
+void _expectFaceLoaded(String family) {
+  double width(String f) =>
+      (TextPainter(
+        text: TextSpan(
+          text: 'Bedtime 11:05 PM',
+          style: TextStyle(fontFamily: f, fontSize: 32),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout())
+          .width;
+  final real = width(family);
+  final missing = width('NoSuchFaceAtAll');
+  if ((real - missing).abs() < 1) {
+    throw StateError('the "$family" face did not load: text in it measures '
+        '${real.toStringAsFixed(1)}px, the same as a family that does not '
+        'exist (${missing.toStringAsFixed(1)}px), so every frame would show '
+        'blocks instead of words');
   }
 }
 
@@ -145,11 +171,33 @@ Future<void> _capture(
     final image = await boundary.toImage(pixelRatio: 3.0);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     expect(bytes, isNotNull);
-    file.parent.createSync(recursive: true);
-    file.writeAsBytesSync(bytes!.buffer.asUint8List());
+    final rendered = bytes!.buffer.asUint8List();
+    // A plain test run must never re-baseline a tracked frame. Writing here by
+    // default meant anyone who ran the suite silently refreshed the set, so the
+    // committed frames could not be trusted as a baseline.
+    if (Platform.environment['SHOT_WRITE'] == '1') {
+      file.parent.createSync(recursive: true);
+      file.writeAsBytesSync(rendered);
+    } else if (!file.existsSync()) {
+      fail('$path is missing. Create the set deliberately with: '
+          'SHOT_WRITE=1 flutter test test/capture_screens_test.dart');
+    } else if (!_sameBytes(file.readAsBytesSync(), rendered)) {
+      fail('$path no longer matches the app. If the frame should change, '
+          're-shoot it deliberately with: '
+          'SHOT_WRITE=1 flutter test test/capture_screens_test.dart');
+    }
     image.dispose();
   });
   expect(file.lengthSync(), greaterThan(20000), reason: path);
+}
+
+/// Byte-for-byte comparison, so a run that changes nothing writes nothing.
+bool _sameBytes(List<int> a, List<int> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
 }
 
 void main() {
