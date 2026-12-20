@@ -1,7 +1,7 @@
 name: sleepresetcoach
 description: "A CBT-I programme for chronic insomnia: a sleep window, a two-minute diary, and 78 lessons for the 3 a.m. mind."
 publish_to: 'none'
-version: 1.0.0+8
+version: 1.0.0+9
 
 environment:
   sdk: ^3.14.0

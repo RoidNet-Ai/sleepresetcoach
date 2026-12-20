@@ -8,7 +8,7 @@ Modes:
            set (app is iPhone-only, TARGETED_DEVICE_FAMILY=1), replace
            header/search creative placements with the repo images,
            ensure MANUAL release + review notes, read-back counts.
-  submit   preflight (build 8 VALID attached, MANUAL, 175/175, notes,
+  submit   preflight (build 9 VALID attached, MANUAL, 175/175, notes,
            screenshots 10+10 per locale and no iPad set, placements,
            6 products + group READY_TO_SUBMIT), then ONE
            reviewSubmission with version + group version + 4
@@ -322,7 +322,7 @@ def submit(c, st):
     ver = st["ver"]
     va = ver["attributes"]
     ba = st["build"].get("attributes") or {}
-    if ba.get("version") != "8" or ba.get("processingState") != "VALID":
+    if ba.get("version") != "9" or ba.get("processingState") != "VALID":
         fail(f"attached build {ba.get('version')} "
              f"{ba.get('processingState')}, want 8 VALID")
     if va.get("releaseType") != "MANUAL":
@@ -406,7 +406,7 @@ def submit(c, st):
         print("RESULT submitted but read-back problems:", FAILURES)
         return 1
     print(f"RESULT Apple submitted: reviewSubmission {rs_id}, version "
-          f"{ap.VERSION} build 8, MANUAL, {st2['avail']}/{st2['total']} "
+          f"{ap.VERSION} build 9, MANUAL, {st2['avail']}/{st2['total']} "
           "territories, 8 items in one submission.")
     return 0
 
