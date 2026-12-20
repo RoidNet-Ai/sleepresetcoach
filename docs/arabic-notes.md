@@ -32,3 +32,11 @@ better side.
 
 Read by hand against the English; no structural scan. The unread two thirds of
 its pairs are not claimed.
+
+## How much was looked at
+
+391 pairs were extracted and compared against their English, out of
+755 Arabic strings in this repo - about 52%. Everything outside the
+pair set was not read at all. Inside it, the strings in the sections above are
+the ones that failed a check; the rest passed a comparison against their
+English, which is not the same as a full review by a reader.
