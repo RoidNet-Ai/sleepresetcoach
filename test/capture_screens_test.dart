@@ -77,6 +77,11 @@ Future<void> _loadIconFont() async {
     }
     dir = dir.parent;
   }
+  // Walking off the top of the tree without finding the font used to mean the
+  // capture carried on and drew an empty box where every icon should be, and
+  // passed. The frames are the product, so this is an error.
+  throw StateError(
+      'MaterialIcons font not found above ${Platform.resolvedExecutable}');
 }
 
 Future<void> _loadFonts() async {
