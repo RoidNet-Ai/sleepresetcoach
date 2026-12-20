@@ -96,7 +96,7 @@ const List<SleepFact> factsCore = [
       'أصحاب الورديات يتحسنون بوقت استيقاظ ثابت في أيام الراحة، وضوء ساطع في بداية وردية الليل، ونظارة شمسية في طريق العودة.',
       kind: FactKind.day),
   SleepFact(
-      'Warm rooms and warm baths both matter: a bath an hour before bed helps because the body then sheds heat, and a cool room holds sleep better than a warm one.',
+      'A warm bath and a cool room work together: a bath an hour before bed helps because the body then sheds heat, and a cool room holds sleep better than a warm one.',
       'الغرفة الباردة والحمام الدافئ كلاهما مهم: حمام قبل النوم بساعة يساعد لأن الجسم يفقد الحرارة بعده، والغرفة المعتدلة الباردة تحفظ النوم أفضل من الدافئة.',
       kind: FactKind.day),
   SleepFact(
